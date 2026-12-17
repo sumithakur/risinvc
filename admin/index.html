@@ -317,17 +317,27 @@
           fileInput.className = 'hidden';
           fileInput.addEventListener('change', async () => {
             if (!fileInput.files[0]) return;
-            const fd = new FormData();
-            fd.append('image', fileInput.files[0]);
+            const file = fileInput.files[0];
             statusMsg.textContent = 'Uploading image...';
-            const res = await fetch('/api/upload', { method: 'POST', body: fd });
-            const data = await res.json();
-            if (res.ok) {
-              srcInput.value = data.path;
-              item.setSrc(data.path);
-              preview.src = '/' + data.path;
-              statusMsg.textContent = `Uploaded ${data.path} — click Save Changes to apply`;
-            }
+            const reader = new FileReader();
+            reader.onload = async () => {
+              const contentBase64 = reader.result.split(',')[1];
+              const res = await fetch('/api/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filename: file.name, contentBase64 }),
+              });
+              const data = await res.json();
+              if (res.ok) {
+                srcInput.value = data.path;
+                item.setSrc(data.path);
+                preview.src = '/' + data.path;
+                statusMsg.textContent = `Uploaded ${data.path} — click Save Changes to apply`;
+              } else {
+                statusMsg.textContent = data.error || 'Upload failed';
+              }
+            };
+            reader.readAsDataURL(file);
           });
           uploadLabel.appendChild(fileInput);
 
