@@ -159,9 +159,16 @@
       previewLink.href = `/${name}`;
       statusMsg.textContent = 'Loading...';
       const res = await fetch(`/api/page/${name}`);
-      const { html } = await res.json();
+      const data = await res.json();
+      if (!res.ok || !data.html) {
+        statusMsg.textContent = `Error: ${data.error || 'Failed to load page'}`;
+        statusMsg.className = 'text-xs font-medium text-red-600';
+        elementsList.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm">${data.error || 'Failed to load page'}</div>`;
+        return;
+      }
+      statusMsg.className = 'text-xs font-medium text-slate-500';
       const parser = new DOMParser();
-      currentDoc = parser.parseFromString(html, 'text/html');
+      currentDoc = parser.parseFromString(data.html, 'text/html');
       extractElements();
       renderElements();
       statusMsg.textContent = `Loaded ${editableItems.length} editable elements`;
