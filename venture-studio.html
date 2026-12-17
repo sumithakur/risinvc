@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venture Builder &amp; Fund — Risin Ventures</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-plum': '#2B204C',
+        'brand-oxblood': '#952828',
+        'brand-oxblood-hover': '#7A1C1C',
+        'brand-violet': '#8B68F6',
+        'surface-lavender': '#FAF9FF',
+        'light-primary': '#2B204C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F5EEFF',
+        'light-on-primary-container': '#1F133F',
+        'light-secondary': '#952828',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDEB',
+        'light-on-secondary-container': '#67030C',
+        'light-tertiary': '#4F22B7',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8DEFF',
+        'light-on-tertiary-container': '#20005F',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F9FAFB',
+        'light-surface-container': '#F5EEFF',
+        'light-surface-container-high': '#EAE7F2',
+        'light-on-surface': '#090E1A',
+        'light-on-surface-variant': '#48454E',
+        'light-outline': '#79757F',
+        'light-outline-variant': '#E6E0EB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#CDBFF5',
+        'dark-on-primary': '#1F133F',
+        'dark-primary-container': '#342956',
+        'dark-on-primary-container': '#E8DDFF',
+        'dark-secondary': '#FFB3AE',
+        'dark-on-secondary': '#67030C',
+        'dark-tertiary': '#CDBDFF',
+        'dark-on-tertiary': '#20005F',
+        'dark-surface': '#2B204C',
+        'dark-surface-dim': '#1F133F',
+        'dark-surface-container': '#342956',
+        'dark-surface-container-high': '#4B406E',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#CAC4CF',
+        'dark-outline': '#938F99',
+        'dark-outline-variant': '#4B406E',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section-sm': '64px',
+        'section': '96px',
+        'section-lg': '128px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '600' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-metric': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '500' }],
+        'mono-metric-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-label': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Minimalist Gallery Navigation -->
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-xl">
+      <a href="index.html" class="flex items-center shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCHTzgu079BgzI-wn8-iGNcaIcTGHn70iyYrmv_Vv-qIf9xWyWpUbE4rsZOGHhI0HWHpze_whNbLFO4Ygi10mIjPXq0sbn14qRzzBNb6lSEORz3VUqPNHA7YFA16qha_GzPPablqClN_1A7W5YC7B2Qo4LnhsK0YYnU4yyGZ4KNDh3yiOn3vu6aRw1dGl0pxIThPyLlGXC79Y3MUBWIzzHyPNuE6YeVmrntyOmgzQK_Jxca3lu8VK4H6hs" alt="Risin Ventures" class="h-14 w-auto object-contain">
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Thesis</a>
+        <a href="portfolio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Portfolio</a>
+        <a href="#studio" class="font-label text-label-lg text-light-primary border-b-2 border-brand-oxblood py-1">Studio &amp; Fund</a>
+        <a href="team.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">About &amp; Team</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="build-with-us.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover transition-colors duration-state-change">
+          <span class="font-label text-label-lg">Build with us</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- Light-First Institutional Header -->
+    <section class="bg-light-surface pt-section-lg pb-section border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl items-end">
+        <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-label text-light-tertiary uppercase">VENTURE BUILDER &amp; FUND</span>
+          <h1 class="font-display text-display-xl-mobile md:text-display-xl text-light-on-surface text-balance">
+            <strong class="font-bold">Capital</strong> meets <em class="italic font-normal text-light-primary">day-zero</em> engineering.
+          </h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose">
+            Our fund provides the <strong class="font-semibold text-light-on-surface">capital fuel</strong> while our studio provides the engineering and go-to-market execution engine—<em class="italic">de-risking early-stage deep tech</em> for founders and institutional LPs.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col gap-gutter-md border-l border-light-outline-variant pl-gutter-xl">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <span class="font-mono text-mono-metric text-light-primary tabular-nums">85%</span>
+            <span class="font-mono text-mono-label text-light-on-surface-variant uppercase">Follow-on Success</span>
+          </div>
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <span class="font-mono text-mono-metric text-light-primary tabular-nums">5x</span>
+            <span class="font-mono text-mono-label text-light-on-surface-variant uppercase">Faster GTM</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-metric text-light-primary tabular-nums">40%</span>
+            <span class="font-mono text-mono-label text-light-on-surface-variant uppercase">Lower Build Cost</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual Tracks: In-House Studio vs Corporate Studio -->
+    <section class="bg-light-surface py-section-lg border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-2 gap-gutter-2xl">
+        <div class="pt-gutter-xl border-t-2 border-light-primary flex flex-col justify-between gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-md">
+            <span class="font-mono text-mono-label text-light-tertiary uppercase">TRACK 01 / IN-HOUSE STUDIO</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface">Internal Deep-Tech Factory</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              We identify structural white spaces in fintech, AI, and smart infrastructure, deploying internal engineering and capital before spinning out independent companies.
+            </p>
+          </div>
+          <div class="divide-y divide-light-outline-variant border-t border-light-outline-variant">
+            <div class="py-gutter-md flex items-center gap-gutter-lg">
+              <span class="font-mono text-mono-label text-light-tertiary tabular-nums">01</span>
+              <span class="font-title text-title-md text-light-on-surface">Ideation — Rigorous validation of market problems</span>
+            </div>
+            <div class="py-gutter-md flex items-center gap-gutter-lg">
+              <span class="font-mono text-mono-label text-light-tertiary tabular-nums">02</span>
+              <span class="font-title text-title-md text-light-on-surface">Build — MVP engineering with internal AI &amp; IoT teams</span>
+            </div>
+            <div class="py-gutter-md flex items-center gap-gutter-lg">
+              <span class="font-mono text-mono-label text-light-tertiary tabular-nums">03</span>
+              <span class="font-title text-title-md text-light-on-surface">Scale — Seed capital injection and GCC GTM execution</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-xl border-t-2 border-brand-oxblood flex flex-col justify-between gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-md">
+            <span class="font-mono text-mono-label text-brand-oxblood uppercase">TRACK 02 / CORPORATE STUDIO</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface">Enterprise Venture Building</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              We partner with large enterprises and sovereign entities to build new digital revenue engines outside their core operations—minimizing execution risk.
+            </p>
+          </div>
+          <div class="flex flex-col gap-gutter-lg pt-gutter-lg border-t border-light-outline-variant">
+            <div class="flex flex-wrap gap-gutter-sm">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant font-mono text-mono-label text-light-on-surface-variant">FINTECH</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant font-mono text-mono-label text-light-on-surface-variant">ENTERPRISE AI</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant font-mono text-mono-label text-light-on-surface-variant">DEEP TECH</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant font-mono text-mono-label text-light-on-surface-variant">REGTECH</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant font-mono text-mono-label text-light-on-surface-variant">DIGITAL INFRASTRUCTURE</span>
+            </div>
+            <a href="insights.html" class="inline-flex items-center gap-gutter-sm font-label text-label-lg text-brand-oxblood hover:text-brand-oxblood-hover transition-colors duration-state-change">
+              <span>View corporate case study</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Technical Capabilities -->
+    <section class="bg-surface-lavender py-section-lg border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-2xl">
+        <div class="max-w-2xl flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-label text-light-tertiary uppercase">STUDIO CAPABILITIES</span>
+          <h2 class="font-display text-display-lg text-light-on-surface">Beyond capital: <em class="italic font-normal text-light-primary">deep technical</em> execution.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+          <div class="pt-gutter-lg border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <span class="font-mono text-mono-label text-light-tertiary uppercase">FINTECH</span>
+            <h3 class="font-title text-title-lg text-light-on-surface">Regulated Financial Core</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Bank-grade ledger architecture, Sharia-compliant payment rails, and QCB/QFC regulatory sandbox readiness.</p>
+          </div>
+          <div class="pt-gutter-lg border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <span class="font-mono text-mono-label text-light-tertiary uppercase">ARTIFICIAL INTELLIGENCE</span>
+            <h3 class="font-title text-title-lg text-light-on-surface">Sovereign Enterprise AI</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Compliant LLM orchestration, Arabic-English document intelligence, and automated enterprise data pipelines.</p>
+          </div>
+          <div class="pt-gutter-lg border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+            <span class="font-mono text-mono-label text-light-tertiary uppercase">DEEP TECH</span>
+            <h3 class="font-title text-title-lg text-light-on-surface">Applied Deep-Tech Pods</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Full-stack R&amp;D engineering across Doha and Bengaluru taking complex infrastructure from prototype to enterprise scale.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LP Allocation & Fund Section -->
+    <section id="lp" class="bg-brand-plum text-dark-on-surface py-section">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-label text-dark-tertiary uppercase">CURRENTLY RAISING • BY INVITATION &amp; REFERRAL ONLY</span>
+          <h2 class="font-display text-display-lg text-dark-on-surface text-balance">
+            Limited LP allocation for institutional partners.
+          </h2>
+          <p class="font-body text-body-lg text-dark-on-surface-variant max-w-prose">
+            Gain direct exposure to our studio-originated deep-tech portfolio with institutional governance, co-investment rights, and proven follow-on momentum.
+          </p>
+        </div>
+        <div class="lg:col-span-5 flex flex-col items-start lg:items-end gap-gutter-md">
+          <a href="#request-lp" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover font-label text-label-lg transition-colors duration-state-change">
+            <span>Request LP information</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Quiet Light Institutional Footer -->
+  <footer class="bg-light-surface-dim text-light-on-surface py-section border-t border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCHTzgu079BgzI-wn8-iGNcaIcTGHn70iyYrmv_Vv-qIf9xWyWpUbE4rsZOGHhI0HWHpze_whNbLFO4Ygi10mIjPXq0sbn14qRzzBNb6lSEORz3VUqPNHA7YFA16qha_GzPPablqClN_1A7W5YC7B2Qo4LnhsK0YYnU4yyGZ4KNDh3yiOn3vu6aRw1dGl0pxIThPyLlGXC79Y3MUBWIzzHyPNuE6YeVmrntyOmgzQK_Jxca3lu8VK4H6hs" alt="Risin Ventures" class="h-7 w-auto object-contain">
+      <span class="font-body text-body-sm text-light-on-surface-variant">© 2026 Risin Ventures. All rights reserved.</span>
+      <span class="font-mono text-mono-label text-light-on-surface-variant uppercase">Doha • Dubai • Bengaluru</span>
+    </div>
+  </footer>
+
+
+
+</body></html>

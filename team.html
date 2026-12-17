@@ -1,0 +1,329 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us &amp; Team — Risin Ventures</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-plum': '#2B204C',
+        'brand-oxblood': '#952828',
+        'brand-oxblood-hover': '#7A1C1C',
+        'brand-violet': '#8B68F6',
+        'surface-lavender': '#FAF9FF',
+        'light-primary': '#2B204C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F5EEFF',
+        'light-on-primary-container': '#1F133F',
+        'light-secondary': '#952828',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDEB',
+        'light-on-secondary-container': '#67030C',
+        'light-tertiary': '#4F22B7',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8DEFF',
+        'light-on-tertiary-container': '#20005F',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F9FAFB',
+        'light-surface-container': '#F5EEFF',
+        'light-surface-container-high': '#EAE7F2',
+        'light-on-surface': '#090E1A',
+        'light-on-surface-variant': '#48454E',
+        'light-outline': '#79757F',
+        'light-outline-variant': '#E6E0EB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#CDBFF5',
+        'dark-on-primary': '#1F133F',
+        'dark-primary-container': '#342956',
+        'dark-on-primary-container': '#E8DDFF',
+        'dark-secondary': '#FFB3AE',
+        'dark-on-secondary': '#67030C',
+        'dark-tertiary': '#CDBDFF',
+        'dark-on-tertiary': '#20005F',
+        'dark-surface': '#2B204C',
+        'dark-surface-dim': '#1F133F',
+        'dark-surface-container': '#342956',
+        'dark-surface-container-high': '#4B406E',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#CAC4CF',
+        'dark-outline': '#938F99',
+        'dark-outline-variant': '#4B406E',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section-sm': '64px',
+        'section': '96px',
+        'section-lg': '128px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '600' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-metric': ['40px', { lineHeight: '44px', letterSpacing: '-1px', fontWeight: '500' }],
+        'mono-metric-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-label': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .reveal-card { transition: transform 360ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease-out; }
+    .reveal-card:hover { transform: translateY(-4px); }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+      <a href="index.html" class="flex items-center shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCHTzgu079BgzI-wn8-iGNcaIcTGHn70iyYrmv_Vv-qIf9xWyWpUbE4rsZOGHhI0HWHpze_whNbLFO4Ygi10mIjPXq0sbn14qRzzBNb6lSEORz3VUqPNHA7YFA16qha_GzPPablqClN_1A7W5YC7B2Qo4LnhsK0YYnU4yyGZ4KNDh3yiOn3vu6aRw1dGl0pxIThPyLlGXC79Y3MUBWIzzHyPNuE6YeVmrntyOmgzQK_Jxca3lu8VK4H6hs" alt="Risin Ventures" class="h-14 w-auto object-contain">
+      </a>
+
+      <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-xl">
+        <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Overview</a>
+        <a href="portfolio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Portfolio</a>
+        <a href="venture-studio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Venture Studio</a>
+        <a href="programs.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Programs</a>
+        <a href="team.html" class="font-label text-label-lg text-light-primary border-b-2 border-brand-oxblood py-1">Team</a>
+        <a href="insights.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Insights</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="#careers" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover transition-colors duration-state-change">
+          <span class="font-label text-label-lg">Build with us</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- Firm Story & Qatari Mandate -->
+    <section class="bg-light-surface pt-section-lg pb-section border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl items-end">
+        <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-label text-light-tertiary uppercase">ABOUT RISIN VENTURES</span>
+          <h1 class="font-display text-display-xl-mobile md:text-display-xl text-light-on-surface text-balance">
+            Built by <em class="italic font-normal text-light-primary">operators</em>, backed by <strong class="font-bold">institutional engineering</strong>.
+          </h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            Risin Ventures is a Doha-headquartered venture studio and investment firm focused on <strong class="font-semibold text-light-on-surface">Fintech, AI, and Deep Tech</strong>. We combine deep regional market access across Qatar and the GCC with <em class="italic">disciplined venture creation</em>.
+          </p>
+        </div>
+        <div class="lg:col-span-4 p-gutter-xl rounded-md bg-surface-lavender border border-light-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-label text-light-tertiary uppercase">FLAGSHIP HUB</span>
+          <span class="font-title text-title-lg text-light-primary">Doha, Qatar</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Originating and backing Fintech, AI, and Deep Tech ventures across Qatar, the wider GCC, and India.</span>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-page-margin mt-gutter-2xl">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAoFsJEA01vUzolMDQq0YN9SOWli5izY-2tscFgZqlo5H5uGcOC2TSA5QmHcF03ZqAG0zhtCWmbslr1QbD3qJxv76q-LucfxtvHZTpRxRTRrWNjxqaX830X088nQOIUXs0-4v3XfVoFuhyGK_RU1ByNbUr9NsjMOXRz13780yc16c06uODMRZri1DUJL9_KdZF_27dR35Ck4vLwkc9qSrRsKzP6B8UZ24AoJRM6nEDJmcJSXniXsBQ9eawm37g" alt="Risin Ventures Qatari architectural lounge in Doha" class="w-full h-96 object-cover rounded-md border border-light-outline-variant">
+      </div>
+    </section>
+
+    <!-- Leadership Profiles (Awdesh Chetal, Sumit Thakur, Mohamed Rabiez) -->
+    <section id="team" class="bg-light-surface-dim py-section-lg border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-2xl">
+        <div class="max-w-2xl flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-label text-light-tertiary uppercase">PARTNERS &amp; LEADERSHIP</span>
+          <h2 class="font-display text-display-lg text-light-on-surface">Leadership &amp; <em class="italic font-normal text-light-primary">Investment Committee</em></h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant">
+            <strong class="font-semibold text-light-on-surface">Founders choose partners, not firms.</strong> Meet the operators leading capital deployment, studio origination, and ecosystem architecture.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xl">
+          <!-- Awdesh Chetal -->
+          <article class="reveal-card p-gutter-xl rounded-md bg-light-surface border border-light-outline-variant grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDyI9VoNn0VwO2B26eXKIUleD86_BOwrwL7cA02664OenIYDDX0rBNFeBwdH7JKhqiIviEIctUparCAfPtvuIRGMXpK30oksN84Go2w1HnnFxcGiYlvBerF5jcnlNQhX1zThyz0qaQhG0JiCmuuYsgPWjPzfWiFoW60LIxN6aYmwjGFN5Qp0g-z6DuzkBF1jj7MmmYCVAVP9NEAQStu7nWMBK_tqLTK5uSnu_E5ym3ZRhmqTKR6Nyl9vl3E" alt="Awdesh Chetal — CEO" class="w-full h-80 object-cover object-top grayscale contrast-105 rounded-md border border-light-outline-variant">
+            </div>
+            <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-mono text-mono-label text-light-tertiary uppercase">CEO • RISIN VENTURES</span>
+                  <h3 class="font-headline text-headline-lg text-light-on-surface">Awdesh Chetal</h3>
+                </div>
+                <a href="https://www.linkedin.com/in/awdeshc" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded border border-light-outline-variant hover:border-light-primary font-label text-label-md text-light-primary">
+                  <span>LinkedIn</span>
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">north_east</span>
+                </a>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Awdesh is a seasoned technology entrepreneur and venture builder with <strong class="font-semibold text-light-on-surface">over two decades of global leadership</strong> across the USA, Middle East, and India. As <strong class="font-semibold text-light-on-surface">CEO</strong> of Risin Ventures, he has scaled regional engineering teams and advised enterprise transformation across Qatar&#39;s public and private sectors.
+              </p>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                A Bachelor in Electronics Engineering and <em class="italic">Tepper School of Business (Carnegie Mellon)</em> entrepreneurship alumnus, Awdesh speaks regularly at Web Summit Qatar and LEAP on the Venture Studio Revolution.
+              </p>
+              <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">Venture Studio Strategy</span>
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">Fintech &amp; AI</span>
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">Deep Tech</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Sumit Thakur -->
+          <article class="reveal-card p-gutter-xl rounded-md bg-light-surface border border-light-outline-variant grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB66_PZwVMIBLMit5gRZKQVp2twPxo4t9RcEPOHMBdeT7ITeUThi7tx6AvWLso80fkD9ejsAZu91YLbWyJCm-ooazA_yH2Gs1KNGvOdbtlhVMWs0aHUgmKFPTbU8lfIPeR9YL17aNMnslPuMx-s5jFIOfqklxZNgkTp6mjWMHVnS1T7MqAK21InXITxRxIw24WWHiByCj-ltI3Dk7Ko2DpZ7fLJFgo3YIPu7BqNXBJY3TUhe2y4r3tj6cu-" alt="Sumit Thakur — Lead Startup Program &amp; Investments" class="w-full h-80 object-cover object-top grayscale contrast-105 rounded-md border border-light-outline-variant">
+            </div>
+            <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-mono text-mono-label text-light-tertiary uppercase">LEAD STARTUP PROGRAM &amp; INVESTMENTS</span>
+                  <h3 class="font-headline text-headline-lg text-light-on-surface">Sumit Thakur</h3>
+                </div>
+                <a href="https://www.linkedin.com/in/sumitkthakur" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded border border-light-outline-variant hover:border-light-primary font-label text-label-md text-light-primary">
+                  <span>LinkedIn</span>
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">north_east</span>
+                </a>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Sumit leads <strong class="font-semibold text-light-on-surface">startup programs, investment strategy, and institutional LP relationships</strong> at Risin Ventures. He oversees capital deployment across Fintech, Enterprise AI, and cross-border B2B SaaS—guiding portfolio companies from initial thesis validation to <em class="italic">Series A syndication</em>.
+              </p>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Working closely with founders and regional regulators, Sumit structures joint ventures, sovereign co-investments, and strategic growth across Qatar, the UAE, and India.
+              </p>
+              <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">Startup Programs</span>
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">Venture Investments</span>
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">LP Relations</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Mohamed Rabiez -->
+          <article class="reveal-card p-gutter-xl rounded-md bg-light-surface border border-light-outline-variant grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-4">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6EuLv0thbPAqAhTuyNmZx82dja-e3N7UubBo9B1Z8hbYzlohkokxLn9Kp_Def27Xon2yrpCs-0vJmTnFy2A_lOnez2K_Y0lt_afPV5_Q5vwexkdGMH5tJOMwG25Ne_KTY7vowXBb5DaTz8ZO5affGn-4gsmIV4Uz2m-sqhXHlwZukIZmerxX5TzVlNlGMCt_y2mrOO0izr-_KkNF-w_kyQgMSLybf8PZTSK4erZKTVGoXwVWPttANKUqT" alt="Mohamed Rabiez — Program Manager" class="w-full h-80 object-cover object-top grayscale contrast-105 rounded-md border border-light-outline-variant">
+            </div>
+            <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-mono text-mono-label text-light-tertiary uppercase">PROGRAM MANAGER</span>
+                  <h3 class="font-headline text-headline-lg text-light-on-surface">Mohamed Rabiez</h3>
+                </div>
+                <a href="https://www.linkedin.com/in/mohamed-rabiez/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded border border-light-outline-variant hover:border-light-primary font-label text-label-md text-light-primary">
+                  <span>LinkedIn</span>
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">north_east</span>
+                </a>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Mohamed serves as <strong class="font-semibold text-light-on-surface">Program Manager</strong> at Risin Ventures, spearheading founder incubation, cohort operations, and flagship ecosystem programs. He bridges early-stage technical founders with institutional mentors, enterprise pilot partners, and regional initiatives including <em class="italic">AIX Summit &amp; Hackathon</em> and Sustainova.
+              </p>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Deeply embedded in Qatar&#39;s entrepreneurship landscape alongside Qatar University, QDB, and Founder Institute, Mohamed champions hands-on execution from day zero.
+              </p>
+              <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">Program Management</span>
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">GCC Ecosystem</span>
+                <span class="px-gutter-sm py-1 rounded-sm bg-surface-lavender font-mono text-mono-label text-light-primary uppercase">Incubation &amp; GTM</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Culture & Careers -->
+    <section id="careers" class="bg-light-surface py-section-lg">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl items-center">
+        <div class="lg:col-span-6">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAaqrTNPWKLE26e-1Z0zPG-m09J7stj_3p_a9Bk1IZhlR2kstCNbEEpLhXXSLLVPv93qQBfl0Vzw30r2WilT-RMWAIsAh7FMN_o6No0RN_oyXcUJmyyt8D7joRxyKin69XFWAOG1PloJd4ZjWzuW96R1RhozZBmBBttOk1e6G19CdcmyzUL5GPSE5TeIzeRU0H22Gi1TcF6AGakWVEyJDdVRuJyW6Fj28mZJGjBY72w4-J_NwrPHflCalQEIz8" alt="Risin Ventures team collaborating" class="w-full h-80 object-cover rounded-md border border-light-outline-variant">
+        </div>
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-label text-light-tertiary uppercase">CULTURE &amp; CAREERS</span>
+          <h2 class="font-display text-display-lg text-light-on-surface">We are builders of startups and communities.</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            At Risin, strategy meets engineering discipline—and we genuinely enjoy the craft of building from zero to one. We are actively recruiting Founders-in-Residence, AI/LLM Architects, and Venture Associates in Doha and Bengaluru.
+          </p>
+          <div class="pt-gutter-sm">
+            <a href="#open-roles" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-3.5 rounded bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover font-label text-label-lg transition-colors duration-state-change">
+              <span>View open positions</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-light-surface-dim text-light-on-surface py-section border-t border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCHTzgu079BgzI-wn8-iGNcaIcTGHn70iyYrmv_Vv-qIf9xWyWpUbE4rsZOGHhI0HWHpze_whNbLFO4Ygi10mIjPXq0sbn14qRzzBNb6lSEORz3VUqPNHA7YFA16qha_GzPPablqClN_1A7W5YC7B2Qo4LnhsK0YYnU4yyGZ4KNDh3yiOn3vu6aRw1dGl0pxIThPyLlGXC79Y3MUBWIzzHyPNuE6YeVmrntyOmgzQK_Jxca3lu8VK4H6hs" alt="Risin Ventures" class="h-10 w-auto object-contain">
+      <span class="font-body text-body-sm text-light-on-surface-variant">© 2026 Risin Ventures. All rights reserved.</span>
+      <span class="font-mono text-mono-label text-light-on-surface-variant uppercase">Doha • Dubai • Bengaluru</span>
+    </div>
+  </footer>
+
+
+
+</body></html>
