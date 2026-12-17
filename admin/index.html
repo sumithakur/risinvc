@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risin Ventures — Internal CMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plum: '#2B204C',
+            oxblood: '#952828',
+            'oxblood-hover': '#7A1C1C',
+            lavender: '#FAF9FF',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-lavender text-slate-900 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Login Screen -->
+  <div id="login-view" class="hidden flex-1 flex items-center justify-center p-6">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-lg p-8 shadow-sm">
+      <div class="flex items-center gap-3 mb-6">
+        <img src="/assets/logo-horizontal.png" alt="Risin Ventures" class="h-12 w-auto object-contain">
+      </div>
+      <h1 class="text-xl font-semibold text-plum mb-1">Internal Content CMS</h1>
+      <p class="text-sm text-slate-500 mb-6">Sign in to edit text, images, logos, and links across all pages.</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Username</label>
+          <input id="username" type="text" required autocomplete="username" class="w-full px-3 py-2 border border-slate-300 rounded text-sm focus:outline-none focus:border-plum">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+          <input id="password" type="password" required autocomplete="current-password" class="w-full px-3 py-2 border border-slate-300 rounded text-sm focus:outline-none focus:border-plum">
+        </div>
+        <p id="login-error" class="hidden text-xs text-red-600 font-medium"></p>
+        <button type="submit" class="w-full py-2.5 px-4 bg-oxblood hover:bg-oxblood-hover text-white text-sm font-semibold rounded transition-colors">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CMS Editor Screen -->
+  <div id="editor-view" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <img src="/assets/logo-horizontal.png" alt="Risin Ventures" class="h-10 w-auto object-contain">
+          <span class="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-plum text-white">CMS</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <select id="page-select" class="px-3 py-1.5 border border-slate-300 rounded text-sm font-medium bg-white focus:outline-none focus:border-plum"></select>
+          <a id="preview-link" href="/index.html" target="_blank" class="px-3 py-1.5 border border-slate-300 rounded text-sm font-medium text-slate-700 hover:bg-slate-50">
+            View Page ↗
+          </a>
+          <button id="save-btn" class="px-4 py-1.5 bg-oxblood hover:bg-oxblood-hover text-white text-sm font-semibold rounded transition-colors">
+            Save Changes
+          </button>
+          <button id="logout-btn" class="px-3 py-1.5 text-sm text-slate-500 hover:text-slate-800">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto px-6 py-6 flex-1 flex flex-col gap-5">
+      <!-- Filter & Status Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-lg border border-slate-200">
+        <div class="flex items-center gap-2">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded text-xs font-semibold bg-plum text-white">All Elements</button>
+          <button data-filter="text" class="filter-btn px-3 py-1.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Text &amp; Punctuation</button>
+          <button data-filter="image" class="filter-btn px-3 py-1.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Images &amp; Logos</button>
+          <button data-filter="link" class="filter-btn px-3 py-1.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Links</button>
+        </div>
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <input id="search-input" type="search" placeholder="Search any text, URL, or image..." class="w-full px-3 py-1.5 border border-slate-300 rounded text-sm focus:outline-none focus:border-plum">
+        </div>
+        <span id="status-msg" class="text-xs font-medium text-slate-500"></span>
+      </div>
+
+      <!-- Editable Elements List -->
+      <div id="elements-list" class="space-y-3 pb-16"></div>
+    </div>
+  </div>
+
+  <script>
+    const loginView = document.getElementById('login-view');
+    const editorView = document.getElementById('editor-view');
+    const loginForm = document.getElementById('login-form');
+    const loginError = document.getElementById('login-error');
+    const pageSelect = document.getElementById('page-select');
+    const previewLink = document.getElementById('preview-link');
+    const saveBtn = document.getElementById('save-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const elementsList = document.getElementById('elements-list');
+    const searchInput = document.getElementById('search-input');
+    const statusMsg = document.getElementById('status-msg');
+
+    let currentPage = 'index.html';
+    let currentDoc = null;
+    let currentFilter = 'all';
+    let editableItems = [];
+
+    async function checkAuth() {
+      const res = await fetch('/api/me');
+      const data = await res.json();
+      if (data.authenticated) {
+        showEditor();
+      } else {
+        loginView.classList.remove('hidden');
+        editorView.classList.add('hidden');
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.classList.add('hidden');
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      if (res.ok) {
+        showEditor();
+      } else {
+        loginError.textContent = 'Invalid username or password.';
+        loginError.classList.remove('hidden');
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      location.reload();
+    });
+
+    async function showEditor() {
+      loginView.classList.add('hidden');
+      editorView.classList.remove('hidden');
+      const res = await fetch('/api/pages');
+      const { pages } = await res.json();
+      pageSelect.innerHTML = pages.map(p => `<option value="${p}">${p}</option>`).join('');
+      loadPage(pages[0]);
+    }
+
+    pageSelect.addEventListener('change', () => loadPage(pageSelect.value));
+
+    async function loadPage(name) {
+      currentPage = name;
+      previewLink.href = `/${name}`;
+      statusMsg.textContent = 'Loading...';
+      const res = await fetch(`/api/page/${name}`);
+      const { html } = await res.json();
+      const parser = new DOMParser();
+      currentDoc = parser.parseFromString(html, 'text/html');
+      extractElements();
+      renderElements();
+      statusMsg.textContent = `Loaded ${editableItems.length} editable elements`;
+    }
+
+    function extractElements() {
+      editableItems = [];
+
+      // 1. Page Title
+      const titleEl = currentDoc.querySelector('title');
+      if (titleEl) {
+        editableItems.push({
+          type: 'text',
+          tag: 'TITLE',
+          label: 'Page <title>',
+          getValue: () => titleEl.textContent,
+          setValue: (v) => { titleEl.textContent = v; },
+        });
+      }
+
+      // 2. Walk all nodes in <body>
+      const walker = currentDoc.createTreeWalker(
+        currentDoc.body,
+        NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+        null
+      );
+
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const parent = node.parentElement;
+          if (!parent) continue;
+          const tag = parent.tagName;
+          if (['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(tag)) continue;
+          if (parent.classList.contains('material-symbols-outlined')) continue;
+          const text = node.nodeValue;
+          if (!text || !text.trim()) continue;
+
+          const capturedNode = node;
+          editableItems.push({
+            type: 'text',
+            tag: tag,
+            label: `<${tag.toLowerCase()}> text`,
+            getValue: () => capturedNode.nodeValue.trim(),
+            setValue: (v) => {
+              const leading = capturedNode.nodeValue.match(/^\s*/)[0];
+              const trailing = capturedNode.nodeValue.match(/\s*$/)[0];
+              capturedNode.nodeValue = leading + v + trailing;
+            },
+          });
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          if (node.tagName === 'IMG') {
+            const img = node;
+            editableItems.push({
+              type: 'image',
+              tag: 'IMG',
+              label: `Image (${img.getAttribute('alt') || 'no alt'})`,
+              getSrc: () => img.getAttribute('src') || '',
+              setSrc: (v) => img.setAttribute('src', v),
+              getAlt: () => img.getAttribute('alt') || '',
+              setAlt: (v) => img.setAttribute('alt', v),
+            });
+          } else if (node.tagName === 'A') {
+            const a = node;
+            editableItems.push({
+              type: 'link',
+              tag: 'A',
+              label: `Link (${a.textContent.trim().slice(0, 40) || 'icon/logo'})`,
+              getHref: () => a.getAttribute('href') || '',
+              setHref: (v) => a.setAttribute('href', v),
+            });
+          }
+        }
+      }
+    }
+
+    function renderElements() {
+      const q = searchInput.value.trim().toLowerCase();
+      elementsList.innerHTML = '';
+
+      const filtered = editableItems.filter((item) => {
+        if (currentFilter !== 'all' && item.type !== currentFilter) return false;
+        if (!q) return true;
+        const text = item.type === 'text'
+          ? item.getValue()
+          : item.type === 'image'
+            ? `${item.getSrc()} ${item.getAlt()}`
+            : item.getHref();
+        return `${item.label} ${text}`.toLowerCase().includes(q);
+      });
+
+      filtered.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 rounded-lg p-4 flex flex-col gap-2';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between';
+        header.innerHTML = `<span class="text-xs font-mono font-semibold text-plum">${item.label}</span><span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">${item.type}</span>`;
+        card.appendChild(header);
+
+        if (item.type === 'text') {
+          const val = item.getValue();
+          const input = val.length > 90
+            ? document.createElement('textarea')
+            : document.createElement('input');
+          if (input.tagName === 'TEXTAREA') {
+            input.rows = 3;
+          } else {
+            input.type = 'text';
+          }
+          input.className = 'w-full px-3 py-2 border border-slate-300 rounded text-sm focus:outline-none focus:border-plum';
+          input.value = val;
+          input.addEventListener('input', () => item.setValue(input.value));
+          card.appendChild(input);
+        } else if (item.type === 'image') {
+          const row = document.createElement('div');
+          row.className = 'flex flex-col sm:flex-row gap-4 items-start sm:items-center';
+
+          const preview = document.createElement('img');
+          preview.src = item.getSrc().startsWith('http') || item.getSrc().startsWith('/')
+            ? item.getSrc()
+            : '/' + item.getSrc();
+          preview.className = 'h-16 w-24 object-contain bg-slate-100 rounded border border-slate-200 p-1 shrink-0';
+
+          const fields = document.createElement('div');
+          fields.className = 'flex-1 w-full space-y-2';
+
+          const srcInput = document.createElement('input');
+          srcInput.type = 'text';
+          srcInput.value = item.getSrc();
+          srcInput.placeholder = 'Image src';
+          srcInput.className = 'w-full px-3 py-1.5 border border-slate-300 rounded text-sm font-mono focus:outline-none focus:border-plum';
+          srcInput.addEventListener('input', () => {
+            item.setSrc(srcInput.value);
+            preview.src = srcInput.value.startsWith('http') || srcInput.value.startsWith('/')
+              ? srcInput.value
+              : '/' + srcInput.value;
+          });
+
+          const altInput = document.createElement('input');
+          altInput.type = 'text';
+          altInput.value = item.getAlt();
+          altInput.placeholder = 'Alt text';
+          altInput.className = 'w-full px-3 py-1.5 border border-slate-300 rounded text-sm focus:outline-none focus:border-plum';
+          altInput.addEventListener('input', () => item.setAlt(altInput.value));
+
+          const uploadLabel = document.createElement('label');
+          uploadLabel.className = 'inline-flex items-center gap-2 px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-semibold text-slate-700 cursor-pointer';
+          uploadLabel.textContent = 'Upload Replacement Image';
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'image/*';
+          fileInput.className = 'hidden';
+          fileInput.addEventListener('change', async () => {
+            if (!fileInput.files[0]) return;
+            const fd = new FormData();
+            fd.append('image', fileInput.files[0]);
+            statusMsg.textContent = 'Uploading image...';
+            const res = await fetch('/api/upload', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (res.ok) {
+              srcInput.value = data.path;
+              item.setSrc(data.path);
+              preview.src = '/' + data.path;
+              statusMsg.textContent = `Uploaded ${data.path} — click Save Changes to apply`;
+            }
+          });
+          uploadLabel.appendChild(fileInput);
+
+          fields.appendChild(srcInput);
+          fields.appendChild(altInput);
+          fields.appendChild(uploadLabel);
+          row.appendChild(preview);
+          row.appendChild(fields);
+          card.appendChild(row);
+        } else if (item.type === 'link') {
+          const hrefInput = document.createElement('input');
+          hrefInput.type = 'text';
+          hrefInput.value = item.getHref();
+          hrefInput.className = 'w-full px-3 py-1.5 border border-slate-300 rounded text-sm font-mono focus:outline-none focus:border-plum';
+          hrefInput.addEventListener('input', () => item.setHref(hrefInput.value));
+          card.appendChild(hrefInput);
+        }
+
+        elementsList.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'filter-btn px-3 py-1.5 rounded text-xs font-semibold bg-plum text-white'
+            : 'filter-btn px-3 py-1.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        renderElements();
+      });
+    });
+
+    searchInput.addEventListener('input', renderElements);
+
+    saveBtn.addEventListener('click', async () => {
+      if (!currentDoc) return;
+      saveBtn.disabled = true;
+      statusMsg.textContent = 'Saving...';
+      const html = '<!DOCTYPE html>\n' + currentDoc.documentElement.outerHTML;
+      const res = await fetch(`/api/page/${currentPage}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ html }),
+      });
+      saveBtn.disabled = false;
+      statusMsg.textContent = res.ok ? `Saved ${currentPage}!` : 'Error saving changes.';
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>
