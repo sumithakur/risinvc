@@ -10,8 +10,8 @@ const PAGES = [
   'build-with-us.html',
 ];
 
-const CMS_USER = process.env.CMS_USER || 'risin';
-const CMS_PASS = process.env.CMS_PASS || 'risin';
+const CMS_USER = process.env.CMS_USER || '';
+const CMS_PASS = process.env.CMS_PASS || '';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 const GITHUB_REPO = process.env.GITHUB_REPO || 'sumithakur/risinvc';
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
