@@ -135,17 +135,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
     <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
       <a href="index.html" class="flex items-center shrink-0">
-        <img src="assets/logo.svg" alt="Risin Ventures" class="h-14 w-auto object-contain">
+        <img src="assets/logo-horizontal.png" alt="Risin Ventures" class="h-12 w-auto object-contain">
       </a>
+
       <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-xl">
-        <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Overview</a>
-        <a href="portfolio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Portfolio</a>
-        <a href="venture-studio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Venture Studio</a>
-        <a href="programs.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Programs</a>
-        <a href="team.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Team</a>
-        <a href="insights.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-1">Insights</a>
+        <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Overview</a>
+        <a href="portfolio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Portfolio</a>
+        <a href="venture-studio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Venture Studio</a>
+        <a href="programs.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Programs</a>
+        <a href="team.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Team</a>
+        <a href="insights.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Insights</a>
       </nav>
-      <a href="#form" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover font-label text-label-lg">Build with us</a>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="build-with-us.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Build with us</span>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -240,7 +246,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <footer class="bg-light-surface-dim text-light-on-surface py-section border-t border-light-outline-variant">
     <div class="max-w-7xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
-      <img src="assets/logo.svg" alt="Risin Ventures" class="h-10 w-auto object-contain">
+      <img src="assets/logo-vertical.png" alt="Risin Ventures" class="h-10 w-auto object-contain">
       <span class="font-body text-body-sm text-light-on-surface-variant">© 2026 Risin Ventures. All rights reserved.</span>
       <span class="font-mono text-mono-label text-light-on-surface-variant uppercase">Doha • Dubai • Bengaluru</span>
     </div>

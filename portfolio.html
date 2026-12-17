@@ -133,21 +133,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Minimalist Gallery Navigation -->
   <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
-    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-xl">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
       <a href="index.html" class="flex items-center shrink-0">
-        <img src="assets/logo.svg" alt="Risin Ventures" class="h-14 w-auto object-contain">
+        <img src="assets/logo-horizontal.png" alt="Risin Ventures" class="h-12 w-auto object-contain">
       </a>
 
-      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
-        <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Thesis</a>
-        <a href="#portfolio" class="font-label text-label-lg text-light-primary border-b-2 border-brand-oxblood py-1">Portfolio</a>
-        <a href="venture-studio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Studio &amp; Fund</a>
-        <a href="team.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">About &amp; Team</a>
+      <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-xl">
+        <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Overview</a>
+        <a href="portfolio.html" class="font-label text-label-lg text-light-primary border-b-2 border-brand-oxblood py-1">Portfolio</a>
+        <a href="venture-studio.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Venture Studio</a>
+        <a href="programs.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Programs</a>
+        <a href="team.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Team</a>
+        <a href="insights.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">Insights</a>
       </nav>
 
       <div class="flex items-center gap-gutter-md">
-        <a href="build-with-us.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover transition-colors duration-state-change">
-          <span class="font-label text-label-lg">Build with us</span>
+        <a href="build-with-us.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Build with us</span>
         </a>
       </div>
     </div>
@@ -210,7 +212,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Institutional Portfolio Directory -->
         <div id="venture-grid" class="divide-y divide-light-outline-variant border-b border-light-outline-variant">
 
-          <a href="#tamanna" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://www.tamanna.qa" target="_blank" rel="noopener noreferrer" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">Tamanna</h2>
             </div>
@@ -226,7 +228,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </a>
 
-          <a href="#hashecm" data-sector="ai" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://hashecm.com" target="_blank" rel="noopener noreferrer" data-sector="ai" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">hashECM</h2>
             </div>
@@ -242,7 +244,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </a>
 
-          <a href="#liabify" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://liabify.com" target="_blank" rel="noopener noreferrer" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">Liabify</h2>
             </div>
@@ -258,7 +260,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </a>
 
-          <a href="#madad" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://madad.qa" target="_blank" rel="noopener noreferrer" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">Madad</h2>
             </div>
@@ -274,7 +276,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </a>
 
-          <a href="#iprocure" data-sector="saas" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://iprocure.qa" target="_blank" rel="noopener noreferrer" data-sector="saas" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">Iprocure</h2>
             </div>
@@ -290,7 +292,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </a>
 
-          <a href="#bigtrader" data-sector="ecommerce" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://bigtrader.biz" target="_blank" rel="noopener noreferrer" data-sector="ecommerce" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">BigTrader</h2>
             </div>
@@ -306,7 +308,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </a>
 
-          <a href="#arisio" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://arisio.io" target="_blank" rel="noopener noreferrer" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">Arisio</h2>
             </div>
@@ -322,7 +324,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </a>
 
-          <a href="#nufin" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://nufin.ai" target="_blank" rel="noopener noreferrer" data-sector="fintech" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">Nufin</h2>
             </div>
@@ -354,7 +356,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </a>
 
-          <a href="#energygo" data-sector="energy" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
+          <a href="https://energygo.qa" target="_blank" rel="noopener noreferrer" data-sector="energy" class="venture-card group py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center hover:bg-surface-lavender px-gutter-md -mx-gutter-md transition-colors duration-state-change">
             <div class="md:col-span-3">
               <h2 class="font-headline text-headline-md text-light-on-surface group-hover:text-brand-oxblood transition-colors duration-state-change">EnergyGo</h2>
             </div>
@@ -393,7 +395,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <!-- Quiet Light Institutional Footer -->
   <footer class="bg-light-surface-dim text-light-on-surface py-section border-t border-light-outline-variant">
     <div class="max-w-7xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
-      <img src="assets/logo.svg" alt="Risin Ventures" class="h-7 w-auto object-contain">
+      <img src="assets/logo-vertical.png" alt="Risin Ventures" class="h-7 w-auto object-contain">
       <span class="font-body text-body-sm text-light-on-surface-variant">© 2026 Risin Ventures. All rights reserved.</span>
       <span class="font-mono text-mono-label text-light-on-surface-variant uppercase">Doha • Dubai • Bengaluru</span>
     </div>
