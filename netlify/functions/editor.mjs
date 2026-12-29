@@ -27,6 +27,21 @@ async function content(store, branch) {
   return fresh;
 }
 
+/** Says whether drafts can be kept and GitHub can be reached. Checked at most every five minutes. */
+async function health(store, branch) {
+  try {
+    const { value } = await store.getJSON('health');
+    if (value && value.until > Date.now()) return value.result;
+    const result = { drafts: true, github: !!process.env.GITHUB_TOKEN, problem: '' };
+    if (result.github) await github.canPublish(branch).then((ok) => { if (!ok) result.problem = 'The GitHub token can read the website but not publish. Give it “Contents: Read and write”.'; }, (e) => { result.problem = e.status ? e.message : 'GitHub cannot be reached right now.'; });
+    await store.setJSON('health', { until: Date.now() + (result.problem ? 30_000 : 300_000), result });
+    return result;
+  } catch (error) {
+    console.error(error);
+    return { drafts: false, github: !!process.env.GITHUB_TOKEN, problem: 'Drafts cannot be saved right now. Deploy the site again in Netlify, then reload.' };
+  }
+}
+
 const routes = {
   async 'GET content'({ store, branch }) {
     const [live, draft, words] = await Promise.all([content(store, branch), store.getJSON('draft'), store.getJSON('words')]);
@@ -162,7 +177,7 @@ export default async function handler(request, context = {}) {
     if (request.method === 'POST' && name === 'logout') return json({ ok: true }, 200, { 'Set-Cookie': cookie('', request) });
 
     const session = await whoIs(store, request);
-    if (name === 'me') return json({ user: session?.user || null, weak: !!session?.weak, ready: { signIn: people().length > 0, github: !!process.env.GITHUB_TOKEN }, production: info.production, ...(session ? { branch } : {}) });
+    if (name === 'me') return json({ user: session?.user || null, weak: !!session?.weak, ready: { signIn: people().length > 0, ...(await health(store, branch)) }, production: info.production, ...(session ? { branch } : {}) });
     if (!session) throw fail(401, 'Please sign in again.');
     if (!process.env.GITHUB_TOKEN) throw fail(503, 'Publishing is not set up yet. Add GITHUB_TOKEN in Netlify.');
 

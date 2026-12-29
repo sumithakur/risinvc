@@ -32,7 +32,8 @@ http.createServer(async (req, res) => {
     const dist = path.join(root, 'dist');
     let file = path.join(dist, decodeURIComponent(url.pathname));
     if (!file.startsWith(dist)) throw new Error('outside');
-    if (existsSync(file) && (await stat(file)).isDirectory()) file = path.join(file, 'index.html');
+    if (existsSync(`${file}.html`)) file += '.html';
+    else if (existsSync(file) && (await stat(file)).isDirectory()) file = path.join(file, 'index.html');
     if (!existsSync(file)) {
       const rule = redirects.find(([from]) => (from.endsWith('/*') ? url.pathname.startsWith(from.slice(0, -1)) : from === url.pathname));
       if (rule) { res.writeHead(301, { Location: rule[1] }); return res.end(); }

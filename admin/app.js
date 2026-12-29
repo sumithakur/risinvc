@@ -38,7 +38,7 @@ function signForm(done, ready) {
     button.disabled = false;
   } }, h('label', {}, 'Name', h('input', { name: 'name', autocomplete: 'username', required: true, autofocus: true })), h('label', {}, 'Password', h('input', { name: 'password', type: 'password', autocomplete: 'current-password', required: true })), error, button, ready === false && h('p', { class: 'help' }, 'Sign-in is not set up yet. Add CMS_USER and CMS_PASS in Netlify, then deploy again.'));
 }
-const signIn = (me) => app.replaceChildren(h('div', { class: 'gate' }, h('img', { src: '/media/brand/risin-logo-colour.png', alt: 'Risin Ventures', class: 'glogo' }), h('h1', {}, 'Website editor'), signForm(() => start(), me.ready.signIn)));
+const signIn = (me) => app.replaceChildren(h('div', { class: 'gate' }, h('img', { src: '/media/brand/risin-logo-colour.png', alt: 'Risin Ventures', class: 'glogo' }), h('h1', {}, 'Website editor'), me.ready.problem && h('p', { class: 'hiddennote' }, me.ready.problem), signForm(() => start(), me.ready.signIn)));
 
 let signing = false;
 onChange((what) => {

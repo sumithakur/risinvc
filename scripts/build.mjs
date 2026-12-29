@@ -63,7 +63,7 @@ const version = (commit || String(Date.now())).slice(0, 10);
 const ctx = makeContext(files, { cssUrl: `/assets/site.css?v=${version}`, jsUrl: `/assets/site.js?v=${version}` });
 
 async function page(url, html) {
-  const file = path.join(out, url === '/' ? 'index.html' : `${url.slice(1)}/index.html`);
+  const file = path.join(out, url === '/' ? 'index.html' : `${url.slice(1)}.html`);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, html.replace(/^\s*\n/gm, ''));
 }

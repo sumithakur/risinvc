@@ -25,6 +25,7 @@ async function call(path, { method = 'GET', body } = {}) {
 
 const ref = (branch) => branch.split('/').map(encodeURIComponent).join('/');
 export const head = async (branch) => (await call(`/git/ref/heads/${ref(branch)}`)).object.sha;
+export const canPublish = async (branch) => { await head(branch); const { permissions } = await call(''); return permissions ? !!permissions.push : true; };
 export const tree = async (commit) => {
   const t = await call(`/git/trees/${commit}?recursive=1`);
   return t.tree.filter((x) => x.type === 'blob');
