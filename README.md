@@ -32,7 +32,7 @@ Never put passwords or tokens in this repository.
 
 ## Forms
 
-Forms are ready and waiting for a backend. In the editor, open **Settings → Forms** and enter the address of the form service. Until then, forms open the visitor's email app with the answers filled in.
+Forms are ready and waiting for a backend. In the editor, open **Whole site → Forms** and enter the address of the form service. Until then, forms open the visitor's email app with the answers filled in.
 
 Each form sends one `POST` request with JSON, for example:
 
@@ -63,7 +63,7 @@ Put nginx or a similar proxy with HTTPS in front, passing `Host`, `X-Forwarded-F
 | `EDITOR_LOCAL_STORE` | Folder for drafts. Default `.editor-data`. Keep it private and back it up |
 | `AFTER_PUBLISH` | What runs after publishing. Default `git pull --ff-only && npm run build` |
 
-The server's copy of the repository must be able to run `git pull` without a password. If a rebuild fails, the previous version stays online. Publish or discard open drafts before moving: they do not travel with the code. Change **Settings → Logo and site address → Web address of the site** at the same time.
+The server's copy of the repository must be able to run `git pull` without a password. If a rebuild fails, the previous version stays online. Publish or discard open drafts before moving: they do not travel with the code. Change **Whole site → Logo and site address** at the same time.
 
 ## How it works
 
