@@ -300,8 +300,8 @@
       if (!(kind in FROM) || section.querySelector('.enter')) return; // the page opening has its own movement
       parts(section).forEach((el) => {
         const r = el.getBoundingClientRect();
-        // What the visitor can already see stays put, so nothing flashes.
-        if (!everything && r.top < window.innerHeight && r.bottom > 0) return;
+        // What the visitor can see or has passed stays put, so nothing flashes.
+        if (!everything && r.top < window.innerHeight) return;
         if (everything && (r.top > window.innerHeight * 0.93 || r.bottom < 0)) return;
         kinds.set(el, kind);
         el.classList.add('wait');
