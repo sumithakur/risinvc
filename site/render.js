@@ -245,7 +245,7 @@ const sections = {
     const list = s.show === 'featured' ? all.filter((v) => v.featured) : all;
     const sectors = [...new Set(all.map((v) => v.sector).filter(Boolean))];
     const rows = s.layout === 'rows';
-    // Without a logo file, the initials stand in for one (TransactFin becomes TF).
+    // Without a logo file, the initials stand in for one.
     const initials = (n) => (n.match(/[A-Z]/g) || [n[0]]).slice(0, 2).join('');
     const mark = (v) => (v.logo
       ? `<img src="${k.src(v.logo)}" alt="" class="max-h-[44px] max-w-[190px] w-auto h-auto object-contain" loading="lazy" decoding="async">`

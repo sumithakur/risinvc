@@ -15,7 +15,7 @@
       "label": "Fintech • UAE",
       "text": "Earned wage access via LiaPay.",
       "url": "https://liabify.com",
-      "logo": "/media/ventures/liabify.png",
+      "logo": "/media/ventures/liabify.svg",
       "featured": true
     },
     {
@@ -24,7 +24,7 @@
       "label": "Fintech • Qatar",
       "text": "Invoice discounting for small and medium businesses, in the QCB sandbox.",
       "url": "https://www.madadfintech.com/",
-      "logo": "/media/ventures/madad.png",
+      "logo": "/media/ventures/madad.svg",
       "featured": true
     },
     {
@@ -34,7 +34,8 @@
       "text": "A new generation finance and banking platform.",
       "url": "",
       "logo": "",
-      "featured": true
+      "featured": false,
+      "hidden": true
     },
     {
       "name": "iProcure",
@@ -42,7 +43,7 @@
       "label": "AI • Qatar",
       "text": "AI procurement with 1,000+ verified suppliers.",
       "url": "https://iprocure.ai/",
-      "logo": "/media/ventures/iprocure.png",
+      "logo": "/media/ventures/iprocure.svg",
       "featured": true
     },
     {
@@ -60,8 +61,8 @@
       "label": "Marketplace • Qatar",
       "text": "B2B wholesale marketplace for Qatar and the UAE.",
       "url": "https://www.bigtrader.biz/",
-      "logo": "/media/ventures/bigtrader.png",
-      "featured": false
+      "logo": "/media/ventures/bigtrader.svg",
+      "featured": true
     },
     {
       "name": "Arisio",
