@@ -17,7 +17,7 @@
       "image": "/media/photos/hero-bg.jpg",
       "buttons": [
         {
-          "label": "Pitch or co-build with us",
+          "label": "Pitch or Build with us",
           "url": "/build-with-us",
           "style": "primary"
         }
@@ -146,7 +146,8 @@
       "link": {
         "label": "Explore all {ventures} ventures",
         "url": "/portfolio"
-      }
+      },
+      "filters": false
     },
     {
       "type": "cards",
@@ -237,7 +238,7 @@
       },
       "buttons": [
         {
-          "label": "Open the Build With Us form",
+          "label": "Build With Us ",
           "url": "/build-with-us",
           "style": "primary"
         }

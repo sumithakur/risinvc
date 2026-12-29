@@ -14,19 +14,6 @@
       ]
     },
     {
-      "name": "Sumit Thakur",
-      "role": "Lead Investments",
-      "photo": "/media/team/sumit.jpg",
-      "linkedin": "https://www.linkedin.com/in/sumitkthakur",
-      "short": "Leads **investments and startup programs** across Fintech, AI, and Deep Tech. Former head of a corporate venture accelerator.",
-      "bio": "Sumit leads **investments and startup programs** at Risin Ventures. He previously headed JLL's corporate venture accelerator, IDEA Labs, in India, and screened 200+ startups as a venture scout for Expert Dojo.\n\nHe founded Untap'd, an IoT connected-car startup, and holds an MBA from Strathclyde.",
-      "tags": [
-        "Startup Programs",
-        "Venture Investments",
-        "Founder Support"
-      ]
-    },
-    {
       "name": "Mohamed Rabiez",
       "role": "Program Manager",
       "photo": "/media/team/mohamed.jpg",
@@ -37,6 +24,19 @@
         "Program Management",
         "GCC Ecosystem",
         "Incubation & GTM"
+      ]
+    },
+    {
+      "name": "Sumit Thakur",
+      "role": "Lead Investments",
+      "photo": "/media/team/sumit.jpg",
+      "linkedin": "https://www.linkedin.com/in/sumitkthakur",
+      "short": "Leads **investments and startup programs** across Fintech, AI, and Deep Tech. Former head of a corporate venture accelerator.",
+      "bio": "Sumit leads **investments and startup programs** at Risin Ventures. He previously headed JLL's corporate venture accelerator, IDEA Labs, in India, and screened 200+ startups as a venture scout for Expert Dojo.\n\nHe founded Untap'd, an IoT connected-car startup, and holds an MBA from Strathclyde.",
+      "tags": [
+        "Startup Programs",
+        "Venture Investments",
+        "Founder Support"
       ]
     }
   ]
