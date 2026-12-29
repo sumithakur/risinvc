@@ -484,37 +484,6 @@
           "url": ""
         }
       ]
-    },
-    {
-      "key": "alumni",
-      "title": "Program alumni",
-      "items": [
-        {
-          "name": "PayLater",
-          "logo": "/media/alumni/paylater.png",
-          "url": ""
-        },
-        {
-          "name": "CWallet",
-          "logo": "/media/alumni/cwallet.png",
-          "url": ""
-        },
-        {
-          "name": "Urbanpoint",
-          "logo": "/media/alumni/urbanpoint.png",
-          "url": ""
-        },
-        {
-          "name": "Snoonu",
-          "logo": "/media/alumni/snoonu.png",
-          "url": ""
-        },
-        {
-          "name": "Adeer Solutions",
-          "logo": "/media/alumni/adeer.png",
-          "url": ""
-        }
-      ]
     }
   ]
 }

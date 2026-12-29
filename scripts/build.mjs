@@ -1,5 +1,5 @@
 // Turns content/ and site/ into the finished website in dist/.
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import path from 'node:path';
@@ -9,7 +9,9 @@ import { makeContext, renderMessage, renderPage, renderStory, pageUrl, visible }
 import { checkContent } from '../site/checks.js';
 
 const root = path.resolve(import.meta.dirname, '..');
-const out = path.join(root, 'dist');
+// Built beside the live folder and swapped in at the end, so visitors never see a half-built site.
+const finished = path.join(root, 'dist');
+const out = path.join(root, 'dist.next');
 const at = (...p) => path.join(root, ...p);
 
 async function list(dir, base = dir) {
@@ -78,8 +80,6 @@ for (const story of visible(ctx.news)) {
   urls.push(`/news/${story.slug}`);
 }
 await writeFile(path.join(out, '404.html'), renderMessage(ctx, { url: '/404', title: 'Page not found', heading: 'We could not find *that page*.', text: 'The address may have changed. Try the menu above, or go back to the home page.', button: { label: 'Go to the home page', url: '/' } }));
-if (ctx.settings.forms?.enabled)
-  await page('/thank-you', renderMessage(ctx, { url: '/thank-you', title: 'Thank you', heading: '*Thank you*.', text: ctx.settings.forms.thanks, button: { label: 'Back to the home page', url: '/' } }));
 
 const site = String(ctx.settings.siteUrl || '').replace(/\/$/, '');
 await writeFile(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.sort().map((u) => `<url><loc>${site}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
@@ -97,6 +97,8 @@ await writeFile(path.join(out, 'build.json'), JSON.stringify({ commit, builtAt: 
 const branch = production ? process.env.GITHUB_BRANCH || process.env.BRANCH || 'main' : process.env.HEAD || process.env.BRANCH || '';
 await writeFile(at('netlify/lib/build-info.mjs'), `export default ${JSON.stringify({ branch, production })};\n`);
 
+await rm(finished, { recursive: true, force: true });
+await rename(out, finished);
 console.log(`Built ${urls.length} pages${problems.length ? `, ${problems.length} content notes above` : ''}.`);
 
 function tryGit(cmd) {

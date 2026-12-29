@@ -38,7 +38,7 @@ async function health(store, branch) {
     return result;
   } catch (error) {
     console.error(error);
-    return { drafts: false, github: !!process.env.GITHUB_TOKEN, problem: 'Drafts cannot be saved right now. Deploy the site again in Netlify, then reload.' };
+    return { drafts: false, github: !!process.env.GITHUB_TOKEN, problem: 'Drafts cannot be saved right now. Deploy the site again or restart the server, then reload.' };
   }
 }
 
@@ -166,7 +166,7 @@ export default async function handler(request, context = {}) {
     const url = new URL(request.url);
     const name = url.pathname.replace(/^\/api\//, '').replace(/\/$/, '');
     const branch = branchName();
-    if (!branch) throw fail(503, 'The editor does not know which branch to use. Set GITHUB_BRANCH in Netlify.');
+    if (!branch) throw fail(503, 'The editor does not know which branch to use. Set GITHUB_BRANCH in the environment variables.');
     if (request.method !== 'GET' && request.headers.get('x-editor') !== '1') throw fail(403, 'This request did not come from the editor.');
     const store = openStore(branch);
 
@@ -179,7 +179,7 @@ export default async function handler(request, context = {}) {
     const session = await whoIs(store, request);
     if (name === 'me') return json({ user: session?.user || null, weak: !!session?.weak, ready: { signIn: people().length > 0, ...(await health(store, branch)) }, production: info.production, ...(session ? { branch } : {}) });
     if (!session) throw fail(401, 'Please sign in again.');
-    if (!process.env.GITHUB_TOKEN) throw fail(503, 'Publishing is not set up yet. Add GITHUB_TOKEN in Netlify.');
+    if (!process.env.GITHUB_TOKEN) throw fail(503, 'Publishing is not set up yet. Add GITHUB_TOKEN to the environment variables.');
 
     const route = routes[`${request.method} ${name}`];
     if (!route) throw fail(404, 'Not found.');

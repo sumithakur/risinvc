@@ -220,7 +220,7 @@
       "heading": "Latest from *Risin*.",
       "limit": 3,
       "link": {
-        "label": "All news",
+        "label": "All insights",
         "url": "/news"
       }
     },
@@ -241,7 +241,8 @@
           "url": "/build-with-us",
           "style": "primary"
         }
-      ]
+      ],
+      "theme": "lavender"
     }
   ]
 }

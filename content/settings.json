@@ -22,34 +22,9 @@
   },
   "menu": [
     {
-      "label": "About",
-      "url": "/about",
-      "children": [
-        {
-          "label": "About Risin",
-          "url": "/about"
-        },
-        {
-          "label": "Team",
-          "url": "/team"
-        },
-        {
-          "label": "Partners",
-          "url": "/partners"
-        },
-        {
-          "label": "Careers",
-          "url": "/careers"
-        },
-        {
-          "label": "News",
-          "url": "/news"
-        },
-        {
-          "label": "Contact",
-          "url": "/contact"
-        }
-      ]
+      "label": "Overview",
+      "url": "/",
+      "children": []
     },
     {
       "label": "Portfolio",
@@ -64,40 +39,17 @@
     {
       "label": "Programs",
       "url": "/programs",
-      "children": [
-        {
-          "label": "All programs",
-          "url": "/programs"
-        },
-        {
-          "label": "AIX Summit & Hackathon",
-          "url": "/programs/aix"
-        },
-        {
-          "label": "Sustainova Challenge",
-          "url": "/programs/sustainova"
-        },
-        {
-          "label": "Entrepreneurship Awards",
-          "url": "/programs/entrepreneurship-awards"
-        },
-        {
-          "label": "Go-To-Market",
-          "url": "/programs/gtm"
-        },
-        {
-          "label": "Innovation",
-          "url": "/programs/innovation"
-        },
-        {
-          "label": "Incubation",
-          "url": "/programs/incubation"
-        },
-        {
-          "label": "Acceleration",
-          "url": "/programs/acceleration"
-        }
-      ]
+      "children": []
+    },
+    {
+      "label": "Team",
+      "url": "/team",
+      "children": []
+    },
+    {
+      "label": "Insights",
+      "url": "/news",
+      "children": []
     }
   ],
   "menuButton": {
@@ -131,7 +83,7 @@
             "url": "/partners"
           },
           {
-            "label": "News",
+            "label": "Insights",
             "url": "/news"
           },
           {
@@ -178,8 +130,7 @@
     "copyright": "© 2026 Risin Ventures. All rights reserved."
   },
   "forms": {
-    "enabled": false,
-    "emailLabel": "Email us at info@risin.ventures",
+    "endpoint": "",
     "thanks": "Thank you. Your message has reached the Risin team."
   },
   "figures": [

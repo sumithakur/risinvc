@@ -37,8 +37,8 @@ const tone = (theme) => (theme === 'dark' || theme === 'image' ? DARK : LIGHT);
 const GRID = {
   1: 'grid-cols-1',
   2: 'grid-cols-1 md:grid-cols-2',
-  3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
-  4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+  3: 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
+  4: 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4',
   5: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5',
 };
 
@@ -77,7 +77,9 @@ function tools(ctx, file) {
   const img = (path, alt, cls, extra = '') =>
     path ? `<img src="${src(path)}" alt="${esc(plain(fill(alt, ctx.vars)))}" class="${cls}" loading="lazy" decoding="async"${extra}>` : '';
   const text = (v, t, cls = '') => inline(v, ctx.vars, { em: cls || 'italic', strong: t.textStrong });
-  const head = (v, t) => inline(v, ctx.vars, { em: t.em, strong: t.strong });
+  // Hyphenated words such as deep-tech stay on one line in headings.
+  const head = (v, t) => inline(v, ctx.vars, { em: t.em, strong: t.strong })
+    .replace(/(<[^>]*>)|([\p{L}]+-[\p{L}]+)/gu, (m, tag) => tag || `<span class="whitespace-nowrap">${m}</span>`);
   const attrs = (url) => {
     const u = safeUrl(url) || '#';
     return `href="${esc(u)}"${isExternal(u) ? ' target="_blank" rel="noopener"' : ''}`;
@@ -97,10 +99,10 @@ function tools(ctx, file) {
 
 function header(s, t, k, p, { tag = 'h2', wide = false } = {}) {
   if (!s.eyebrow && !s.heading && !s.text && !s.link?.label) return '';
-  const intro = `<div class="${wide ? 'max-w-4xl' : 'max-w-3xl'} flex flex-col gap-gutter-sm md:gap-gutter-md">
+  const intro = `<div class="${wide ? 'max-w-5xl' : 'max-w-4xl 3xl:max-w-5xl'} flex flex-col gap-gutter-sm md:gap-gutter-md">
       ${s.eyebrow ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.eyebrow`)}>${esc(s.eyebrow)}</span>` : ''}
-      ${s.heading ? `<${tag} class="font-display text-display-lg-mobile md:text-display-lg text-balance ${t.heading}"${k.ed(`${p}.heading`)}>${k.head(s.heading, t)}</${tag}>` : ''}
-      ${s.text ? `<div class="flex flex-col gap-gutter-md font-body text-body-md md:text-body-lg text-pretty ${t.text}"${k.ed(`${p}.text`)}>${paragraphs(s.text).map((x) => `<p>${k.text(x, t)}</p>`).join('')}</div>` : ''}
+      ${s.heading ? `<${tag} class="font-display ${tag === 'h1' ? 'text-display-lg' : 'text-display-md'} text-balance ${t.heading}"${k.ed(`${p}.heading`)}>${k.head(s.heading, t)}</${tag}>` : ''}
+      ${s.text ? `<div class="flex flex-col gap-gutter-md font-body text-body-lg text-pretty ${t.text}"${k.ed(`${p}.text`)}>${paragraphs(s.text).map((x) => `<p>${k.text(x, t)}</p>`).join('')}</div>` : ''}
     </div>`;
   if (!s.link?.label) return intro;
   return `<div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md md:gap-gutter-2xl">${intro}<div class="shrink-0">${k.more(s.link, t, `${p}.link`)}</div></div>`;
@@ -122,32 +124,42 @@ const stack = (...parts) => `<div class="shell flex flex-col gap-gutter-xl md:ga
 const sections = {
   hero(s, k, p) {
     const large = s.size === 'large';
-    const h1 = (t) => `<h1 class="font-display ${large ? 'text-display-xl-mobile md:text-display-xl' : 'text-display-xl-mobile md:text-display-lg lg:text-[56px] lg:leading-[62px]'} text-balance ${t.heading}"${k.ed(`${p}.heading`)}>${k.head(s.heading, t)}</h1>`;
-    const eyebrow = (t) => (s.eyebrow ? `<div class="flex items-center gap-gutter-sm"><span class="w-2 h-2 rounded-full bg-brand-violet shrink-0" aria-hidden="true"></span><span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.eyebrow`)}>${esc(s.eyebrow)}</span></div>` : '');
-    const intro = (t) => (s.text ? `<p class="font-body text-body-lg max-w-2xl text-pretty ${t.text}"${k.ed(`${p}.text`)}>${k.text(s.text, t)}</p>` : '');
-    const aside = (t) => (s.aside?.text ? `<div class="lg:col-span-4 p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col gap-gutter-md">
+    const dark = large || s.theme === 'dark' || s.theme === 'image';
+    const t = dark ? DARK : LIGHT;
+    const h1 = `<h1 class="font-display ${large ? 'text-display-xl' : 'text-display-lg'} text-balance ${t.heading}"${k.ed(`${p}.heading`)}>${k.head(s.heading, t)}</h1>`;
+    const eyebrow = s.eyebrow ? `<div class="flex items-center gap-gutter-sm">${large ? '<span class="w-2 h-2 rounded-full bg-brand-violet shrink-0" aria-hidden="true"></span>' : ''}<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.eyebrow`)}>${esc(s.eyebrow)}</span></div>` : '';
+    const intro = s.text ? `<p class="font-body text-body-lg max-w-3xl text-pretty ${t.text}"${k.ed(`${p}.text`)}>${k.text(s.text, t)}</p>` : '';
+    const buttons = k.buttons(s.buttons, t, `${p}.buttons`);
+    const shared = (key) => {
+      const i = (k.ctx.settings.figures || []).findIndex((f) => f.key === key);
+      return i < 0 ? null : { ...k.ctx.settings.figures[i], at: k.ed(`figures.${i}.value`, 'content/settings.json') };
+    };
+    const big = s.aside?.figure ? shared(s.aside.figure) : null;
+    const aside = big || s.aside?.text || s.aside?.title ? `<div class="lg:col-span-4 lg:justify-self-end w-full lg:max-w-[460px] p-gutter-lg md:p-gutter-xl card ${dark ? 'bg-dark-surface-container/80 border-dark-outline-variant' : 'bg-surface-lavender border-light-outline-variant'} flex flex-col gap-gutter-sm">
         ${s.aside.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.aside.label`)}>${esc(s.aside.label)}</span>` : ''}
-        <p class="font-body text-body-lg ${t.heading}"${k.ed(`${p}.aside.text`)}>${k.text(s.aside.text, t)}</p>
-      </div>` : '');
-    if (large || s.theme === 'dark' || s.theme === 'image') {
-      const t = DARK;
+        ${big ? `<span class="font-body text-figure ${t.heading}"${big.at}>${esc(fill(big.value, k.ctx.vars))}</span>` : ''}
+        ${s.aside.title ? `<span class="font-headline text-headline-sm ${t.heading}"${k.ed(`${p}.aside.title`)}>${esc(s.aside.title)}</span>` : ''}
+        ${s.aside.text ? `<p class="font-body text-body-md ${s.aside.title || big ? t.text : t.heading}"${k.ed(`${p}.aside.text`)}>${k.text(s.aside.text, t)}</p>` : ''}
+      </div>` : '';
+    const facts = s.facts?.length ? `<dl class="lg:col-span-4 w-full lg:border-l ${t.line} lg:pl-gutter-xl flex flex-col">${s.facts.map((f, i) => `<div class="py-gutter-md border-t ${t.line} lg:first:border-t-0 flex flex-col gap-gutter-xs"${k.ed(`${p}.facts.${i}.title`)}><dt class="font-body text-title-lg ${dark ? t.heading : 'text-light-primary'}">${esc(f.title)}</dt><dd class="font-body text-body-sm ${t.text}">${k.text(f.text, t)}</dd></div>`).join('')}</dl>` : '';
+    const numbers = (s.figures || []).map(shared).filter(Boolean);
+    const note = k.ctx.settings.figuresNote;
+    const strip = numbers.length ? `<div class="flex flex-col gap-gutter-lg border-t ${t.line} pt-gutter-xl"><dl class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-xl">${numbers.map((f) => `<div class="flex flex-col-reverse justify-end gap-gutter-xs"${f.at}><dt class="font-body text-body-sm ${t.text}">${esc(fill(f.label, k.ctx.vars))}</dt><dd class="font-body text-figure tabular-nums ${dark ? t.heading : 'text-light-primary'}">${esc(fill(f.value, k.ctx.vars))}</dd></div>`).join('')}</dl>
+        ${note && s.figures.includes('raised') ? `<p class="font-body text-body-sm ${t.text}"${k.ed('figuresNote', 'content/settings.json')}>${esc(note)}</p>` : ''}</div>` : '';
+    const right = aside || facts;
+    const top = right || dark
+      ? `<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-end">
+          <div class="${right ? 'lg:col-span-8' : 'lg:col-span-10'} flex flex-col gap-gutter-lg">${eyebrow}${h1}${intro}${buttons}</div>${right}</div>`
+      : `<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-2xl items-end">
+          <div class="${intro || buttons ? 'lg:col-span-8' : 'lg:col-span-10'} flex flex-col gap-gutter-lg">${eyebrow}${h1}</div>
+          ${intro || buttons ? `<div class="lg:col-span-4 flex flex-col gap-gutter-lg">${intro}${buttons}</div>` : ''}</div>`;
+    if (dark)
       return `<section${s._attrs} class="relative overflow-hidden bg-brand-plum text-dark-on-surface">
         ${backdrop(s, k, 'opacity-[0.72]')}
-        <div class="relative z-10 shell ${large ? 'py-20 md:py-28 lg:py-36' : 'py-16 md:py-24'}">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-end">
-            <div class="${s.aside?.text ? 'lg:col-span-8' : 'lg:col-span-10'} flex flex-col gap-gutter-lg">${eyebrow(t)}${h1(t)}${intro(t)}${k.buttons(s.buttons, t, `${p}.buttons`)}</div>
-            ${aside(t)}
-          </div>
-        </div>
+        <div class="relative z-10 shell ${large ? 'hero-pad' : 'band'} flex flex-col gap-gutter-2xl">${top}${strip}</div>
       </section>`;
-    }
-    const t = LIGHT;
     return `<section${s._attrs} class="${BANDS[s.theme] || BANDS.light}">
-      <div class="shell py-14 md:py-20 lg:py-24 flex flex-col gap-gutter-2xl">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-2xl items-end">
-          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">${eyebrow(t)}${h1(t)}</div>
-          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">${intro(t)}${k.buttons(s.buttons, t, `${p}.buttons`)}</div>
-        </div>
+      <div class="shell band flex flex-col gap-gutter-xl md:gap-gutter-2xl">${top}${strip}
         ${s.image ? `<div${k.ed(`${p}.image`)}>${k.img(s.image, s.alt || '', 'w-full aspect-[4/3] md:aspect-[21/9] object-cover rounded-md')}</div>` : ''}
       </div>
     </section>`;
@@ -167,7 +179,7 @@ const sections = {
       `<div class="flex flex-col gap-gutter-lg"><dl class="grid grid-cols-2 lg:grid-cols-4 gap-x-gutter-md gap-y-gutter-xl md:gap-gutter-xl">${list
         .map((f, i) => `<div class="flex flex-col-reverse justify-end gap-gutter-xs border-l-2 ${borders[i % 4]} pl-gutter-md"${f.at}>
             <dt class="font-body text-body-sm ${t.text}">${esc(fill(f.label, k.ctx.vars))}</dt>
-            <dd class="font-body text-figure-mobile md:text-figure tabular-nums ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'}">${esc(fill(f.value, k.ctx.vars))}</dd>
+            <dd class="font-body text-figure tabular-nums ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'}">${esc(fill(f.value, k.ctx.vars))}</dd>
           </div>`).join('')}</dl>
         ${s.showNote && k.ctx.settings.figuresNote ? `<p class="font-body text-body-sm ${t.text}"${k.ed('figuresNote', 'content/settings.json')}>${esc(k.ctx.settings.figuresNote)}</p>` : ''}</div>`
     )}</section>`;
@@ -187,7 +199,7 @@ const sections = {
       const cls = `tile ${compact ? 'h-24' : 'h-28 md:h-32'} p-gutter-md`;
       return x.url ? `<li><a ${k.attrs(x.url)} class="${cls} hover:border-light-primary"${at}>${inner}</a></li>` : `<li class="${cls}"${at}>${inner}</li>`;
     };
-    return `<section${s._attrs} class="${s._band} ${compact ? 'py-gutter-2xl md:py-section' : 'band'}">${stack(
+    return `<section${s._attrs} class="${s._band} ${compact ? 'band-sm' : 'band'}">${stack(
       header(s, t, k, p),
       `<ul class="grid ${cols} gap-gutter-sm md:gap-gutter-md">${list.map(tile).join('')}</ul>`
     )}</section>`;
@@ -202,7 +214,7 @@ const sections = {
         <div class="lg:col-span-7 flex flex-col gap-gutter-md md:gap-gutter-lg">${(s.items || [])
           .map((x, i) => `<article class="p-gutter-lg md:p-gutter-xl card bg-dark-surface-dim/90 border-dark-outline-variant flex flex-col gap-gutter-sm md:gap-gutter-md">
             ${x.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.items.${i}.label`)}>${esc(x.label)}</span>` : ''}
-            <h3 class="font-headline text-headline-sm md:text-headline-md ${t.heading}"${k.ed(`${p}.items.${i}.title`)}>${k.head(x.title, t)}</h3>
+            <h3 class="font-headline text-headline-md ${t.heading}"${k.ed(`${p}.items.${i}.title`)}>${k.head(x.title, t)}</h3>
             <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.text`)}>${k.text(x.text, t)}</p>
           </article>`).join('')}</div>
       </div>
@@ -223,7 +235,7 @@ const sections = {
         .map((c, j) => `<div class="p-gutter-lg card ${t.card} flex flex-col gap-gutter-sm">
           ${c.label ? `<span class="eyebrow ${j === 0 ? 'text-brand-oxblood' : t.eyebrow}"${k.ed(`${p}.tabs.${i}.items.${j}.label`)}>${esc(c.label)}</span>` : ''}
           <h3 class="font-body text-title-lg ${t.heading}"${k.ed(`${p}.tabs.${i}.items.${j}.title`)}>${k.head(c.title, t)}</h3>
-          <p class="font-body text-body-sm md:text-body-md ${t.text}"${k.ed(`${p}.tabs.${i}.items.${j}.text`)}>${k.text(c.text, t)}</p>
+          <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.tabs.${i}.items.${j}.text`)}>${k.text(c.text, t)}</p>
         </div>`).join('')}</div>`).join('')
     )}</section>`;
   },
@@ -232,30 +244,41 @@ const sections = {
     const all = k.ctx.ventures.map((v, i) => ({ ...v, i })).filter((v) => !v.hidden);
     const list = s.show === 'featured' ? all.filter((v) => v.featured) : all;
     const sectors = [...new Set(all.map((v) => v.sector).filter(Boolean))];
+    const rows = s.layout === 'rows';
+    // Without a logo file, the initials stand in for one (TransactFin becomes TF).
+    const initials = (n) => (n.match(/[A-Z]/g) || [n[0]]).slice(0, 2).join('');
+    const mark = (v) => (v.logo
+      ? `<img src="${k.src(v.logo)}" alt="" class="max-h-[44px] max-w-[190px] w-auto h-auto object-contain" loading="lazy" decoding="async">`
+      : `<span class="w-14 h-14 rounded-md bg-brand-plum text-white font-display text-[26px] font-semibold tracking-tight flex items-center justify-center" aria-hidden="true">${esc(initials(v.name))}</span>`);
     const card = (v) => {
       const at = (f) => k.ed(`items.${v.i}.${f}`, 'content/ventures.json');
-      const body = `<div class="flex flex-col gap-gutter-lg">
-          <div class="h-20 flex items-center"${at('logo')}>${v.logo
-            ? `<img src="${k.src(v.logo)}" alt="${esc(v.name)}" class="max-h-14 max-w-[150px] w-auto object-contain" loading="lazy" decoding="async">`
-            : `<span class="font-headline text-headline-md text-light-primary">${esc(v.name)}</span>`}</div>
-          <div class="flex flex-col gap-gutter-sm">
-            <span class="eyebrow text-light-tertiary"${at('label')}>${esc(v.label)}</span>
-            ${v.logo ? `<h3 class="font-headline text-headline-sm text-light-on-surface"${at('name')}>${esc(v.name)}</h3>` : ''}
-            <p class="font-body text-body-md text-light-on-surface-variant"${at('text')}>${k.text(v.text, LIGHT)}</p>
-          </div>
-        </div>
-        ${v.url ? `<span class="more text-brand-oxblood"><span>Visit website</span>${icons.out()}</span>` : ''}`;
-      const cls = 'h-full p-gutter-lg md:p-gutter-xl card bg-light-surface border-light-outline-variant flex flex-col justify-between gap-gutter-md';
+      const name = `<h3 class="font-headline text-headline-sm text-light-on-surface"${at('name')}>${esc(v.name)}</h3>`;
+      const label = `<span class="eyebrow text-light-tertiary"${at('label')}>${esc(v.label)}</span>`;
+      const text = `<p class="font-body text-body-md text-light-on-surface-variant"${at('text')}>${k.text(v.text, LIGHT)}</p>`;
+      const body = rows
+        ? `<div class="h-16 flex items-center"${at('logo')}>${mark(v)}</div>
+           <div class="flex flex-col gap-gutter-xs">${name}${label}</div>
+           ${text}
+           <span class="${v.url ? 'text-brand-oxblood' : 'invisible'} hidden lg:inline-flex w-11 h-11 items-center justify-center rounded border border-light-outline-variant group-hover:border-brand-oxblood">${icons.out('w-5 h-5')}</span>`
+        : `<div class="h-36 xl:h-40 flex items-center justify-center bg-white border-b border-light-outline-variant px-gutter-xl"${at('logo')}>${mark(v)}</div>
+           <div class="p-gutter-lg xl:p-gutter-xl flex flex-col gap-gutter-sm flex-1">${label}${name}${text}
+             ${v.url ? `<span class="more text-brand-oxblood mt-auto pt-gutter-sm"><span>Visit website</span>${icons.out()}</span>` : ''}
+           </div>`;
+      const cls = rows
+        ? 'group grid grid-cols-1 md:grid-cols-[220px_minmax(200px,1fr)_minmax(0,1.6fr)] lg:grid-cols-[240px_minmax(220px,1fr)_minmax(0,1.6fr)_44px] gap-gutter-md md:gap-gutter-xl md:items-center py-gutter-lg xl:py-gutter-xl border-b border-light-outline-variant'
+        : 'h-full card bg-light-surface border-light-outline-variant overflow-hidden flex flex-col';
       return `<li data-sector="${esc(v.sector)}">${v.url
-        ? `<a ${k.attrs(v.url)} class="lift ${cls} hover:border-light-primary" aria-label="${esc(v.name)} website">${body}</a>`
+        ? `<a ${k.attrs(v.url)} class="${rows ? '' : 'lift hover:border-light-primary '}${cls}" aria-label="${esc(v.name)} website">${body}</a>`
         : `<div class="${cls}">${body}</div>`}</li>`;
     };
     const filter = (label, value, on) =>
       `<button type="button" data-filter="${esc(value)}" aria-pressed="${on}" class="min-h-[44px] px-gutter-md rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(label)}</button>`;
     return `<section${s._attrs} class="${s._band} band">${stack(
       header(s, t, k, p),
-      s.filters ? `<div class="flex flex-wrap gap-gutter-sm" data-filters role="group" aria-label="Filter ventures">${filter(`All (${list.length})`, '', true)}${sectors.map((x) => filter(x, x, false)).join('')}</div>` : '',
-      `<ul class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch" data-filterable>${list.map(card).join('')}</ul>`
+      `<div class="flex flex-col ${rows ? '' : 'gap-gutter-xl'}">
+        ${s.filters ? `<div class="flex flex-wrap gap-gutter-sm ${rows ? 'pb-gutter-xl border-b border-light-outline-variant' : ''}" data-filters role="group" aria-label="Filter ventures">${filter(`All (${list.length})`, '', true)}${sectors.map((x) => filter(x, x, false)).join('')}</div>` : ''}
+        <ul class="${rows ? 'flex flex-col' : `grid ${GRID[3]} gap-gutter-md xl:gap-gutter-lg items-stretch`}" data-filterable>${list.map(card).join('')}</ul>
+      </div>`
     )}</section>`;
   },
 
@@ -272,15 +295,18 @@ const sections = {
       ${x.label ? `<span class="eyebrow ${t.eyebrow}"${at(x.i, 'label')}>${esc(x.label)}</span>` : ''}
       <h3 class="${x.image || x.points?.length ? 'font-headline text-headline-sm' : 'font-body text-title-lg'} ${t.heading}"${at(x.i, 'title')}>${k.head(x.title, t)}</h3>
       ${x.text ? `<div class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}"${at(x.i, 'text')}>${paragraphs(x.text).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div>` : ''}
-      ${x.points?.length ? `<ul class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}">${x.points.map((y, j) => `<li class="flex gap-gutter-sm"${k.ed(`${p}.items.${x.i}.points.${j}`)}>${icons.check(`w-5 h-5 mt-0.5 ${t.dark ? 'text-dark-tertiary' : 'text-brand-oxblood'}`)}<span>${k.text(y, t)}</span></li>`).join('')}</ul>` : ''}
+      ${x.points?.length && s.layout === 'lines' ? `<ul class="flex flex-col mt-gutter-sm font-body text-body-md ${t.heading}">${x.points.map((y, j) => `<li class="py-gutter-sm md:py-gutter-md border-t ${t.line}"${k.ed(`${p}.items.${x.i}.points.${j}`)}>${k.text(y, t)}</li>`).join('')}</ul>` : ''}
+      ${x.points?.length && s.layout !== 'lines' ? `<ul class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}">${x.points.map((y, j) => `<li class="flex gap-gutter-sm"${k.ed(`${p}.items.${x.i}.points.${j}`)}>${icons.check(`w-5 h-5 mt-0.5 ${t.dark ? 'text-dark-tertiary' : 'text-brand-oxblood'}`)}<span>${k.text(y, t)}</span></li>`).join('')}</ul>` : ''}
       ${links(x)}`;
     const body = s.layout === 'rows'
       ? `<div class="flex flex-col border-t ${t.line}">${list.map((x) => `<article class="grid grid-cols-1 ${x.image ? 'md:grid-cols-[260px_1fr] lg:grid-cols-[340px_1fr]' : ''} gap-gutter-lg md:gap-gutter-2xl py-gutter-lg md:py-gutter-xl border-b ${t.line} items-center">
           ${x.image ? `<div${at(x.i, 'image')}>${k.img(x.image, x.alt || x.title, 'w-full aspect-[16/9] object-cover rounded-md')}</div>` : ''}
           <div class="flex flex-col gap-gutter-sm max-w-2xl">${inner(x)}</div>
         </article>`).join('')}</div>`
-      : `<div class="grid ${GRID[s.columns] || GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch">${list.map((x) => `<article class="card ${t.card} overflow-hidden flex flex-col">
-          ${x.image ? `<div${at(x.i, 'image')}>${k.img(x.image, x.alt || x.title, 'w-full aspect-[16/10] object-cover')}</div>` : ''}
+      : s.layout === 'lines'
+        ? `<div class="grid ${GRID[s.columns] || GRID[3]} gap-x-gutter-xl xl:gap-x-gutter-2xl gap-y-gutter-2xl">${list.map((x, n) => `<article class="border-t-2 ${s.columns === 2 && n % 2 ? 'border-brand-oxblood' : 'border-light-primary'} pt-gutter-lg flex flex-col gap-gutter-sm md:gap-gutter-md">${inner(x)}</article>`).join('')}</div>`
+      : `<div class="grid ${GRID[s.columns] || GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch">${list.map((x) => `<article class="card ${t.card} overflow-hidden flex flex-col ${s.columns === 2 && x.image ? 'xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''}">
+          ${x.image ? `<div class="${s.columns === 2 ? 'xl:relative' : ''}"${at(x.i, 'image')}>${k.img(x.image, x.alt || x.title, `w-full aspect-[16/10] object-cover ${s.columns === 2 ? 'xl:absolute xl:inset-0 xl:h-full xl:aspect-auto' : ''}`)}</div>` : ''}
           <div class="p-gutter-lg ${(s.columns || 3) < 4 ? 'md:p-gutter-xl' : ''} flex flex-col gap-gutter-sm md:gap-gutter-md flex-1">${inner(x)}</div>
         </article>`).join('')}</div>`;
     if (s.theme === 'image')
@@ -302,7 +328,7 @@ const sections = {
   },
 
   tags(s, k, p, t) {
-    return `<section${s._attrs} class="${s._band} py-14 md:py-20">${stack(
+    return `<section${s._attrs} class="${s._band} band-sm">${stack(
       header(s, t, k, p),
       `<ul class="flex flex-wrap gap-gutter-sm">${(s.items || []).map((x, i) => `<li class="px-gutter-md py-2.5 rounded border ${t.card} font-body text-label-lg ${t.heading}"${k.ed(`${p}.items.${i}`)}>${esc(x)}</li>`).join('')}</ul>`
     )}</section>`;
@@ -312,7 +338,7 @@ const sections = {
     return `<section${s._attrs} class="${s._band} band">${stack(
       header(s, t, k, p),
       `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg">${(s.items || []).map((x, i) => `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col gap-gutter-sm">
-          ${x.figure ? `<span class="font-body text-figure-mobile md:text-figure ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'}"${k.ed(`${p}.items.${i}.figure`)}>${esc(x.figure)}</span>` : ''}
+          ${x.figure ? `<span class="font-body text-figure ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'}"${k.ed(`${p}.items.${i}.figure`)}>${esc(x.figure)}</span>` : ''}
           <h3 class="font-body text-title-lg ${t.heading}"${k.ed(`${p}.items.${i}.name`)}>${esc(x.name)}</h3>
           <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.result`)}>${k.text(x.result, t)}</p>
           ${x.with ? `<p class="font-body text-body-sm ${t.text} mt-auto pt-gutter-sm border-t ${t.line}"${k.ed(`${p}.items.${i}.with`)}>With ${esc(x.with)}</p>` : ''}
@@ -345,18 +371,20 @@ const sections = {
     const li = (x) => (x.linkedin ? `<a ${k.attrs(x.linkedin)} class="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded border ${t.line} text-[#0A66C2] hover:border-light-primary" aria-label="${esc(x.name)} on LinkedIn">${icons.linkedin('w-5 h-5')}</a>` : '');
     const photo = (x, cls) => (x.photo ? `<div${at(x, 'photo')}>${k.img(x.photo, x.name, `${cls} object-cover object-top grayscale rounded-md`)}</div>` : '');
     const body = s.detail
-      ? `<div class="flex flex-col gap-gutter-lg">${list.map((x) => `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} grid grid-cols-1 md:grid-cols-[280px_1fr] gap-gutter-lg md:gap-gutter-xl items-start">
+      ? `<div class="flex flex-col gap-gutter-lg">${list.map((x) => `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} grid grid-cols-1 md:grid-cols-[minmax(240px,1fr)_minmax(0,3fr)] gap-gutter-lg md:gap-gutter-xl xl:gap-gutter-2xl items-start">
           ${photo(x, 'w-full aspect-square')}
           <div class="flex flex-col gap-gutter-md">
             <div class="flex items-start justify-between gap-gutter-md"><div class="flex flex-col gap-gutter-xs"><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span><h3 class="font-headline text-headline-md ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3></div>${li(x)}</div>
-            <div class="flex flex-col gap-gutter-md font-body text-body-md ${t.text}"${at(x, 'bio')}>${paragraphs(x.bio || x.short).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div>
+            <div class="max-w-4xl flex flex-col gap-gutter-md font-body text-body-md ${t.text}"${at(x, 'bio')}>${paragraphs(x.bio || x.short).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div>
             ${x.tags?.length ? `<ul class="flex flex-wrap gap-gutter-sm">${x.tags.map((g) => `<li class="px-3 py-1.5 rounded bg-surface-lavender border border-light-outline-variant font-body text-body-sm text-light-primary">${esc(g)}</li>`).join('')}</ul>` : ''}
           </div>
         </article>`).join('')}</div>`
-      : `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg">${list.map((x) => `<article class="card ${t.card} p-gutter-lg flex flex-col gap-gutter-md">
-          ${photo(x, 'w-full aspect-[4/3] sm:aspect-square')}
-          <div class="flex items-start justify-between gap-gutter-md"><div class="flex flex-col gap-gutter-xs"><h3 class="font-headline text-headline-sm ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span></div>${li(x)}</div>
-          <p class="font-body text-body-md ${t.text}"${at(x, 'short')}>${k.text(x.short, t)}</p>
+      : `<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md md:gap-gutter-lg">${list.map((x) => `<article class="card ${t.card} overflow-hidden flex flex-col">
+          ${x.photo ? `<div${at(x, 'photo')}>${k.img(x.photo, x.name, 'w-full aspect-[4/3] object-cover object-[50%_20%] grayscale')}</div>` : ''}
+          <div class="p-gutter-lg xl:p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md"><div class="flex flex-col gap-gutter-xs"><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span><h3 class="font-headline text-headline-sm ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3></div>${li(x)}</div>
+            <p class="font-body text-body-md ${t.text}"${at(x, 'short')}>${k.text(x.short, t)}</p>
+          </div>
         </article>`).join('')}</div>`;
     return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), body)}</section>`;
   },
@@ -373,7 +401,7 @@ const sections = {
     const [first, ...rest] = s.featured ? list : [null, ...list];
     const lead = first ? `<a href="/news/${esc(first.slug)}" class="lift card ${t.card} hover:border-light-primary overflow-hidden grid grid-cols-1 lg:grid-cols-2">
         ${pic(first, 'w-full h-full aspect-[16/10] lg:aspect-auto lg:min-h-[340px]')}
-        <div class="p-gutter-lg md:p-gutter-2xl flex flex-col justify-center gap-gutter-md">${meta(first)}<h3 class="font-headline text-headline-sm md:text-headline-md ${t.heading}"${at(first, 'title')}>${esc(first.title)}</h3><p class="font-body text-body-md ${t.text}"${at(first, 'summary')}>${esc(first.summary)}</p><span class="more ${t.link}">Read the story ${icons.arrow()}</span></div>
+        <div class="p-gutter-lg md:p-gutter-2xl flex flex-col justify-center gap-gutter-md">${meta(first)}<h3 class="font-headline text-headline-md ${t.heading}"${at(first, 'title')}>${esc(first.title)}</h3><p class="font-body text-body-md ${t.text}"${at(first, 'summary')}>${esc(first.summary)}</p><span class="more ${t.link}">Read the story ${icons.arrow()}</span></div>
       </a>` : '';
     return `<section${s._attrs} class="${s._band} band">${stack(
       header(s, t, k, p),
@@ -435,9 +463,9 @@ const sections = {
   cta(s, k, p, t) {
     const card = s.card?.title;
     const buttons = k.buttons(s.buttons, t, `${p}.buttons`);
-    return `<section${s._attrs} class="${s._band} ${card ? 'band' : 'py-14 md:py-20'}"><div class="shell grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-center">
+    return `<section${s._attrs} class="${s._band} ${card ? 'band' : 'band-sm'}"><div class="shell grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-center">
         <div class="lg:col-span-7">${header(s, t, k, p)}</div>
-        <div class="lg:col-span-5 ${card ? `p-gutter-lg md:p-gutter-xl card ${t.dark ? t.card : 'bg-surface-lavender border-light-outline-variant'} flex flex-col gap-gutter-md` : 'lg:flex lg:justify-end'}">
+        <div class="lg:col-span-5 ${card ? `p-gutter-lg md:p-gutter-xl card ${t.dark || s.theme === 'lavender' ? t.card : 'bg-surface-lavender border-light-outline-variant'} flex flex-col gap-gutter-md` : 'lg:flex lg:justify-end'}">
           ${card ? `${s.card.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.card.label`)}>${esc(s.card.label)}</span>` : ''}<h3 class="font-headline text-headline-sm ${t.heading}"${k.ed(`${p}.card.title`)}>${k.head(s.card.title, t)}</h3><p class="font-body text-body-md ${t.text}"${k.ed(`${p}.card.text`)}>${k.text(s.card.text, t)}</p>` : ''}
           ${buttons}
         </div>
@@ -468,35 +496,47 @@ const sections = {
 
   form(s, k, p, t) {
     const f = k.ctx.settings.forms || {};
+    const c = k.ctx.settings.contact || {};
     const id = `form-${s.name || s._index}`;
+    const live = safeUrl(f.endpoint);
     const input = (x, i) => {
       const fid = `${id}-${x.name}`;
-      const req = x.required ? ' required' : '';
-      const describe = x.help ? ` aria-describedby="${fid}-help"` : '';
-      const auto = { name: 'name', email: 'email', phone: 'tel', company: 'organization' }[x.name];
-      const base = `id="${fid}" name="${esc(x.name)}"${req}${describe}${auto ? ` autocomplete="${auto}"` : ''}`;
+      const at = k.ed(`${p}.fields.${i}.label`);
+      const base = `id="${fid}" name="${esc(x.name)}"${x.required ? ' required' : ''}${x.help ? ` aria-describedby="${fid}-help"` : ''}${x.placeholder ? ` placeholder="${esc(x.placeholder)}"` : ''}${{ name: ' autocomplete="name"', email: ' autocomplete="email"', phone: ' autocomplete="tel"', company: ' autocomplete="organization"' }[x.name] || ''}`;
       const control = x.kind === 'textarea'
-        ? `<textarea ${base} rows="5" class="field form-textarea"></textarea>`
+        ? `<textarea ${base} rows="6" class="field form-textarea"></textarea>`
         : x.kind === 'select'
           ? `<select ${base} class="field form-select"><option value="">Choose one</option>${(x.options || []).map((o) => `<option>${esc(o)}</option>`).join('')}</select>`
-          : `<input type="${['email', 'tel', 'url'].includes(x.kind) ? x.kind : 'text'}" ${base} class="field"${x.kind === 'url' ? ' placeholder="https://"' : ''}>`;
-      return `<div class="flex flex-col gap-gutter-sm ${x.kind === 'textarea' ? 'md:col-span-2' : ''}"${x.roles?.length ? ` data-roles="${esc(x.roles.join('|'))}"` : ''}>
-          <label for="${fid}" class="font-body text-label-lg text-light-on-surface"${k.ed(`${p}.fields.${i}.label`)}>${esc(x.label)}${x.required ? ' <span class="text-brand-oxblood" aria-hidden="true">*</span>' : ' <span class="font-normal text-light-on-surface-variant">(optional)</span>'}</label>
+          : `<input type="${['email', 'tel', 'url'].includes(x.kind) ? x.kind : 'text'}" ${base} class="field">`;
+      return `<div class="flex flex-col gap-gutter-sm ${x.kind === 'textarea' ? 'sm:col-span-2' : ''}"${x.roles?.length ? ` data-roles="${esc(x.roles.join('|'))}"` : ''}>
+          <label for="${fid}" class="font-body text-label-lg text-light-on-surface"${at}>${esc(x.label)}${x.required ? '' : ' <span class="font-normal text-light-on-surface-variant">(optional)</span>'}</label>
           ${control}${x.help ? `<p id="${fid}-help" class="font-body text-body-sm text-light-on-surface-variant">${esc(x.help)}</p>` : ''}
         </div>`;
     };
-    const roles = s.roles?.length ? `<div class="md:col-span-2 flex flex-col sm:flex-row flex-wrap gap-gutter-sm" data-role-tabs role="group" aria-label="Type of application">${s.roles.map((r, i) => `<button type="button" data-role="${esc(r)}" aria-pressed="${i === 0}" class="min-h-[48px] px-gutter-lg rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(r)}</button>`).join('')}<input type="hidden" name="role" value="${esc(s.roles[0])}"></div>` : '';
-    const live = f.enabled;
-    const email = k.ctx.settings.contact?.email || '';
-    return `<section${s._attrs} class="${s._band} band"><div class="shell flex flex-col gap-gutter-xl md:gap-gutter-2xl max-w-4xl lg:mx-auto">${header(s, t, k, p)}
-        <form ${live ? `name="${esc(s.name)}" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="company-website"` : 'action="#"'} data-form data-live="${live ? '1' : ''}" data-email="${esc(email)}" data-subject="${esc(plain(s.heading))}" class="p-gutter-lg md:p-gutter-xl card bg-light-surface border-light-outline-variant grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-          ${live ? `<input type="hidden" name="form-name" value="${esc(s.name)}"><p hidden><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>` : ''}
+    const roles = s.roles?.length ? `<div class="sm:col-span-2 flex flex-wrap gap-gutter-sm pb-gutter-lg border-b border-light-outline-variant" data-role-tabs role="group" aria-label="Type of application">${s.roles.map((r, i) => `<button type="button" data-role="${esc(r)}" aria-pressed="${i === 0}" class="w-full sm:w-auto min-h-[44px] px-gutter-md xl:px-gutter-lg rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(r)}</button>`).join('')}<input type="hidden" name="role" value="${esc(s.roles[0])}"></div>` : '';
+    const form = `<form action="${live ? esc(live) : '#'}" method="post" data-form data-name="${esc(s.name)}" data-endpoint="${esc(live)}" data-email="${esc(c.email)}" data-subject="${esc(plain(s.heading))}" data-thanks="${esc(f.thanks)}" class="p-gutter-lg md:p-gutter-xl xl:p-gutter-2xl card bg-light-surface border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
           ${roles}${(s.fields || []).map(input).join('')}
-          <div class="md:col-span-2 flex flex-col gap-gutter-sm items-start">
-            <button type="submit" class="btn btn-primary w-full sm:w-auto"${k.ed('forms.emailLabel', 'content/settings.json')}>${live ? 'Send' : `${icons.mail()}<span>${esc(f.emailLabel || `Email us at ${email}`)}</span>`}</button>
-            ${live ? '' : '<p class="font-body text-body-sm text-light-on-surface-variant">This opens your email app with your answers filled in. Press send there to reach us.</p>'}
+          <div class="sm:col-span-2 flex flex-col gap-gutter-sm items-start">
+            <button type="submit" class="btn btn-primary w-full sm:w-auto"${k.ed(`${p}.submit`)}>${esc(s.submit || 'Send')}</button>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-form-note role="status">${live ? '' : 'This opens your email app with your answers filled in.'}</p>
           </div>
-        </form></div></section>`;
+        </form>`;
+    const side = s.layout === 'side';
+    const words = header(s, t, k, p, { tag: s.layout === 'side' && s._index === 0 ? 'h1' : 'h2' });
+    if (!side) return `<section${s._attrs} class="${s._band} band"><div class="shell"><div class="narrow flex flex-col gap-gutter-xl">${words}${form}</div></div></section>`;
+    const at = (x) => k.ed(`contact.${x}`, 'content/settings.json');
+    const line = (title, body, attr) => `<div class="py-gutter-md border-t border-light-outline-variant first:border-t-0 first:pt-0 last:pb-0 flex flex-col"${attr}><dt class="font-body text-title-md text-light-on-surface">${esc(title)}</dt><dd class="font-body text-body-sm text-light-on-surface-variant">${body}</dd></div>`;
+    const details = s.contact ? `<div class="p-gutter-lg xl:p-gutter-xl card ${t.dark ? t.card : 'bg-surface-lavender border-light-outline-variant'} flex flex-col gap-gutter-md">
+        <dl class="flex flex-col">
+          ${line('Doha, headquarters', `${esc(c.address)}<br>${esc(c.hours)}`, at('address'))}
+          ${line('Email and phone', `<a class="inline-flex min-h-[44px] items-center underline underline-offset-4" href="mailto:${esc(c.email)}">${esc(c.email)}</a><br><a class="inline-flex min-h-[44px] items-center underline underline-offset-4" href="tel:${esc(String(c.phone || '').replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a>`, at('email'))}
+          ${(s.offices || []).map((o, i) => line(o.title, esc(o.text), k.ed(`${p}.offices.${i}.title`))).join('')}
+        </dl></div>` : '';
+    return `<section${s._attrs} class="${s._band} band"><div class="shell grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl xl:gap-gutter-2xl items-start">
+        <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-gutter-xl">${words}<div class="hidden lg:block">${details}</div></div>
+        <div class="lg:col-span-7 xl:col-span-8">${form}</div>
+        <div class="lg:hidden">${details}</div>
+      </div></section>`;
   },
 };
 
@@ -523,9 +563,9 @@ function siteHeader(k, current) {
   const b = settings.menuButton || {};
   return `<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-gutter-md focus:p-gutter-md bg-light-surface text-light-primary">Skip to content</a>
   <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant" data-header>
-    <div class="shell h-[72px] lg:h-20 flex items-center justify-between gap-gutter-md">
-      <a href="/" class="flex items-center shrink-0 min-h-[44px]"${ed('logo.light')}><img src="${k.src(settings.logo?.light)}" alt="${esc(settings.siteName)}" class="h-9 lg:h-11 w-auto" width="164" height="44"></a>
-      <nav aria-label="Main" class="hidden lg:flex items-center gap-gutter-xl">${menu.map((m, i) => `<div class="relative group">
+    <div class="shell h-[72px] lg:h-[84px] flex items-center justify-between gap-gutter-md">
+      <a href="/" class="flex items-center shrink-0 min-h-[44px]"${ed('logo.light')}><img src="${k.src(settings.logo?.light)}" alt="${esc(settings.siteName)}" class="h-10 lg:h-12 w-auto" width="179" height="48"></a>
+      <nav aria-label="Main" class="hidden lg:flex items-center gap-gutter-lg xl:gap-gutter-2xl">${menu.map((m, i) => `<div class="relative group">
           <a ${k.attrs(m.url)} class="navlink border-b-2 ${on(m) ? 'text-light-primary border-brand-oxblood' : 'text-light-on-surface-variant border-transparent hover:text-light-primary'}"${on(m) ? ' aria-current="true"' : ''}${ed(`menu.${i}.label`)}>${esc(m.label)}${m.children?.length ? icons.down('w-3.5 h-3.5') : ''}</a>
           ${m.children?.length ? `<div class="drop">${m.children.map((c, j) => `<a ${k.attrs(c.url)} class="px-gutter-md min-h-[44px] flex items-center rounded font-body text-label-lg ${c.url === current ? 'text-light-primary bg-surface-lavender' : 'text-light-on-surface-variant'} hover:bg-surface-lavender hover:text-light-primary"${ed(`menu.${i}.children.${j}.label`)}>${esc(c.label)}</a>`).join('')}</div>` : ''}
         </div>`).join('')}</nav>
@@ -536,7 +576,6 @@ function siteHeader(k, current) {
     </div>
     <nav id="mobile-menu" hidden aria-label="Mobile" class="lg:hidden border-t border-light-outline-variant bg-light-surface max-h-[calc(100vh-72px)] overflow-y-auto overscroll-contain">
       <div class="shell py-gutter-md flex flex-col">
-        <a href="/" class="min-h-[48px] flex items-center font-body text-title-md text-light-primary">Home</a>
         ${menu.map((m) => (m.children?.length
           ? `<details class="border-t border-light-outline-variant"${on(m) ? ' open' : ''}><summary class="min-h-[52px] flex items-center justify-between font-body text-title-md text-light-primary">${esc(m.label)}${icons.down('w-5 h-5')}</summary><div class="pb-gutter-md flex flex-col">${m.children.map((c) => `<a ${k.attrs(c.url)} class="min-h-[46px] pl-gutter-md flex items-center font-body text-body-md ${c.url === current ? 'text-brand-oxblood font-semibold' : 'text-light-on-surface-variant'}">${esc(c.label)}</a>`).join('')}</div></details>`
           : `<a ${k.attrs(m.url)} class="border-t border-light-outline-variant min-h-[52px] flex items-center font-body text-title-md ${m.url === current ? 'text-brand-oxblood' : 'text-light-primary'}">${esc(m.label)}</a>`)).join('')}
@@ -555,13 +594,13 @@ function siteFooter(k) {
   const title = 'eyebrow text-light-tertiary mb-gutter-xs';
   return `<footer class="bg-light-surface-dim text-light-on-surface border-t border-light-outline-variant">
     <div class="shell py-gutter-2xl grid grid-cols-2 lg:grid-cols-12 gap-gutter-xl">
-      <div class="col-span-2 lg:col-span-4 flex flex-col gap-gutter-md">
+      <div class="col-span-2 lg:col-span-5 flex flex-col gap-gutter-md">
         <img src="${k.src(settings.logo?.light)}" alt="${esc(settings.siteName)}" class="h-10 w-auto self-start" loading="lazy" width="149" height="40">
         <p class="font-body text-body-sm text-light-on-surface-variant max-w-xs"${ed('footer.about')}>${esc(f.about)}</p>
         ${social(k, LIGHT)}
       </div>
       ${(f.columns || []).map((col, i) => `<nav class="lg:col-span-2 flex flex-col" aria-label="${esc(col.title)}"><span class="${title}"${ed(`footer.columns.${i}.title`)}>${esc(col.title)}</span>${(col.links || []).map((l, j) => `<a ${k.attrs(l.url)} class="${link}"${ed(`footer.columns.${i}.links.${j}.label`)}>${esc(l.label)}</a>`).join('')}</nav>`).join('')}
-      <div class="col-span-2 lg:col-span-4 flex flex-col">
+      <div class="col-span-2 lg:col-span-3 flex flex-col">
         <span class="${title}">Contact</span>
         <a class="${link}" href="mailto:${esc(c.email)}"${ed('contact.email')}>${esc(c.email)}</a>
         <a class="${link}" href="tel:${esc(String(c.phone || '').replace(/[^+\d]/g, ''))}"${ed('contact.phone')}>${esc(c.phone)}</a>
@@ -638,19 +677,19 @@ export function renderStory(item, ctx) {
   const i = ctx.news.indexOf(item);
   const at = (f) => k.ed(`items.${i}.${f}`);
   const others = sortedNews(ctx).filter((x) => x.slug !== item.slug).slice(0, 3);
-  const main = `<article class="shell max-w-4xl py-14 md:py-20 flex flex-col gap-gutter-xl">
+  const main = `<article class="shell !max-w-[1080px] band-sm flex flex-col gap-gutter-xl">
       <a href="/news" class="more text-brand-oxblood self-start">All news</a>
       <div class="flex flex-col gap-gutter-md"><span class="eyebrow text-light-tertiary"${at('date')}>${esc([item.category, monthYear(item.date)].filter(Boolean).join(' • '))}</span>
-      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-balance"${at('title')}>${esc(item.title)}</h1>
+      <h1 class="font-display text-display-md text-balance"${at('title')}>${esc(item.title)}</h1>
       <p class="font-body text-body-lg text-light-on-surface-variant"${at('summary')}>${esc(item.summary)}</p></div>
       ${item.image ? `<div${at('image')}>${k.img(item.image, item.imageAlt || '', 'w-full rounded-md')}</div>` : ''}
       <div class="flex flex-col gap-gutter-md font-body text-body-lg text-light-on-surface-variant max-w-3xl"${at('body')}>${article(item.body, ctx.vars)}</div>
     </article>
-    ${others.length ? `<section class="bg-light-surface-dim border-t border-light-outline-variant py-14 md:py-20"><div class="shell flex flex-col gap-gutter-xl"><h2 class="font-headline text-headline-md">More news</h2><div class="grid ${GRID[3]} gap-gutter-md">${others.map((x) => `<a href="/news/${esc(x.slug)}" class="lift card ${LIGHT.card} hover:border-light-primary p-gutter-lg flex flex-col gap-gutter-sm"><span class="eyebrow text-light-tertiary">${esc(monthYear(x.date))}</span><span class="font-headline text-headline-sm">${esc(x.title)}</span></a>`).join('')}</div></div></section>` : ''}`;
+    ${others.length ? `<section class="bg-light-surface-dim border-t border-light-outline-variant band-sm"><div class="shell flex flex-col gap-gutter-xl"><h2 class="font-headline text-headline-md">More news</h2><div class="grid ${GRID[3]} gap-gutter-md">${others.map((x) => `<a href="/news/${esc(x.slug)}" class="lift card ${LIGHT.card} hover:border-light-primary p-gutter-lg flex flex-col gap-gutter-sm"><span class="eyebrow text-light-tertiary">${esc(monthYear(x.date))}</span><span class="font-headline text-headline-sm">${esc(x.title)}</span></a>`).join('')}</div></div></section>` : ''}`;
   return shell(k, { url: `/news/${item.slug}`, title: `${item.title} — ${ctx.settings.siteName}`, description: item.summary, image: item.image, main, type: 'article' });
 }
 
 export function renderMessage(ctx, { url, title, heading, text, button }) {
   const k = tools(ctx, '');
-  return shell(k, { url, title: `${title} — ${ctx.settings.siteName}`, description: text, noindex: true, main: `<section class="shell py-24 md:py-36 flex flex-col items-start gap-gutter-lg"><h1 class="font-display text-display-xl-mobile md:text-display-lg">${k.head(heading, LIGHT)}</h1><p class="font-body text-body-lg text-light-on-surface-variant max-w-xl">${esc(text)}</p>${k.button(button, LIGHT, 'x')}</section>` });
+  return shell(k, { url, title: `${title} — ${ctx.settings.siteName}`, description: text, noindex: true, main: `<section class="shell py-24 md:py-36 flex flex-col items-start gap-gutter-lg"><h1 class="font-display text-display-lg">${k.head(heading, LIGHT)}</h1><p class="font-body text-body-lg text-light-on-surface-variant max-w-xl">${esc(text)}</p>${k.button(button, LIGHT, 'x')}</section>` });
 }

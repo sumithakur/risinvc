@@ -12,30 +12,19 @@
       "size": "page",
       "eyebrow": "Portfolio directory",
       "heading": "Category-defining ventures from *day zero*.",
-      "text": "**High-conviction companies** originated in our studio across financial infrastructure, enterprise AI, and mobility."
-    },
-    {
-      "type": "figures",
-      "keys": [
+      "text": "**High-conviction companies** originated in our studio across financial infrastructure, enterprise AI, and mobility.",
+      "figures": [
         "ventures",
         "raised",
         "founders",
         "startups"
-      ],
-      "showNote": true
+      ]
     },
     {
       "type": "ventures",
       "show": "all",
-      "filters": true
-    },
-    {
-      "type": "logos",
-      "theme": "dim",
-      "eyebrow": "Program alumni",
-      "heading": "Founders who came through our programs.",
-      "text": "Went through our programs, then scaled. Not portfolio companies.",
-      "group": "alumni"
+      "filters": true,
+      "layout": "rows"
     },
     {
       "type": "cta",
@@ -47,7 +36,8 @@
           "url": "/build-with-us",
           "style": "primary"
         }
-      ]
+      ],
+      "theme": "dim"
     }
   ]
 }

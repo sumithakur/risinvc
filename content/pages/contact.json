@@ -75,7 +75,8 @@
           "required": true
         }
       ],
-      "roles": []
+      "roles": [],
+      "submit": "Send message"
     },
     {
       "type": "cards",

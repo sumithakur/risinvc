@@ -13,18 +13,23 @@
       "eyebrow": "Venture Studio & VC Firm",
       "heading": "Co-building ventures with *day-zero engineering*.",
       "text": "We work with founders as a hands-on engineering and go-to-market team, taking early-stage deep tech from first idea to first customers.",
-      "buttons": [
+      "facts": [
         {
-          "label": "Build with us",
-          "url": "/build-with-us",
-          "style": "primary"
+          "title": "Engineering",
+          "text": "AI, cloud and IoT teams that build the first product with you"
+        },
+        {
+          "title": "Regulatory pathway",
+          "text": "Licensing and compliance work with partner counsel"
+        },
+        {
+          "title": "Go-to-market",
+          "text": "Pilots and introductions to enterprise buyers in Qatar and the GCC"
         }
       ]
     },
     {
       "type": "cards",
-      "eyebrow": "Two tracks",
-      "heading": "Two ways we *build*.",
       "columns": 2,
       "items": [
         {
@@ -47,7 +52,8 @@
             "A team outside the core business"
           ]
         }
-      ]
+      ],
+      "layout": "lines"
     },
     {
       "type": "steps",
@@ -120,7 +126,8 @@
             "Scale"
           ]
         }
-      ]
+      ],
+      "layout": "lines"
     },
     {
       "type": "cards",
@@ -154,7 +161,8 @@
           "title": "Enterprise Security",
           "text": "Bank-grade security and compliance implementation from day one."
         }
-      ]
+      ],
+      "layout": "lines"
     },
     {
       "type": "cards",

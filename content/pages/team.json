@@ -9,22 +9,28 @@
   "sections": [
     {
       "type": "hero",
-      "size": "large",
+      "size": "page",
       "eyebrow": "Our team",
       "heading": "Built by *operators*, backed by **institutional engineering**.",
       "text": "Risin Ventures is a Doha-headquartered venture studio and VC firm focused on **Fintech, AI, and Deep Tech**. We combine deep regional market access across Qatar and the GCC with *disciplined venture creation*.",
-      "image": "/media/photos/west-bay.jpg"
+      "image": "/media/photos/west-bay.jpg",
+      "alt": "West Bay skyline in Doha",
+      "aside": {
+        "label": "Flagship hub",
+        "title": "Doha, Qatar",
+        "text": "Building Fintech, AI, and Deep Tech ventures across Qatar, the wider GCC, and India."
+      }
     },
     {
       "type": "team",
       "eyebrow": "Partners & leadership",
       "heading": "*Leadership*",
       "text": "**Founders choose partners, not firms.** Meet the operators leading studio origination and ecosystem architecture.",
-      "detail": true
+      "detail": true,
+      "theme": "dim"
     },
     {
       "type": "split",
-      "theme": "dim",
       "eyebrow": "Culture & careers",
       "heading": "We are builders of *startups and communities*.",
       "text": "At Risin, strategy meets engineering discipline, and we genuinely enjoy the craft of building from zero to one.",

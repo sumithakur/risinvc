@@ -1,8 +1,8 @@
 {
   "slug": "news",
-  "navTitle": "News",
+  "navTitle": "Insights",
   "seo": {
-    "title": "News — Risin Ventures",
+    "title": "Insights — Risin Ventures",
     "description": "News, events and recognition from Risin Ventures and the Hyperthink group.",
     "image": ""
   },
@@ -10,14 +10,15 @@
     {
       "type": "hero",
       "size": "page",
-      "eyebrow": "About / News",
+      "eyebrow": "News & insights",
       "heading": "Innovation *in motion*",
       "text": "The latest activity, strategic partnerships, and momentum from within our deep-tech ecosystem."
     },
     {
       "type": "news",
       "limit": 0,
-      "featured": true
+      "featured": true,
+      "theme": "dim"
     },
     {
       "type": "cta",
@@ -34,7 +35,8 @@
           "url": "/portfolio",
           "style": "outline"
         }
-      ]
+      ],
+      "theme": "lavender"
     }
   ]
 }

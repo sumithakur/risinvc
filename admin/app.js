@@ -27,7 +27,7 @@ async function start() {
   layout();
 }
 
-const setup = () => app.replaceChildren(h('div', { class: 'gate' }, h('h1', {}, 'One step left'), h('p', {}, 'The editor needs permission to publish. In Netlify, open Project configuration, Environment variables, and add GITHUB_TOKEN. Then deploy again and reload this page.'), h('p', {}, 'The README in the repository explains how to create the token.')));
+const setup = () => app.replaceChildren(h('div', { class: 'gate' }, h('h1', {}, 'One step left'), h('p', {}, 'The editor needs permission to publish. Add GITHUB_TOKEN to the site’s environment variables. On Netlify, these are under Project configuration. Then deploy again, or restart the server, and reload this page.'), h('p', {}, 'The README in the repository explains how to create the token.')));
 
 function signForm(done, ready) {
   const error = h('p', { class: 'error', role: 'alert' });
@@ -36,7 +36,7 @@ function signForm(done, ready) {
     e.preventDefault(); error.textContent = ''; button.disabled = true;
     try { const d = new FormData(e.target); done(await api('POST', 'login', { name: d.get('name'), password: d.get('password') })); } catch (x) { error.textContent = x.message; }
     button.disabled = false;
-  } }, h('label', {}, 'Name', h('input', { name: 'name', autocomplete: 'username', required: true, autofocus: true })), h('label', {}, 'Password', h('input', { name: 'password', type: 'password', autocomplete: 'current-password', required: true })), error, button, ready === false && h('p', { class: 'help' }, 'Sign-in is not set up yet. Add CMS_USER and CMS_PASS in Netlify, then deploy again.'));
+  } }, h('label', {}, 'Name', h('input', { name: 'name', autocomplete: 'username', required: true, autofocus: true })), h('label', {}, 'Password', h('input', { name: 'password', type: 'password', autocomplete: 'current-password', required: true })), error, button, ready === false && h('p', { class: 'help' }, 'Sign-in is not set up yet. Add CMS_USER and CMS_PASS to the site’s environment variables, then deploy again or restart the server.'));
 }
 const signIn = (me) => app.replaceChildren(h('div', { class: 'gate' }, h('img', { src: '/media/brand/risin-logo-colour.png', alt: 'Risin Ventures', class: 'glogo' }), h('h1', {}, 'Website editor'), me.ready.problem && h('p', { class: 'hiddennote' }, me.ready.problem), signForm(() => start(), me.ready.signIn)));
 
@@ -71,7 +71,7 @@ function layout() {
       ui.status, h('span', { class: 'gap' }), ui.undo, ui.redo,
       h('a', { class: 'plain hide-s', href: '/', target: '_blank', rel: 'noopener' }, 'View site', icon('out', 15)), ui.publish,
       h('button', { type: 'button', class: 'plain hide-s', onclick: async () => { await saveNow().catch(() => {}); await api('POST', 'logout'); location.reload(); } }, 'Sign out')),
-    state.weak ? h('div', { class: 'notice' }, icon('warn', 16), 'Your password is short. Please set one with at least 12 characters in Netlify (CMS_PASS).') : null,
+    state.weak ? h('div', { class: 'notice' }, icon('warn', 16), 'Your password is short. Please set one with at least 12 characters (CMS_PASS in the environment variables).') : null,
     h('div', { class: 'body' }, ui.nav, ui.main, ui.full), ui.panes].filter(Boolean));
   new ResizeObserver(sizes).observe(ui.stage);
   pane(view.pane); drawNav(); drawForm(); drawPreview(true); status();
@@ -434,7 +434,7 @@ async function publishDialog() {
   if (media.length) rows.push(h('details', { class: 'change' }, h('summary', {}, h('strong', {}, 'Pictures and files'), h('span', {}, `${media.length}`)), h('ul', {}, media.map(([p, m]) => h('li', {}, `${m.remove ? 'Delete' : 'Add'} ${p.split('/').pop()}`)))));
   const el = dialog({ title: state.production ? 'Publish to the website' : 'Publish to the preview copy', body: h('div', { class: 'stack' },
     found.length ? h('p', { class: 'hiddennote' }, icon('warn', 16), `${found.length} ${found.length === 1 ? 'problem was' : 'problems were'} found. See Checks before you publish.`) : null,
-    h('div', { class: 'changes' }, rows), note, h('p', { class: 'help' }, 'Everything here goes out together as one Netlify deploy, usually in about a minute.')),
+    h('div', { class: 'changes' }, rows), note, h('p', { class: 'help' }, 'Everything here goes out together as one update, usually live in about a minute.')),
     actions: [{ label: 'Keep editing', run: (d) => d.close() }, { label: 'Publish now', main: true, run: (d) => send(d, note.value) }] });
 }
 
@@ -460,7 +460,7 @@ async function send(el, note, force = false) {
         return;
       }
     }
-    if (el.open) step('Still building', 'This is taking longer than usual. Check Deploys in Netlify if the site has not changed in a few minutes.');
+    if (el.open) step('Still building', 'This is taking longer than usual. If the site has not changed in a few minutes, check Deploys in Netlify, or the server log.');
   } catch (e) {
     foot.hidden = false;
     const clash = e.data?.clash;

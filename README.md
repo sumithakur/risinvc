@@ -1,6 +1,6 @@
 # Risin Ventures website
 
-The website and its content editor. Both run on Netlify, with no other service to pay for.
+The website and its content editor. Both run on Netlify today and on any server with Node 20 or newer.
 
 ## Editing the website
 
@@ -14,7 +14,7 @@ Open `/admin` on the website and sign in.
 
 ## Setting up the editor
 
-In Netlify, open **Project configuration → Environment variables** and set these. Deploy once afterwards.
+Set these environment variables. On Netlify they are under **Project configuration → Environment variables**; deploy once afterwards. On our own server, put them in a `.env` file.
 
 | Name | Needed | What it is |
 | --- | --- | --- |
@@ -23,12 +23,47 @@ In Netlify, open **Project configuration → Environment variables** and set the
 | `GITHUB_TOKEN` | Yes | Lets the editor publish. See below |
 | `CMS_USERS` | No | More people, as `name:password,name:password` |
 | `GITHUB_REPO` | No | Only if the repository moves. Default `sumithakur/risinvc` |
-| `GITHUB_BRANCH` | No | Only if the live branch is not Netlify's production branch |
+| `GITHUB_BRANCH` | No | Only if the live branch is not Netlify's production branch, or not `main` on our own server |
 | `SESSION_SECRET` | No | A long random text. The editor makes its own if this is empty |
 
 To create the token: GitHub → Settings → Developer settings → Fine-grained personal access tokens. Give it access to this repository only, with **Contents: Read and write**, and note the date it expires.
 
 Never put passwords or tokens in this repository.
+
+## Forms
+
+Forms are ready and waiting for a backend. In the editor, open **Settings → Forms** and enter the address of the form service. Until then, forms open the visitor's email app with the answers filled in.
+
+Each form sends one `POST` request with JSON, for example:
+
+```json
+{ "form": "application", "page": "/build-with-us", "role": "Founder Pitch", "name": "…", "email": "…", "company": "…", "link": "…", "summary": "…" }
+```
+
+- Answer with any `2xx` status when the message is stored. The visitor then sees the thank-you message.
+- Any other status keeps the visitor's answers on screen and shows the email address instead.
+- If the service is on another domain, it must allow requests from the website (CORS, including `OPTIONS` and the `Content-Type` header).
+- Check every answer again on the server, and limit how often one visitor can send. The browser checks are only a convenience.
+
+## Moving to our own server
+
+```
+git clone <repository> && cd risinvc
+npm ci
+npm run build
+npm start         # http://127.0.0.1:8888
+```
+
+Put nginx or a similar proxy with HTTPS in front, passing `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`, and keep `npm start` running with systemd or pm2.
+
+| Name | What it is |
+| --- | --- |
+| `PORT`, `HOST` | Where the server listens. Default `8888` on `127.0.0.1` |
+| `TRUST_PROXY` | Set to `1` behind the proxy, and never without one |
+| `EDITOR_LOCAL_STORE` | Folder for drafts. Default `.editor-data`. Keep it private and back it up |
+| `AFTER_PUBLISH` | What runs after publishing. Default `git pull --ff-only && npm run build` |
+
+The server's copy of the repository must be able to run `git pull` without a password. If a rebuild fails, the previous version stays online. Publish or discard open drafts before moving: they do not travel with the code. Change **Settings → Logo and site address → Web address of the site** at the same time.
 
 ## How it works
 
@@ -38,10 +73,10 @@ Never put passwords or tokens in this repository.
 | `public/media/` | Pictures and logos |
 | `site/` | Page templates, styles and browser script |
 | `admin/` | The editor |
-| `netlify/` | The editor's API: sign-in, drafts, publishing |
-| `scripts/` | Build, local preview and redirects |
+| `netlify/` | The editor's API: sign-in, drafts, publishing. Also used by our own server |
+| `scripts/` | Build, server and redirects |
 
-Drafts are kept in Netlify Blobs. Publishing makes one Git commit, so one publish is one Netlify deploy. On a Netlify deploy preview, the editor works on that preview's branch and cannot change the live site.
+Drafts are kept in Netlify Blobs, or in a private folder on our own server. Publishing makes one Git commit, so one publish is one rebuild. On a Netlify deploy preview, the editor works on that preview's branch and cannot change the live site.
 
 ## Working on the code
 

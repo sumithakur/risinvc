@@ -77,16 +77,38 @@
         const match = [...select.options].find((o) => o.value.toLowerCase().includes(reason.toLowerCase()));
         if (match) { select.value = match.value; }
       }
-      if (form.dataset.live) return;
-      form.addEventListener('submit', (e) => {
+      const answers = () => all('input,select,textarea', form).filter((f) => !f.disabled && f.name && f.value.trim());
+      const note = form.querySelector('[data-form-note]');
+      const button = form.querySelector('[type="submit"]');
+      const say = (text, bad) => { note.textContent = text; note.classList.toggle('text-brand-oxblood', !!bad); };
+
+      // With a form address set, answers go to our server as JSON. Without one, the visitor's email app opens.
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const lines = all('input,select,textarea', form)
-          .filter((f) => !f.disabled && f.name && f.value.trim())
-          .map((f) => {
-            const label = f.id && form.querySelector(`label[for="${f.id}"]`);
-            const name = label ? label.firstChild.textContent.trim() : 'Type';
-            return `${name}: ${f.value.trim()}`;
-          });
+        if (form.dataset.endpoint) {
+          const data = Object.fromEntries(answers().map((f) => [f.name, f.value.trim()]));
+          button.disabled = true;
+          say('Sending…');
+          try {
+            const res = await fetch(form.dataset.endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ form: form.dataset.name, page: location.pathname, ...data }),
+            });
+            if (!res.ok) throw new Error(String(res.status));
+            form.reset();
+            if (tabs) setRole(tabs.querySelector('[data-role]').dataset.role);
+            say(form.dataset.thanks);
+          } catch {
+            say(`We could not send this. Your answers are still here: please try again, or email ${form.dataset.email}.`, true);
+          }
+          button.disabled = false;
+          return;
+        }
+        const lines = answers().map((f) => {
+          const label = f.id && form.querySelector(`label[for="${f.id}"]`);
+          return `${label ? label.firstChild.textContent.trim() : 'Type'}: ${f.value.trim()}`;
+        });
         const role = tabs ? ` (${tabs.querySelector('input[name="role"]').value})` : '';
         const subject = `Website: ${form.dataset.subject}${role}`;
         location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n\n'))}`;

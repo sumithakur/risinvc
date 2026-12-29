@@ -1,4 +1,4 @@
-// Sign-in for the editor. Names and passwords come only from Netlify environment variables.
+// Sign-in for the editor. Names and passwords come only from environment variables.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { update } from './store.mjs';
 
@@ -25,7 +25,7 @@ async function secret(store) {
 
 export async function logIn(store, { name, password }, ip) {
   const list = people();
-  if (!list.length) throw Object.assign(new Error('Sign-in is not set up yet. Add CMS_USER and CMS_PASS in Netlify.'), { status: 503 });
+  if (!list.length) throw Object.assign(new Error('Sign-in is not set up yet. Add CMS_USER and CMS_PASS to the site’s environment variables.'), { status: 503 });
   const key = `sign-in-${hash(ip).toString('hex').slice(0, 24)}`;
   const now = Date.now();
   const { value: tries } = await store.getJSON(key);

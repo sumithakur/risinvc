@@ -1,5 +1,5 @@
 // Where drafts live between publishes. On Netlify this is Netlify Blobs;
-// on your own computer it is a folder (.editor-data).
+// on our own server or a computer it is a folder (.editor-data).
 import { getStore } from '@netlify/blobs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';

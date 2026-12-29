@@ -2,6 +2,7 @@
 .DS_Store
 node_modules/
 dist/
+dist.next/
 .editor-data/
 netlify/lib/build-info.mjs
 .netlify/

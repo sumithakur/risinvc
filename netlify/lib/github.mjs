@@ -17,7 +17,7 @@ async function call(path, { method = 'GET', body } = {}) {
   if (res.ok) return res.status === 204 ? null : res.json();
   const detail = await res.json().catch(() => ({}));
   const message =
-    res.status === 401 ? 'GitHub did not accept the access token. It may have expired: create a new one and update GITHUB_TOKEN in Netlify.'
+    res.status === 401 ? 'GitHub did not accept the access token. It may have expired: create a new one and update GITHUB_TOKEN in the site’s environment variables.'
     : res.status === 403 || res.status === 404 ? 'The GitHub token cannot reach the website repository. It needs “Contents: Read and write” for it.'
     : `GitHub answered: ${detail.message || res.status}`;
   throw Object.assign(new Error(message), { status: 502, github: res.status });
@@ -51,7 +51,7 @@ export async function readContent(commit) {
 }
 
 /**
- * One commit for the whole publish, so Netlify builds once.
+ * One commit for the whole publish, so the site is rebuilt once.
  * changes: [{ path, bytes | null, base }] where null deletes the file.
  */
 export async function publish(branch, changes, message, { force = false } = {}) {

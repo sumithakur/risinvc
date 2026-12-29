@@ -13,7 +13,41 @@
       "eyebrow": "Ecosystem & flagship programs",
       "heading": "Accelerating the *MENA* **deep-tech** ecosystem.",
       "text": "From national AI hackathons and sustainability challenges to GCC market-entry cohorts, our programs have supported **500+ startups** alongside ministries, universities, and global accelerators.",
-      "theme": "dark"
+      "theme": "image",
+      "image": "/media/photos/hero-bg.jpg",
+      "aside": {
+        "figure": "startups",
+        "text": "Supported across our programs in Qatar and the region."
+      }
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Lifecycle support",
+      "heading": "From initial spark to *enterprise scale*.",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Innovation",
+          "text": "Designing market-relevant solutions with deep tech: open innovation, corporate innovation and enterprise hackathons.",
+          "label": "Stage 01",
+          "url": "/programs/innovation",
+          "linkLabel": "Explore Innovation"
+        },
+        {
+          "title": "Incubation",
+          "text": "Guiding early-stage founders from idea to validation, with mentorship, structure and investor readiness.",
+          "label": "Stage 02",
+          "url": "/programs/incubation",
+          "linkLabel": "Explore Incubation"
+        },
+        {
+          "title": "Acceleration",
+          "text": "Scaling market-ready startups through introductions to enterprise buyers and our investor partner network.",
+          "label": "Stage 03",
+          "url": "/programs/acceleration",
+          "linkLabel": "Explore Acceleration"
+        }
+      ]
     },
     {
       "type": "cards",
@@ -59,11 +93,11 @@
           "url": "/programs/gtm",
           "linkLabel": "Register your interest"
         }
-      ]
+      ],
+      "theme": "dim"
     },
     {
       "type": "results",
-      "theme": "dim",
       "eyebrow": "Track record",
       "heading": "Programs we have *delivered*.",
       "items": [
@@ -102,35 +136,6 @@
           "with": "Qatar Science & Technology Park",
           "figure": "300+",
           "result": "innovators building enterprise AI in Doha"
-        }
-      ]
-    },
-    {
-      "type": "cards",
-      "eyebrow": "Lifecycle support",
-      "heading": "From initial spark to *enterprise scale*.",
-      "columns": 3,
-      "items": [
-        {
-          "title": "Innovation",
-          "text": "Designing market-relevant solutions with deep tech: open innovation, corporate innovation and enterprise hackathons.",
-          "label": "Stage 01",
-          "url": "/programs/innovation",
-          "linkLabel": "Explore Innovation"
-        },
-        {
-          "title": "Incubation",
-          "text": "Guiding early-stage founders from idea to validation, with mentorship, structure and investor readiness.",
-          "label": "Stage 02",
-          "url": "/programs/incubation",
-          "linkLabel": "Explore Incubation"
-        },
-        {
-          "title": "Acceleration",
-          "text": "Scaling market-ready startups through introductions to enterprise buyers and our investor partner network.",
-          "label": "Stage 03",
-          "url": "/programs/acceleration",
-          "linkLabel": "Explore Acceleration"
         }
       ]
     },
