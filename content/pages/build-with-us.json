@@ -1,0 +1,279 @@
+{
+  "slug": "build-with-us",
+  "navTitle": "Build With Us",
+  "seo": {
+    "title": "Build With Us — Risin Ventures",
+    "description": "Apply to build with Risin Ventures as a founder, co-founder or corporate partner.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Build with us",
+      "heading": "Growing potential ideas into *stellar ventures*",
+      "text": "We partner with founders, co-founders and enterprise innovation leaders across the GCC and India. Choose the track that fits you and tell our team what you are building.",
+      "buttons": [
+        {
+          "label": "Start your application",
+          "url": "#apply",
+          "style": "primary"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Why us",
+      "heading": "Why build with *Risin Ventures*",
+      "columns": 4,
+      "items": [
+        {
+          "title": "Shared Resources & Infrastructure",
+          "text": "Access to technology, talent, and operational support without the overhead."
+        },
+        {
+          "title": "Proven Playbooks",
+          "text": "Battle-tested frameworks for product development, GTM, and fundraising."
+        },
+        {
+          "title": "Flexible Team Support",
+          "text": "Cross-functional experts who plug in when and where you need them."
+        },
+        {
+          "title": "High-Impact Network",
+          "text": "Direct access to mentors, domain experts, investors, and enterprise partners."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "theme": "dim",
+      "eyebrow": "Your journey",
+      "heading": "We meet you *where you are*",
+      "items": [
+        {
+          "title": "Ideation",
+          "text": "You have a bold idea but need validation, resources, and structure to get started."
+        },
+        {
+          "title": "MVP",
+          "text": "You've built something. Now you need to refine, test, and prepare for market."
+        },
+        {
+          "title": "Early Revenue",
+          "text": "You're generating traction. Time to scale, optimize, and prepare to raise."
+        },
+        {
+          "title": "Growth",
+          "text": "Ready to lead your market with strategic expansion and Series A preparation."
+        }
+      ]
+    },
+    {
+      "type": "form",
+      "anchor": "apply",
+      "name": "application",
+      "eyebrow": "Apply now",
+      "heading": "Tell us what *you're building*",
+      "text": "Every application is reviewed by our team.",
+      "roles": [
+        "Founder Pitch",
+        "Co-Founder Residency",
+        "Corporate Studio"
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "label": "Full name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "kind": "email",
+          "required": true
+        },
+        {
+          "name": "phone",
+          "label": "Phone number",
+          "kind": "tel",
+          "required": true
+        },
+        {
+          "name": "linkedin",
+          "label": "LinkedIn profile",
+          "kind": "url",
+          "required": true
+        },
+        {
+          "name": "location",
+          "label": "Location",
+          "kind": "select",
+          "required": true,
+          "options": [
+            "Qatar",
+            "United Arab Emirates",
+            "Saudi Arabia",
+            "Oman",
+            "Bahrain",
+            "Kuwait",
+            "India",
+            "Egypt",
+            "Jordan",
+            "Lebanon",
+            "Pakistan",
+            "Singapore",
+            "Hong Kong",
+            "United Kingdom",
+            "United States",
+            "Other"
+          ]
+        },
+        {
+          "name": "company",
+          "label": "Company or organization",
+          "kind": "text",
+          "required": true,
+          "roles": [
+            "Corporate Studio"
+          ]
+        },
+        {
+          "name": "stage",
+          "label": "Founder stage",
+          "kind": "select",
+          "required": true,
+          "roles": [
+            "Founder Pitch"
+          ],
+          "options": [
+            "Ideation: I have an idea",
+            "MVP: building or testing a product",
+            "Early revenue: generating traction"
+          ]
+        },
+        {
+          "name": "experience",
+          "label": "Startup experience",
+          "kind": "select",
+          "required": true,
+          "roles": [
+            "Founder Pitch",
+            "Co-Founder Residency"
+          ],
+          "options": [
+            "Prior founder",
+            "Team member of an early-stage startup",
+            "New to startups"
+          ]
+        },
+        {
+          "name": "timeline",
+          "label": "Launch timeline",
+          "kind": "select",
+          "required": true,
+          "roles": [
+            "Founder Pitch"
+          ],
+          "options": [
+            "Now: ready to go",
+            "3 to 6 months",
+            "More than 6 months",
+            "Other or flexible"
+          ]
+        },
+        {
+          "name": "thesis",
+          "label": "Which area fits?",
+          "kind": "select",
+          "required": true,
+          "options": [
+            "Deep Tech (AI, IoT, Cloud)",
+            "Fintech",
+            "Sustainability"
+          ]
+        },
+        {
+          "name": "idea",
+          "label": "Tell us about your idea",
+          "kind": "textarea",
+          "required": true,
+          "roles": [
+            "Founder Pitch"
+          ],
+          "help": "The problem you are solving, your proposed solution, target market, and business model."
+        },
+        {
+          "name": "background",
+          "label": "Tell us about yourself and your co-founders",
+          "kind": "textarea",
+          "required": true,
+          "roles": [
+            "Founder Pitch",
+            "Co-Founder Residency"
+          ],
+          "help": "Your background, relevant experience, and links to previous work."
+        },
+        {
+          "name": "mandate",
+          "label": "What would you like to build with us?",
+          "kind": "textarea",
+          "required": true,
+          "roles": [
+            "Corporate Studio"
+          ],
+          "help": "The business problem, the sponsor in your organization, and your timeline."
+        },
+        {
+          "name": "deck",
+          "label": "Link to pitch deck",
+          "kind": "url",
+          "required": true,
+          "roles": [
+            "Founder Pitch"
+          ],
+          "help": "Please make sure the link can be opened by anyone who has it."
+        },
+        {
+          "name": "source",
+          "label": "How did you hear about us?",
+          "kind": "select",
+          "required": true,
+          "options": [
+            "Investor or VC firm",
+            "Industry advisor or partner",
+            "LinkedIn",
+            "Press or media",
+            "Risin Ventures website",
+            "Other"
+          ]
+        },
+        {
+          "name": "referral",
+          "label": "Referral name",
+          "kind": "text",
+          "required": false,
+          "help": "If someone connected to Risin recommended you, let us know."
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "theme": "lavender",
+      "eyebrow": "Contact",
+      "heading": "Talk to *our team*",
+      "map": false,
+      "offices": [
+        {
+          "title": "Dubai — GCC Hub",
+          "text": "DIFC Innovation Hub, Dubai, UAE"
+        },
+        {
+          "title": "Bengaluru — Engineering Pod",
+          "text": "Deep-Tech R&D & AIoT Center, Bengaluru, India"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "groups": [
+    {
+      "key": "trusted",
+      "title": "Trusted partners",
+      "items": [
+        {
+          "name": "Qatar Development Bank",
+          "logo": "/media/partners/ecosystem-17.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar Science & Technology Park",
+          "logo": "/media/partners/ecosystem-21.png",
+          "url": ""
+        },
+        {
+          "name": "Ministry of Transport, Communications and Information Technology (Oman)",
+          "logo": "/media/partners/ecosystem-14.png",
+          "url": ""
+        },
+        {
+          "name": "Center of Digital Entrepreneurship (CODE)",
+          "logo": "/media/partners/ecosystem-04.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar University",
+          "logo": "/media/partners/ecosystem-23.png",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "key": "investors",
+      "title": "Investor partner network",
+      "items": [
+        {
+          "name": "500",
+          "logo": "/media/partners/investor-01.png",
+          "url": ""
+        },
+        {
+          "name": "Alchemist Doha",
+          "logo": "/media/partners/investor-02.png",
+          "url": ""
+        },
+        {
+          "name": "A’typical Ventures",
+          "logo": "/media/partners/investor-03.png",
+          "url": ""
+        },
+        {
+          "name": "B Capital",
+          "logo": "/media/partners/investor-04.png",
+          "url": ""
+        },
+        {
+          "name": "BECO Capital",
+          "logo": "/media/partners/investor-05.png",
+          "url": ""
+        },
+        {
+          "name": "Brinc",
+          "logo": "/media/partners/investor-06.png",
+          "url": ""
+        },
+        {
+          "name": "Builders",
+          "logo": "/media/partners/investor-07.png",
+          "url": ""
+        },
+        {
+          "name": "Doha Tech Angels",
+          "logo": "/media/partners/investor-08.png",
+          "url": ""
+        },
+        {
+          "name": "Doha Venture Capital",
+          "logo": "/media/partners/investor-09.png",
+          "url": ""
+        },
+        {
+          "name": "Dar Ventures",
+          "logo": "/media/partners/investor-10.png",
+          "url": ""
+        },
+        {
+          "name": "Dubai Angel Investors",
+          "logo": "/media/partners/investor-11.png",
+          "url": ""
+        },
+        {
+          "name": "Faith Capital",
+          "logo": "/media/partners/investor-12.png",
+          "url": ""
+        },
+        {
+          "name": "Golden Gate Ventures",
+          "logo": "/media/partners/investor-13.png",
+          "url": ""
+        },
+        {
+          "name": "Hala Ventures",
+          "logo": "/media/partners/investor-14.png",
+          "url": ""
+        },
+        {
+          "name": "Human Capital",
+          "logo": "/media/partners/investor-15.png",
+          "url": ""
+        },
+        {
+          "name": "Ibn Ajayan Projects Real Estate",
+          "logo": "/media/partners/investor-16.png",
+          "url": ""
+        },
+        {
+          "name": "Iliad Partners",
+          "logo": "/media/partners/investor-17.png",
+          "url": ""
+        },
+        {
+          "name": "MEVP",
+          "logo": "/media/partners/investor-18.png",
+          "url": ""
+        },
+        {
+          "name": "Nama Ventures",
+          "logo": "/media/partners/investor-19.png",
+          "url": ""
+        },
+        {
+          "name": "Oman Technology Fund",
+          "logo": "/media/partners/investor-20.png",
+          "url": ""
+        },
+        {
+          "name": "Orbit Startups",
+          "logo": "/media/partners/investor-21.png",
+          "url": ""
+        },
+        {
+          "name": "Oryx Fund",
+          "logo": "/media/partners/investor-22.png",
+          "url": ""
+        },
+        {
+          "name": "Outliers",
+          "logo": "/media/partners/investor-23.png",
+          "url": ""
+        },
+        {
+          "name": "Phaze Ventures",
+          "logo": "/media/partners/investor-24.png",
+          "url": ""
+        },
+        {
+          "name": "Plus VC",
+          "logo": "/media/partners/investor-25.png",
+          "url": ""
+        },
+        {
+          "name": "RA’ED",
+          "logo": "/media/partners/investor-26.png",
+          "url": ""
+        },
+        {
+          "name": "Ramsell Ventures",
+          "logo": "/media/partners/investor-27.png",
+          "url": ""
+        },
+        {
+          "name": "SOSV",
+          "logo": "/media/partners/investor-28.png",
+          "url": ""
+        },
+        {
+          "name": "Seafund",
+          "logo": "/media/partners/investor-29.png",
+          "url": ""
+        },
+        {
+          "name": "Seedra Ventures",
+          "logo": "/media/partners/investor-30.png",
+          "url": ""
+        },
+        {
+          "name": "Shorooq Partners",
+          "logo": "/media/partners/investor-31.png",
+          "url": ""
+        },
+        {
+          "name": "Unicorn India Ventures",
+          "logo": "/media/partners/investor-32.png",
+          "url": ""
+        },
+        {
+          "name": "VentureSouq",
+          "logo": "/media/partners/investor-33.png",
+          "url": ""
+        },
+        {
+          "name": "Wa’ed",
+          "logo": "/media/partners/investor-34.png",
+          "url": ""
+        },
+        {
+          "name": "Wamda Capital",
+          "logo": "/media/partners/investor-35.png",
+          "url": ""
+        },
+        {
+          "name": "Investor partner logo",
+          "logo": "/media/partners/investor-36.png",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "key": "ecosystem",
+      "title": "Ecosystem partners",
+      "items": [
+        {
+          "name": "Bedaya",
+          "logo": "/media/partners/ecosystem-01.png",
+          "url": ""
+        },
+        {
+          "name": "Media City Qatar",
+          "logo": "/media/partners/ecosystem-02.png",
+          "url": ""
+        },
+        {
+          "name": "Scale7",
+          "logo": "/media/partners/ecosystem-03.png",
+          "url": ""
+        },
+        {
+          "name": "Center of Digital Entrepreneurship (CODE)",
+          "logo": "/media/partners/ecosystem-04.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar University College of Business and Economics",
+          "logo": "/media/partners/ecosystem-05.png",
+          "url": ""
+        },
+        {
+          "name": "Digital Incubation Center",
+          "logo": "/media/partners/ecosystem-06.png",
+          "url": ""
+        },
+        {
+          "name": "Dhahran Techno Valley Company (DTVC)",
+          "logo": "/media/partners/ecosystem-07.png",
+          "url": ""
+        },
+        {
+          "name": "Draper University",
+          "logo": "/media/partners/ecosystem-08.png",
+          "url": ""
+        },
+        {
+          "name": "Fintactics",
+          "logo": "/media/partners/ecosystem-09.png",
+          "url": ""
+        },
+        {
+          "name": "Founder Institute",
+          "logo": "/media/partners/ecosystem-10.png",
+          "url": ""
+        },
+        {
+          "name": "Hamad Bin Khalifa University",
+          "logo": "/media/partners/ecosystem-11.png",
+          "url": ""
+        },
+        {
+          "name": "Keiretsu Forum",
+          "logo": "/media/partners/ecosystem-12.png",
+          "url": ""
+        },
+        {
+          "name": "MBK Holding",
+          "logo": "/media/partners/ecosystem-13.png",
+          "url": ""
+        },
+        {
+          "name": "Ministry of Transport, Communications and Information Technology (Oman)",
+          "logo": "/media/partners/ecosystem-14.png",
+          "url": ""
+        },
+        {
+          "name": "Nama",
+          "logo": "/media/partners/ecosystem-15.png",
+          "url": ""
+        },
+        {
+          "name": "Nestwork",
+          "logo": "/media/partners/ecosystem-16.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar Development Bank",
+          "logo": "/media/partners/ecosystem-17.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar Financial Centre",
+          "logo": "/media/partners/ecosystem-18.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar Free Zones",
+          "logo": "/media/partners/ecosystem-19.png",
+          "url": ""
+        },
+        {
+          "name": "QRDI Council",
+          "logo": "/media/partners/ecosystem-20.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar Science & Technology Park",
+          "logo": "/media/partners/ecosystem-21.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar FinTech Hub",
+          "logo": "/media/partners/ecosystem-22.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar University",
+          "logo": "/media/partners/ecosystem-23.png",
+          "url": ""
+        },
+        {
+          "name": "Roots Venture Studio",
+          "logo": "/media/partners/ecosystem-24.png",
+          "url": ""
+        },
+        {
+          "name": "Sahabah",
+          "logo": "/media/partners/ecosystem-25.png",
+          "url": ""
+        },
+        {
+          "name": "Sedrah",
+          "logo": "/media/partners/ecosystem-26.png",
+          "url": ""
+        },
+        {
+          "name": "Startup Grind",
+          "logo": "/media/partners/ecosystem-27.png",
+          "url": ""
+        },
+        {
+          "name": "Sunbolah",
+          "logo": "/media/partners/ecosystem-28.png",
+          "url": ""
+        },
+        {
+          "name": "Unicorn India Ventures",
+          "logo": "/media/partners/ecosystem-29.png",
+          "url": ""
+        },
+        {
+          "name": "Qatar University Center for Entrepreneurship",
+          "logo": "/media/partners/ecosystem-30.png",
+          "url": ""
+        },
+        {
+          "name": "TASMU Innovation Lab",
+          "logo": "/media/partners/ecosystem-31.png",
+          "url": ""
+        },
+        {
+          "name": "MENA Fintech Association",
+          "logo": "/media/partners/ecosystem-32.png",
+          "url": ""
+        },
+        {
+          "name": "NASSCOM",
+          "logo": "/media/partners/ecosystem-33.png",
+          "url": ""
+        },
+        {
+          "name": "Y.E.C.",
+          "logo": "/media/partners/ecosystem-34.png",
+          "url": ""
+        },
+        {
+          "name": "Scale Now",
+          "logo": "/media/partners/ecosystem-35.png",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "key": "gtm",
+      "title": "Go-to-market partners",
+      "items": [
+        {
+          "name": "DTVC",
+          "logo": "/media/partners/gtm-01.png",
+          "url": ""
+        },
+        {
+          "name": "Enterprise Singapore",
+          "logo": "/media/partners/gtm-02.png",
+          "url": ""
+        },
+        {
+          "name": "HKTDC",
+          "logo": "/media/partners/gtm-03.png",
+          "url": ""
+        },
+        {
+          "name": "JETRO",
+          "logo": "/media/partners/gtm-04.png",
+          "url": ""
+        },
+        {
+          "name": "Roots Venture Studio",
+          "logo": "/media/partners/gtm-05.png",
+          "url": ""
+        },
+        {
+          "name": "Sedrah",
+          "logo": "/media/partners/gtm-06.png",
+          "url": ""
+        },
+        {
+          "name": "SMEs Development Authority (Oman)",
+          "logo": "/media/partners/gtm-07.png",
+          "url": ""
+        },
+        {
+          "name": "Embassy of Spain in Qatar",
+          "logo": "/media/partners/gtm-08.png",
+          "url": ""
+        },
+        {
+          "name": "Dubai International Financial Centre",
+          "logo": "/media/partners/gtm-09.png",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "key": "technology",
+      "title": "Technology partners",
+      "items": [
+        {
+          "name": "AWS",
+          "logo": "/media/partners/technology-01.png",
+          "url": ""
+        },
+        {
+          "name": "Microsoft",
+          "logo": "/media/partners/technology-02.png",
+          "url": ""
+        },
+        {
+          "name": "Google Cloud",
+          "logo": "/media/partners/technology-03.png",
+          "url": ""
+        },
+        {
+          "name": "IBM",
+          "logo": "/media/partners/technology-04.png",
+          "url": ""
+        },
+        {
+          "name": "Alteryx",
+          "logo": "/media/partners/technology-05.png",
+          "url": ""
+        },
+        {
+          "name": "Dataiku",
+          "logo": "/media/partners/technology-06.png",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "key": "alumni",
+      "title": "Program alumni",
+      "items": [
+        {
+          "name": "PayLater",
+          "logo": "/media/alumni/paylater.png",
+          "url": ""
+        },
+        {
+          "name": "CWallet",
+          "logo": "/media/alumni/cwallet.png",
+          "url": ""
+        },
+        {
+          "name": "Urbanpoint",
+          "logo": "/media/alumni/urbanpoint.png",
+          "url": ""
+        },
+        {
+          "name": "Snoonu",
+          "logo": "/media/alumni/snoonu.png",
+          "url": ""
+        },
+        {
+          "name": "Adeer Solutions",
+          "logo": "/media/alumni/adeer.png",
+          "url": ""
+        }
+      ]
+    }
+  ]
+}

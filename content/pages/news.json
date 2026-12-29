@@ -1,0 +1,40 @@
+{
+  "slug": "news",
+  "navTitle": "News",
+  "seo": {
+    "title": "News — Risin Ventures",
+    "description": "News, events and recognition from Risin Ventures and the Hyperthink group.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "About / News",
+      "heading": "Innovation *in motion*",
+      "text": "The latest activity, strategic partnerships, and momentum from within our deep-tech ecosystem."
+    },
+    {
+      "type": "news",
+      "limit": 0,
+      "featured": true
+    },
+    {
+      "type": "cta",
+      "heading": "Discover our programs",
+      "text": "From AI summits to sustainability challenges, explore the flagship initiatives driving innovation.",
+      "buttons": [
+        {
+          "label": "View programs",
+          "url": "/programs",
+          "style": "primary"
+        },
+        {
+          "label": "View portfolio",
+          "url": "/portfolio",
+          "style": "outline"
+        }
+      ]
+    }
+  ]
+}

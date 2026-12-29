@@ -1,0 +1,76 @@
+{
+  "items": [
+    {
+      "name": "Tamanna",
+      "sector": "Fintech",
+      "label": "Fintech • Qatar",
+      "text": "QCB-licensed, Sharia-compliant buy now, pay later.",
+      "url": "https://www.tamanna.qa",
+      "logo": "/media/ventures/tamanna.png",
+      "featured": true
+    },
+    {
+      "name": "Liabify",
+      "sector": "Fintech",
+      "label": "Fintech • UAE",
+      "text": "Earned wage access via LiaPay.",
+      "url": "https://liabify.com",
+      "logo": "/media/ventures/liabify.png",
+      "featured": true
+    },
+    {
+      "name": "Madad",
+      "sector": "Fintech",
+      "label": "Fintech • Qatar",
+      "text": "Invoice discounting for small and medium businesses, in the QCB sandbox.",
+      "url": "https://www.madadfintech.com/",
+      "logo": "/media/ventures/madad.png",
+      "featured": true
+    },
+    {
+      "name": "TransactFin",
+      "sector": "Fintech",
+      "label": "Fintech • Qatar",
+      "text": "A new generation finance and banking platform.",
+      "url": "",
+      "logo": "",
+      "featured": true
+    },
+    {
+      "name": "iProcure",
+      "sector": "AI",
+      "label": "AI • Qatar",
+      "text": "AI procurement with 1,000+ verified suppliers.",
+      "url": "https://iprocure.ai/",
+      "logo": "/media/ventures/iprocure.png",
+      "featured": true
+    },
+    {
+      "name": "HyperPark",
+      "sector": "Deep tech",
+      "label": "Deep tech • Mobility",
+      "text": "AI and IoT smart parking and EV charging.",
+      "url": "",
+      "logo": "/media/ventures/hyperpark.png",
+      "featured": true
+    },
+    {
+      "name": "BigTrader",
+      "sector": "Marketplace",
+      "label": "Marketplace • Qatar",
+      "text": "B2B wholesale marketplace for Qatar and the UAE.",
+      "url": "https://www.bigtrader.biz/",
+      "logo": "/media/ventures/bigtrader.png",
+      "featured": false
+    },
+    {
+      "name": "Arisio",
+      "sector": "Platform",
+      "label": "Platform • MENA",
+      "text": "Startup and investor network and events.",
+      "url": "https://arisio.io/",
+      "logo": "/media/ventures/arisio.png",
+      "featured": false
+    }
+  ]
+}

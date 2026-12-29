@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+  body { overflow-wrap: break-word; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid #8B68F6; outline-offset: 3px; }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  .shell { @apply max-w-7xl mx-auto px-5 md:px-page-margin w-full; }
+  .band { @apply py-14 md:py-20 lg:py-28; }
+  .btn { @apply inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg md:px-gutter-xl py-3 rounded font-body text-label-lg text-center transition-colors duration-150; }
+  .btn-primary { @apply bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover; }
+  .btn-outline { @apply border border-light-primary text-light-primary hover:bg-light-surface-container; }
+  .btn-outline-dark { @apply border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:bg-dark-surface-container-high; }
+  .more { @apply inline-flex items-center gap-gutter-sm min-h-[44px] font-body text-label-lg; }
+  .eyebrow { @apply font-mono text-mono-label uppercase; }
+  .field { @apply form-input w-full min-h-[48px] px-gutter-md py-3 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-[16px] leading-6 focus:border-light-primary focus:ring-1 focus:ring-light-primary; }
+  .card { @apply rounded-md border transition-colors duration-150; }
+  .lift { transition: transform 420ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease-out; }
+  .lift:hover { transform: translateY(-4px); }
+  .tile { @apply flex items-center justify-center bg-white border border-light-outline-variant rounded-md; }
+  .tile img { @apply object-contain; max-width: 100%; }
+  .navlink { @apply font-body text-label-lg min-h-[44px] inline-flex items-center gap-1; }
+  .drop { @apply invisible opacity-0 translate-y-1 absolute left-0 top-full min-w-[240px] p-gutter-sm bg-light-surface border border-light-outline-variant rounded-md shadow-lg flex flex-col; transition: opacity 150ms, transform 150ms, visibility 150ms; }
+  .group:hover > .drop, .group:focus-within > .drop { @apply visible opacity-100 translate-y-0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .lift, .lift:hover, [data-parallax] { transform: none !important; transition: none !important; }
+}

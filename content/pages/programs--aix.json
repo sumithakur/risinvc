@@ -1,0 +1,105 @@
+{
+  "slug": "programs/aix",
+  "navTitle": "AIX Summit & Hackathon",
+  "seo": {
+    "title": "AIX Summit & Hackathon — Risin Ventures",
+    "description": "AIX Summit & Hackathon, the region's flagship AI innovation event by Risin Ventures.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Programs / AIX Summit & Hackathon",
+      "heading": "AIX Summit *& Hackathon*",
+      "text": "The premier AI innovation event in the MENA region. Where breakthrough ideas meet world-class mentorship and the opportunity to shape the future of artificial intelligence.",
+      "buttons": [
+        {
+          "label": "Visit program website",
+          "url": "https://www.aixsummithack.com/",
+          "style": "primary"
+        },
+        {
+          "label": "Apply to build",
+          "url": "/build-with-us",
+          "style": "outline"
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "items": [
+        {
+          "value": "300+",
+          "label": "Innovators"
+        },
+        {
+          "value": "100+",
+          "label": "AI startups"
+        },
+        {
+          "value": "$100K+",
+          "label": "In prizes"
+        },
+        {
+          "value": "30+",
+          "label": "Expert mentors"
+        }
+      ]
+    },
+    {
+      "type": "photo",
+      "image": "/media/programs/aix-hall.jpg",
+      "alt": "Final pitching session at the AIX Summit"
+    },
+    {
+      "type": "split",
+      "eyebrow": "About AIX",
+      "heading": "Where AI innovation *meets opportunity*",
+      "text": "AIX Summit & Hackathon is the region's flagship AI innovation event, bringing together the brightest minds in artificial intelligence, machine learning, and deep tech. The event combines an intensive hackathon experience with a high-impact summit featuring thought leaders, investors, and industry pioneers.\n\nWhether you're a founder building the next breakthrough AI solution, an engineer looking to push boundaries, or an investor seeking the next big opportunity, AIX is where transformative connections happen.",
+      "points": [
+        "Annual event",
+        "Qatar and the MENA region"
+      ],
+      "image": "/media/programs/aix-teams.jpg",
+      "alt": "Hackathon teams at work"
+    },
+    {
+      "type": "cards",
+      "theme": "dim",
+      "eyebrow": "What to expect",
+      "heading": "Program *highlights*",
+      "columns": 4,
+      "items": [
+        {
+          "title": "AI Innovation",
+          "text": "Cutting-edge artificial intelligence solutions from the region's brightest minds."
+        },
+        {
+          "title": "Hackathon",
+          "text": "Two-day intensive building sprints with mentorship from industry experts."
+        },
+        {
+          "title": "Summit",
+          "text": "Connect with AI leaders, investors, and innovators from across MENA."
+        },
+        {
+          "title": "Awards",
+          "text": "Recognition and prizes for breakthrough AI solutions."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "heading": "Join AIX Summit & Hackathon",
+      "text": "Whether you're building, investing, or exploring, AIX is your gateway to the future of AI in the MENA region.",
+      "buttons": [
+        {
+          "label": "Visit the AIX site",
+          "url": "https://www.aixsummithack.com/",
+          "style": "primary"
+        }
+      ]
+    }
+  ]
+}

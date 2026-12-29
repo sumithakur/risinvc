@@ -1,0 +1,75 @@
+{
+  "slug": "programs/innovation",
+  "navTitle": "Innovation",
+  "seo": {
+    "title": "Innovation — Risin Ventures",
+    "description": "Open innovation, corporate innovation and enterprise hackathons designed and run by Risin Ventures.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Programs / Innovation",
+      "heading": "The engine of *future growth*",
+      "text": "Innovation isn't just about ideas, it's about survival. In a rapidly evolving deep tech landscape, organizations that fail to adapt, stagnate. We bridge the gap between corporate ambition and startup agility."
+    },
+    {
+      "type": "photo",
+      "image": "/media/programs/innovation.jpg",
+      "alt": "Hackathon teams collaborating"
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Our approach",
+      "heading": "Innovation *architecture*",
+      "text": "We design and execute programs that extract value from the ecosystem, transforming external talent and internal challenges into tangible outcomes.",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Open Innovation",
+          "text": "Sourcing breakthrough solutions from global startups to solve critical organizational challenges."
+        },
+        {
+          "title": "Corporate Innovation",
+          "text": "Building internal capabilities and intrapreneurship programs to drive culture change and efficiency."
+        },
+        {
+          "title": "Enterprise Hackathons",
+          "text": "High-intensity events like the AIX Summit that prototype real-world AI solutions with real users."
+        }
+      ]
+    },
+    {
+      "type": "split",
+      "theme": "dim",
+      "heading": "Hands-on *execution*",
+      "text": "Theory is fine, but we prefer action. Our innovation programs are designed to get teams out of the meeting room and into the field, prototyping solutions with real users.",
+      "points": [
+        "Access to untapped developer and founder pools",
+        "Rapid prototyping",
+        "Solutions built on actual enterprise data and needs"
+      ],
+      "image": "/media/programs/innovation-workshop.jpg",
+      "alt": "Workshop session"
+    },
+    {
+      "type": "cta",
+      "eyebrow": "Innovation Playbook",
+      "heading": "A guide to high-impact *corporate innovation*",
+      "text": "Ask us for our guide on structuring corporate innovation programs and hackathons.",
+      "buttons": [
+        {
+          "label": "Request the playbook",
+          "url": "/contact?reason=program",
+          "style": "primary"
+        },
+        {
+          "label": "Next: Incubation",
+          "url": "/programs/incubation",
+          "style": "outline"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "slug": "programs/entrepreneurship-awards",
+  "navTitle": "Entrepreneurship Awards",
+  "seo": {
+    "title": "Qatar Entrepreneurship Awards — Risin Ventures",
+    "description": "The national awards celebrating ICT and digital entrepreneurship in Qatar, with Qatar University.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Programs / Entrepreneurship Awards",
+      "heading": "Qatar *Entrepreneurship Awards*",
+      "text": "A national platform recognizing and celebrating excellence and innovation in ICT and digital entrepreneurship in Qatar and the wider region.",
+      "buttons": [
+        {
+          "label": "Visit the awards site",
+          "url": "https://qatarentrepreneurshipawards.com/",
+          "style": "primary"
+        },
+        {
+          "label": "Become a partner",
+          "url": "/contact?reason=partnership",
+          "style": "outline"
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "items": [
+        {
+          "value": "500+",
+          "label": "Applications received"
+        },
+        {
+          "value": "10",
+          "label": "Award categories"
+        },
+        {
+          "value": "$2M+",
+          "label": "Prizes awarded"
+        },
+        {
+          "value": "50+",
+          "label": "Ecosystem partners"
+        }
+      ]
+    },
+    {
+      "type": "photo",
+      "image": "/media/programs/awards-gala.jpg",
+      "alt": "Entrepreneurship Awards ceremony"
+    },
+    {
+      "type": "split",
+      "eyebrow": "About the awards",
+      "heading": "Celebrating excellence in *entrepreneurship*",
+      "text": "The Qatar Entrepreneurship Awards recognize and celebrate excellence and innovation in ICT and digital in Qatar and the wider region, and support the growth of digital startups.\n\nHosted by Qatar University's Center for Entrepreneurship & Organizational Excellence (CEOE) in partnership with Hyperthink Systems, the ceremony honors prominent local entrepreneurs and promising startups.",
+      "image": "/media/programs/awards-networking.jpg",
+      "alt": "Guests at the awards ceremony"
+    },
+    {
+      "type": "tags",
+      "theme": "dim",
+      "heading": "Award categories",
+      "items": [
+        "Startup of the Year",
+        "Entrepreneur of the Year",
+        "Women Entrepreneur",
+        "Deep-Tech Startup",
+        "FinTech Startup",
+        "Health-Tech Startup",
+        "Edu-Tech Startup",
+        "Green-Tech Startup",
+        "E-commerce/Delivery",
+        "Social Entrepreneur"
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "2024 recap",
+      "heading": "Featured *winners*",
+      "columns": 3,
+      "items": [
+        {
+          "title": "PayLater Qatar",
+          "text": "A pioneering Buy Now, Pay Later fintech platform offering Sharia-compliant, interest-free installment plans.",
+          "label": "Startup of the Year"
+        },
+        {
+          "title": "Abdullah Thamer Al Hemeidi",
+          "text": "Founder of Rafeeq, Qatar's first homegrown delivery platform bridging urban and rural areas.",
+          "label": "Entrepreneur of the Year"
+        },
+        {
+          "title": "Reema Alkuwari",
+          "text": "Visionary social entrepreneur driving impact since age 15, founder & CEO of Adeer.",
+          "label": "Women Entrepreneur"
+        },
+        {
+          "title": "EMMA",
+          "text": "Aviation innovators redefining operational management with an open and flexible system.",
+          "label": "Deep-Tech Startup"
+        },
+        {
+          "title": "AlgaQ",
+          "text": "Pioneer in algae-powered solutions that capture CO2 and drive sustainability.",
+          "label": "Green-Tech Startup"
+        },
+        {
+          "title": "M Care Technology",
+          "text": "Leveraging AI to transform clinical, administrative, and operational workflows.",
+          "label": "Health-Tech Startup"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "heading": "Ready to be recognized?",
+      "text": "Join the ranks of Qatar's most innovative entrepreneurs.",
+      "buttons": [
+        {
+          "label": "Visit the awards site",
+          "url": "https://qatarentrepreneurshipawards.com/",
+          "style": "primary"
+        }
+      ]
+    }
+  ]
+}

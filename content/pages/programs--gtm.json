@@ -1,0 +1,148 @@
+{
+  "slug": "programs/gtm",
+  "navTitle": "Go-To-Market",
+  "seo": {
+    "title": "Go-To-Market: Qatar & GCC — Risin Ventures",
+    "description": "A market access program for high-growth tech companies expanding into Qatar and the GCC.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Programs / Go-To-Market",
+      "heading": "Your gateway to *Qatar & GCC market access*",
+      "text": "A specialized market access program designed to help high-growth tech companies expand into Qatar and the wider GCC region through strategic partnerships, investor connections, and expert guidance.",
+      "buttons": [
+        {
+          "label": "Register your interest",
+          "url": "/contact?reason=program",
+          "style": "primary"
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "items": [
+        {
+          "value": "40+",
+          "label": "Startups scaled"
+        },
+        {
+          "value": "5",
+          "label": "Countries reached"
+        },
+        {
+          "value": "15+",
+          "label": "Gov't partners"
+        }
+      ]
+    },
+    {
+      "type": "photo",
+      "image": "/media/programs/gtm-gala.jpg",
+      "alt": "Fintech dinner hosted by the Go-To-Market program"
+    },
+    {
+      "type": "split",
+      "eyebrow": "Program value",
+      "heading": "What selected startups *gain*",
+      "text": "Our program goes beyond theory. We take you inside the boardrooms and government offices that matter, giving you a firsthand understanding of the local business landscape.",
+      "points": [
+        "Direct access to key decision-makers and investors",
+        "Curated 1:1 B2B and B2G meetings",
+        "Exposure to VC firms aligned with GCC growth priorities",
+        "Market-entry insights tailored to Qatar and the GCC",
+        "Startup pod and 4 days access to Web Summit Qatar"
+      ],
+      "image": "/media/programs/gtm-signing.jpg",
+      "alt": "Partnership signing"
+    },
+    {
+      "type": "steps",
+      "theme": "dim",
+      "eyebrow": "Our approach",
+      "heading": "Five steps *to market*",
+      "items": [
+        {
+          "title": "Select",
+          "text": "Startups with enterprise-ready products."
+        },
+        {
+          "title": "Match",
+          "text": "Each product mapped to real use cases from our enterprise partners."
+        },
+        {
+          "title": "Localise",
+          "text": "Arabic, data residency and sector rules, with integration support."
+        },
+        {
+          "title": "Pilot",
+          "text": "Structured proofs of concept with enterprise and government buyers."
+        },
+        {
+          "title": "Scale",
+          "text": "Procurement, pricing and regional roll-out."
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "What you get",
+      "heading": "Inside the *program*",
+      "columns": 4,
+      "items": [
+        {
+          "title": "Ecosystem Engagement",
+          "text": "Deep dive into the Qatar & GCC innovation ecosystem with guided tours and intros."
+        },
+        {
+          "title": "VC Pitch Sessions",
+          "text": "Exclusive opportunities to pitch to regional VCs and angel investors."
+        },
+        {
+          "title": "High-Impact Networking",
+          "text": "Curated networking events with key stakeholders and potential partners."
+        },
+        {
+          "title": "Strategic Partnerships",
+          "text": "Connect with government entities and major enterprises for pilots and POCs."
+        }
+      ]
+    },
+    {
+      "type": "logos",
+      "theme": "dim",
+      "eyebrow": "Partners",
+      "heading": "Go-to-market partners",
+      "group": "gtm",
+      "size": "compact"
+    },
+    {
+      "type": "tags",
+      "heading": "Sectors",
+      "items": [
+        "AI (B2B)",
+        "Fintech",
+        "SaaS",
+        "Deep Tech",
+        "Climate Tech",
+        "HealthTech",
+        "IoT",
+        "Smart Cities"
+      ]
+    },
+    {
+      "type": "cta",
+      "heading": "Ready to expand to the GCC?",
+      "text": "Accelerate your market entry and connect with the region's leading ecosystem players.",
+      "buttons": [
+        {
+          "label": "Register your interest",
+          "url": "/contact?reason=program",
+          "style": "primary"
+        }
+      ]
+    }
+  ]
+}

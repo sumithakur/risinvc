@@ -1,0 +1,656 @@
+// Page templates. The same code builds the site and draws the live preview in the editor.
+import { esc, inline, plain, fill, safeUrl, isExternal, paragraphs, article, monthYear, dayMonthYear } from './text.js';
+import { icons } from './icons.js';
+
+const LIGHT = {
+  dark: false,
+  eyebrow: 'text-light-tertiary',
+  heading: 'text-light-on-surface',
+  em: 'italic font-normal text-light-primary',
+  strong: 'font-bold',
+  text: 'text-light-on-surface-variant',
+  textStrong: 'font-semibold text-light-on-surface',
+  card: 'bg-light-surface border-light-outline-variant',
+  link: 'text-brand-oxblood hover:text-brand-oxblood-hover',
+  line: 'border-light-outline-variant',
+};
+const DARK = {
+  dark: true,
+  eyebrow: 'text-dark-tertiary',
+  heading: 'text-dark-on-surface',
+  em: 'italic font-normal text-dark-tertiary',
+  strong: 'font-bold',
+  text: 'text-dark-on-surface-variant',
+  textStrong: 'font-semibold text-dark-on-surface',
+  card: 'bg-dark-surface-container border-dark-outline-variant',
+  link: 'text-dark-tertiary hover:text-dark-on-surface',
+  line: 'border-dark-outline-variant',
+};
+const BANDS = {
+  light: 'bg-light-surface border-b border-light-outline-variant',
+  dim: 'bg-light-surface-dim border-b border-light-outline-variant',
+  lavender: 'bg-surface-lavender border-b border-light-outline-variant',
+  dark: 'bg-brand-plum text-dark-on-surface',
+  image: 'bg-brand-plum text-dark-on-surface',
+};
+const tone = (theme) => (theme === 'dark' || theme === 'image' ? DARK : LIGHT);
+const GRID = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-1 md:grid-cols-2',
+  3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5',
+};
+
+export const visible = (list) => (list || []).filter((x) => !x.hidden);
+
+/** Everything the templates need, from the content files. */
+export function makeContext(files, options = {}) {
+  const get = (name) => files[`content/${name}.json`] || {};
+  const items = (name) => get(name).items || [];
+  const pages = Object.entries(files)
+    .filter(([p, v]) => v && p.startsWith('content/pages/'))
+    .map(([path, page]) => ({ path, page }));
+  const ventures = items('ventures');
+  return {
+    settings: get('settings'),
+    ventures,
+    team: items('team'),
+    testimonials: items('testimonials'),
+    events: items('events'),
+    jobs: items('jobs'),
+    news: items('news'),
+    groups: get('partners').groups || [],
+    pages,
+    vars: { ventures: visible(ventures).length },
+    today: options.today || new Date().toISOString().slice(0, 10),
+    edit: !!options.edit,
+    media: options.media || ((p) => p),
+    cssUrl: options.cssUrl || '/assets/site.css',
+    jsUrl: options.jsUrl || '/assets/site.js',
+  };
+}
+
+function tools(ctx, file) {
+  const ed = (path, f = file) => (ctx.edit && f ? ` data-edit="${esc(f)}|${esc(path)}"` : '');
+  const src = (p) => esc(ctx.media(safeUrl(p)));
+  const img = (path, alt, cls, extra = '') =>
+    path ? `<img src="${src(path)}" alt="${esc(plain(fill(alt, ctx.vars)))}" class="${cls}" loading="lazy" decoding="async"${extra}>` : '';
+  const text = (v, t, cls = '') => inline(v, ctx.vars, { em: cls || 'italic', strong: t.textStrong });
+  const head = (v, t) => inline(v, ctx.vars, { em: t.em, strong: t.strong });
+  const attrs = (url) => {
+    const u = safeUrl(url) || '#';
+    return `href="${esc(u)}"${isExternal(u) ? ' target="_blank" rel="noopener"' : ''}`;
+  };
+  const arrow = (url) => (isExternal(url || '') ? icons.out() : icons.arrow());
+  const button = (b, t, path) => {
+    if (!b?.label) return '';
+    const cls = b.style === 'outline' ? (t.dark ? 'btn-outline-dark' : 'btn-outline') : 'btn-primary';
+    return `<a ${attrs(b.url)} class="btn ${cls}"${ed(path)}><span>${esc(fill(b.label, ctx.vars))}</span>${arrow(b.url)}</a>`;
+  };
+  const buttons = (list, t, path) =>
+    list?.length ? `<div class="flex flex-col sm:flex-row flex-wrap gap-gutter-md pt-gutter-sm">${list.map((b, i) => button(b, t, `${path}.${i}.label`)).join('')}</div>` : '';
+  const more = (link, t, path) =>
+    link?.label ? `<a ${attrs(link.url)} class="more ${t.link}"${ed(`${path}.label`)}><span>${esc(fill(link.label, ctx.vars))}</span>${arrow(link.url)}</a>` : '';
+  return { ctx, ed, src, img, text, head, attrs, button, buttons, more, arrow };
+}
+
+function header(s, t, k, p, { tag = 'h2', wide = false } = {}) {
+  if (!s.eyebrow && !s.heading && !s.text && !s.link?.label) return '';
+  const intro = `<div class="${wide ? 'max-w-4xl' : 'max-w-3xl'} flex flex-col gap-gutter-sm md:gap-gutter-md">
+      ${s.eyebrow ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.eyebrow`)}>${esc(s.eyebrow)}</span>` : ''}
+      ${s.heading ? `<${tag} class="font-display text-display-lg-mobile md:text-display-lg text-balance ${t.heading}"${k.ed(`${p}.heading`)}>${k.head(s.heading, t)}</${tag}>` : ''}
+      ${s.text ? `<div class="flex flex-col gap-gutter-md font-body text-body-md md:text-body-lg text-pretty ${t.text}"${k.ed(`${p}.text`)}>${paragraphs(s.text).map((x) => `<p>${k.text(x, t)}</p>`).join('')}</div>` : ''}
+    </div>`;
+  if (!s.link?.label) return intro;
+  return `<div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md md:gap-gutter-2xl">${intro}<div class="shrink-0">${k.more(s.link, t, `${p}.link`)}</div></div>`;
+}
+
+const backdrop = (s, k, opacity = 'opacity-75') =>
+  s.image
+    ? `<div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <img src="${k.src(s.image)}" alt="" class="w-full h-full object-cover" data-parallax="0.18" decoding="async">
+        <div class="absolute inset-0 bg-brand-plum ${opacity}"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-plum/70 to-transparent"></div>
+      </div>`
+    : '';
+
+const stack = (...parts) => `<div class="shell flex flex-col gap-gutter-xl md:gap-gutter-2xl">${parts.filter(Boolean).join('')}</div>`;
+
+// ---------------------------------------------------------------- sections
+
+const sections = {
+  hero(s, k, p) {
+    const large = s.size === 'large';
+    const h1 = (t) => `<h1 class="font-display ${large ? 'text-display-xl-mobile md:text-display-xl' : 'text-display-xl-mobile md:text-display-lg lg:text-[56px] lg:leading-[62px]'} text-balance ${t.heading}"${k.ed(`${p}.heading`)}>${k.head(s.heading, t)}</h1>`;
+    const eyebrow = (t) => (s.eyebrow ? `<div class="flex items-center gap-gutter-sm"><span class="w-2 h-2 rounded-full bg-brand-violet shrink-0" aria-hidden="true"></span><span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.eyebrow`)}>${esc(s.eyebrow)}</span></div>` : '');
+    const intro = (t) => (s.text ? `<p class="font-body text-body-lg max-w-2xl text-pretty ${t.text}"${k.ed(`${p}.text`)}>${k.text(s.text, t)}</p>` : '');
+    const aside = (t) => (s.aside?.text ? `<div class="lg:col-span-4 p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col gap-gutter-md">
+        ${s.aside.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.aside.label`)}>${esc(s.aside.label)}</span>` : ''}
+        <p class="font-body text-body-lg ${t.heading}"${k.ed(`${p}.aside.text`)}>${k.text(s.aside.text, t)}</p>
+      </div>` : '');
+    if (large || s.theme === 'dark' || s.theme === 'image') {
+      const t = DARK;
+      return `<section${s._attrs} class="relative overflow-hidden bg-brand-plum text-dark-on-surface">
+        ${backdrop(s, k, 'opacity-[0.72]')}
+        <div class="relative z-10 shell ${large ? 'py-20 md:py-28 lg:py-36' : 'py-16 md:py-24'}">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-end">
+            <div class="${s.aside?.text ? 'lg:col-span-8' : 'lg:col-span-10'} flex flex-col gap-gutter-lg">${eyebrow(t)}${h1(t)}${intro(t)}${k.buttons(s.buttons, t, `${p}.buttons`)}</div>
+            ${aside(t)}
+          </div>
+        </div>
+      </section>`;
+    }
+    const t = LIGHT;
+    return `<section${s._attrs} class="${BANDS[s.theme] || BANDS.light}">
+      <div class="shell py-14 md:py-20 lg:py-24 flex flex-col gap-gutter-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-2xl items-end">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">${eyebrow(t)}${h1(t)}</div>
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">${intro(t)}${k.buttons(s.buttons, t, `${p}.buttons`)}</div>
+        </div>
+        ${s.image ? `<div${k.ed(`${p}.image`)}>${k.img(s.image, s.alt || '', 'w-full aspect-[4/3] md:aspect-[21/9] object-cover rounded-md')}</div>` : ''}
+      </div>
+    </section>`;
+  },
+
+  figures(s, k, p, t) {
+    const own = s.items?.length;
+    const list = own
+      ? s.items.map((x, i) => ({ ...x, at: k.ed(`${p}.items.${i}.value`) }))
+      : (s.keys || []).map((key) => {
+          const i = (k.ctx.settings.figures || []).findIndex((f) => f.key === key);
+          return i < 0 ? null : { ...k.ctx.settings.figures[i], at: k.ed(`figures.${i}.value`, 'content/settings.json') };
+        }).filter(Boolean);
+    const borders = ['border-brand-oxblood', 'border-light-primary', 'border-light-tertiary', 'border-brand-violet'];
+    return `<section${s._attrs} class="${s._band} py-gutter-xl md:py-gutter-2xl">${stack(
+      header(s, t, k, p),
+      `<div class="flex flex-col gap-gutter-lg"><dl class="grid grid-cols-2 lg:grid-cols-4 gap-x-gutter-md gap-y-gutter-xl md:gap-gutter-xl">${list
+        .map((f, i) => `<div class="flex flex-col-reverse justify-end gap-gutter-xs border-l-2 ${borders[i % 4]} pl-gutter-md"${f.at}>
+            <dt class="font-body text-body-sm ${t.text}">${esc(fill(f.label, k.ctx.vars))}</dt>
+            <dd class="font-body text-figure-mobile md:text-figure tabular-nums ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'}">${esc(fill(f.value, k.ctx.vars))}</dd>
+          </div>`).join('')}</dl>
+        ${s.showNote && k.ctx.settings.figuresNote ? `<p class="font-body text-body-sm ${t.text}"${k.ed('figuresNote', 'content/settings.json')}>${esc(k.ctx.settings.figuresNote)}</p>` : ''}</div>`
+    )}</section>`;
+  },
+
+  logos(s, k, p, t) {
+    const gi = k.ctx.groups.findIndex((g) => g.key === s.group);
+    const all = gi < 0 ? [] : k.ctx.groups[gi].items || [];
+    const list = all.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
+    const compact = s.size === 'compact';
+    const cols = list.length === 6 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' : list.length <= 5 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6';
+    const tile = (x) => {
+      const inner = x.logo
+        ? `<img src="${k.src(x.logo)}" alt="${esc(x.name)}" class="max-h-14 md:max-h-16 w-auto max-w-full" loading="lazy" decoding="async">`
+        : `<span class="font-body text-title-md text-light-on-surface text-center">${esc(x.name)}</span>`;
+      const at = k.ed(`groups.${gi}.items.${x.i}.name`, 'content/partners.json');
+      const cls = `tile ${compact ? 'h-24' : 'h-28 md:h-32'} p-gutter-md`;
+      return x.url ? `<li><a ${k.attrs(x.url)} class="${cls} hover:border-light-primary"${at}>${inner}</a></li>` : `<li class="${cls}"${at}>${inner}</li>`;
+    };
+    return `<section${s._attrs} class="${s._band} ${compact ? 'py-gutter-2xl md:py-section' : 'band'}">${stack(
+      header(s, t, k, p),
+      `<ul class="grid ${cols} gap-gutter-sm md:gap-gutter-md">${list.map(tile).join('')}</ul>`
+    )}</section>`;
+  },
+
+  sticky(s, k, p) {
+    const t = DARK;
+    return `<section${s._attrs} class="relative bg-brand-plum text-dark-on-surface">
+      ${backdrop(s, k, 'opacity-[0.72]')}
+      <div class="relative z-10 shell band grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-start">
+        <div class="lg:col-span-5 lg:sticky lg:top-28">${header(s, t, k, p)}</div>
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md md:gap-gutter-lg">${(s.items || [])
+          .map((x, i) => `<article class="p-gutter-lg md:p-gutter-xl card bg-dark-surface-dim/90 border-dark-outline-variant flex flex-col gap-gutter-sm md:gap-gutter-md">
+            ${x.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.items.${i}.label`)}>${esc(x.label)}</span>` : ''}
+            <h3 class="font-headline text-headline-sm md:text-headline-md ${t.heading}"${k.ed(`${p}.items.${i}.title`)}>${k.head(x.title, t)}</h3>
+            <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.text`)}>${k.text(x.text, t)}</p>
+          </article>`).join('')}</div>
+      </div>
+    </section>`;
+  },
+
+  tabs(s, k, p, t) {
+    const id = `tabs-${s._index}`;
+    const list = s.tabs || [];
+    return `<section${s._attrs} class="${s._band} band">${stack(
+      `<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg" data-tabs="${id}">
+        ${header(s, t, k, p)}
+        <div class="flex flex-wrap gap-gutter-sm" role="tablist" aria-label="${esc(plain(s.heading))}">${list
+          .map((x, i) => `<button type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" class="min-h-[44px] px-gutter-lg py-2.5 rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-selected:bg-light-primary aria-selected:text-light-on-primary aria-selected:border-light-primary"${k.ed(`${p}.tabs.${i}.label`)}>${esc(x.label)}</button>`)
+          .join('')}</div>
+      </div>`,
+      list.map((x, i) => `<div role="tabpanel" id="${id}-${i}" aria-labelledby="${id}-tab-${i}"${i ? ' hidden' : ''} class="grid ${GRID[Math.min(5, Math.max(2, x.items?.length || 1))]} gap-gutter-md">${(x.items || [])
+        .map((c, j) => `<div class="p-gutter-lg card ${t.card} flex flex-col gap-gutter-sm">
+          ${c.label ? `<span class="eyebrow ${j === 0 ? 'text-brand-oxblood' : t.eyebrow}"${k.ed(`${p}.tabs.${i}.items.${j}.label`)}>${esc(c.label)}</span>` : ''}
+          <h3 class="font-body text-title-lg ${t.heading}"${k.ed(`${p}.tabs.${i}.items.${j}.title`)}>${k.head(c.title, t)}</h3>
+          <p class="font-body text-body-sm md:text-body-md ${t.text}"${k.ed(`${p}.tabs.${i}.items.${j}.text`)}>${k.text(c.text, t)}</p>
+        </div>`).join('')}</div>`).join('')
+    )}</section>`;
+  },
+
+  ventures(s, k, p, t) {
+    const all = k.ctx.ventures.map((v, i) => ({ ...v, i })).filter((v) => !v.hidden);
+    const list = s.show === 'featured' ? all.filter((v) => v.featured) : all;
+    const sectors = [...new Set(all.map((v) => v.sector).filter(Boolean))];
+    const card = (v) => {
+      const at = (f) => k.ed(`items.${v.i}.${f}`, 'content/ventures.json');
+      const body = `<div class="flex flex-col gap-gutter-lg">
+          <div class="h-20 flex items-center"${at('logo')}>${v.logo
+            ? `<img src="${k.src(v.logo)}" alt="${esc(v.name)}" class="max-h-14 max-w-[150px] w-auto object-contain" loading="lazy" decoding="async">`
+            : `<span class="font-headline text-headline-md text-light-primary">${esc(v.name)}</span>`}</div>
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="eyebrow text-light-tertiary"${at('label')}>${esc(v.label)}</span>
+            ${v.logo ? `<h3 class="font-headline text-headline-sm text-light-on-surface"${at('name')}>${esc(v.name)}</h3>` : ''}
+            <p class="font-body text-body-md text-light-on-surface-variant"${at('text')}>${k.text(v.text, LIGHT)}</p>
+          </div>
+        </div>
+        ${v.url ? `<span class="more text-brand-oxblood"><span>Visit website</span>${icons.out()}</span>` : ''}`;
+      const cls = 'h-full p-gutter-lg md:p-gutter-xl card bg-light-surface border-light-outline-variant flex flex-col justify-between gap-gutter-md';
+      return `<li data-sector="${esc(v.sector)}">${v.url
+        ? `<a ${k.attrs(v.url)} class="lift ${cls} hover:border-light-primary" aria-label="${esc(v.name)} website">${body}</a>`
+        : `<div class="${cls}">${body}</div>`}</li>`;
+    };
+    const filter = (label, value, on) =>
+      `<button type="button" data-filter="${esc(value)}" aria-pressed="${on}" class="min-h-[44px] px-gutter-md rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(label)}</button>`;
+    return `<section${s._attrs} class="${s._band} band">${stack(
+      header(s, t, k, p),
+      s.filters ? `<div class="flex flex-wrap gap-gutter-sm" data-filters role="group" aria-label="Filter ventures">${filter(`All (${list.length})`, '', true)}${sectors.map((x) => filter(x, x, false)).join('')}</div>` : '',
+      `<ul class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch" data-filterable>${list.map(card).join('')}</ul>`
+    )}</section>`;
+  },
+
+  cards(s, k, p, t) {
+    const items = s.items || [];
+    const list = items.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
+    const at = (i, f) => k.ed(`${p}.items.${i}.${f}`);
+    const links = (x) => {
+      const a = x.url && x.linkLabel ? k.more({ label: x.linkLabel, url: x.url }, t, `${p}.items.${x.i}.x`).replace('.x.label', '.linkLabel') : '';
+      const b = x.moreUrl && x.moreLabel ? k.more({ label: x.moreLabel, url: x.moreUrl }, t, `${p}.items.${x.i}.x`).replace('.x.label', '.moreLabel') : '';
+      return a || b ? `<div class="flex flex-wrap gap-x-gutter-lg mt-auto">${b}${a}</div>` : '';
+    };
+    const inner = (x) => `
+      ${x.label ? `<span class="eyebrow ${t.eyebrow}"${at(x.i, 'label')}>${esc(x.label)}</span>` : ''}
+      <h3 class="${x.image || x.points?.length ? 'font-headline text-headline-sm' : 'font-body text-title-lg'} ${t.heading}"${at(x.i, 'title')}>${k.head(x.title, t)}</h3>
+      ${x.text ? `<div class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}"${at(x.i, 'text')}>${paragraphs(x.text).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div>` : ''}
+      ${x.points?.length ? `<ul class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}">${x.points.map((y, j) => `<li class="flex gap-gutter-sm"${k.ed(`${p}.items.${x.i}.points.${j}`)}>${icons.check(`w-5 h-5 mt-0.5 ${t.dark ? 'text-dark-tertiary' : 'text-brand-oxblood'}`)}<span>${k.text(y, t)}</span></li>`).join('')}</ul>` : ''}
+      ${links(x)}`;
+    const body = s.layout === 'rows'
+      ? `<div class="flex flex-col border-t ${t.line}">${list.map((x) => `<article class="grid grid-cols-1 ${x.image ? 'md:grid-cols-[260px_1fr] lg:grid-cols-[340px_1fr]' : ''} gap-gutter-lg md:gap-gutter-2xl py-gutter-lg md:py-gutter-xl border-b ${t.line} items-center">
+          ${x.image ? `<div${at(x.i, 'image')}>${k.img(x.image, x.alt || x.title, 'w-full aspect-[16/9] object-cover rounded-md')}</div>` : ''}
+          <div class="flex flex-col gap-gutter-sm max-w-2xl">${inner(x)}</div>
+        </article>`).join('')}</div>`
+      : `<div class="grid ${GRID[s.columns] || GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch">${list.map((x) => `<article class="card ${t.card} overflow-hidden flex flex-col">
+          ${x.image ? `<div${at(x.i, 'image')}>${k.img(x.image, x.alt || x.title, 'w-full aspect-[16/10] object-cover')}</div>` : ''}
+          <div class="p-gutter-lg ${(s.columns || 3) < 4 ? 'md:p-gutter-xl' : ''} flex flex-col gap-gutter-sm md:gap-gutter-md flex-1">${inner(x)}</div>
+        </article>`).join('')}</div>`;
+    if (s.theme === 'image')
+      return `<section${s._attrs} class="relative overflow-hidden bg-brand-plum text-dark-on-surface">${backdrop(s, k)}<div class="relative z-10 band">${stack(header(s, t, k, p), body)}</div></section>`;
+    return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), body)}</section>`;
+  },
+
+  steps(s, k, p, t) {
+    const n = (s.items || []).length;
+    const cols = n >= 5 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5' : n === 4 ? GRID[4] : n === 2 ? GRID[2] : GRID[3];
+    return `<section${s._attrs} class="${s._band} band">${stack(
+      header(s, t, k, p),
+      `<ol class="grid ${cols} gap-gutter-lg">${(s.items || []).map((x, i) => `<li class="flex flex-col gap-gutter-sm border-t-2 ${i === 0 ? 'border-brand-oxblood' : t.dark ? 'border-dark-outline-variant' : 'border-light-primary/20'} pt-gutter-md">
+          <span class="eyebrow ${t.eyebrow}">${String(i + 1).padStart(2, '0')}</span>
+          <h3 class="font-body text-title-lg ${t.heading}"${k.ed(`${p}.items.${i}.title`)}>${k.head(x.title, t)}</h3>
+          <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.text`)}>${k.text(x.text, t)}</p>
+        </li>`).join('')}</ol>`
+    )}</section>`;
+  },
+
+  tags(s, k, p, t) {
+    return `<section${s._attrs} class="${s._band} py-14 md:py-20">${stack(
+      header(s, t, k, p),
+      `<ul class="flex flex-wrap gap-gutter-sm">${(s.items || []).map((x, i) => `<li class="px-gutter-md py-2.5 rounded border ${t.card} font-body text-label-lg ${t.heading}"${k.ed(`${p}.items.${i}`)}>${esc(x)}</li>`).join('')}</ul>`
+    )}</section>`;
+  },
+
+  results(s, k, p, t) {
+    return `<section${s._attrs} class="${s._band} band">${stack(
+      header(s, t, k, p),
+      `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg">${(s.items || []).map((x, i) => `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col gap-gutter-sm">
+          ${x.figure ? `<span class="font-body text-figure-mobile md:text-figure ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'}"${k.ed(`${p}.items.${i}.figure`)}>${esc(x.figure)}</span>` : ''}
+          <h3 class="font-body text-title-lg ${t.heading}"${k.ed(`${p}.items.${i}.name`)}>${esc(x.name)}</h3>
+          <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.result`)}>${k.text(x.result, t)}</p>
+          ${x.with ? `<p class="font-body text-body-sm ${t.text} mt-auto pt-gutter-sm border-t ${t.line}"${k.ed(`${p}.items.${i}.with`)}>With ${esc(x.with)}</p>` : ''}
+        </article>`).join('')}</div>`
+    )}</section>`;
+  },
+
+  testimonials(s, k, p, t) {
+    const list = k.ctx.testimonials.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
+    if (!list.length) return '';
+    return `<section${s._attrs} class="${s._band} band">${stack(
+      header(s, t, k, p),
+      `<div class="grid ${GRID[list.length % 2 === 0 ? 2 : 3]} gap-gutter-md md:gap-gutter-lg">${list.map((x) => {
+        const at = (f) => k.ed(`items.${x.i}.${f}`, 'content/testimonials.json');
+        const initials = x.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
+        return `<figure class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col justify-between gap-gutter-lg">
+          <blockquote class="font-body text-body-md ${t.heading}"${at('quote')}>“${k.text(x.quote, t)}”</blockquote>
+          <figcaption class="flex items-center gap-gutter-md">
+            ${x.photo ? k.img(x.photo, '', 'w-11 h-11 rounded-full object-cover') : `<span class="w-11 h-11 rounded-full bg-light-surface-container text-light-primary font-body text-label-lg flex items-center justify-center shrink-0" aria-hidden="true">${esc(initials)}</span>`}
+            <span class="flex flex-col"><span class="font-body text-label-lg ${t.heading}"${at('name')}>${esc(x.name)}</span><span class="font-body text-body-sm ${t.text}"${at('role')}>${esc(x.role)}</span></span>
+          </figcaption>
+        </figure>`;
+      }).join('')}</div>`
+    )}</section>`;
+  },
+
+  team(s, k, p, t) {
+    const list = k.ctx.team.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
+    const at = (x, f) => k.ed(`items.${x.i}.${f}`, 'content/team.json');
+    const li = (x) => (x.linkedin ? `<a ${k.attrs(x.linkedin)} class="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded border ${t.line} text-[#0A66C2] hover:border-light-primary" aria-label="${esc(x.name)} on LinkedIn">${icons.linkedin('w-5 h-5')}</a>` : '');
+    const photo = (x, cls) => (x.photo ? `<div${at(x, 'photo')}>${k.img(x.photo, x.name, `${cls} object-cover object-top grayscale rounded-md`)}</div>` : '');
+    const body = s.detail
+      ? `<div class="flex flex-col gap-gutter-lg">${list.map((x) => `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} grid grid-cols-1 md:grid-cols-[280px_1fr] gap-gutter-lg md:gap-gutter-xl items-start">
+          ${photo(x, 'w-full aspect-square')}
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md"><div class="flex flex-col gap-gutter-xs"><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span><h3 class="font-headline text-headline-md ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3></div>${li(x)}</div>
+            <div class="flex flex-col gap-gutter-md font-body text-body-md ${t.text}"${at(x, 'bio')}>${paragraphs(x.bio || x.short).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div>
+            ${x.tags?.length ? `<ul class="flex flex-wrap gap-gutter-sm">${x.tags.map((g) => `<li class="px-3 py-1.5 rounded bg-surface-lavender border border-light-outline-variant font-body text-body-sm text-light-primary">${esc(g)}</li>`).join('')}</ul>` : ''}
+          </div>
+        </article>`).join('')}</div>`
+      : `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg">${list.map((x) => `<article class="card ${t.card} p-gutter-lg flex flex-col gap-gutter-md">
+          ${photo(x, 'w-full aspect-[4/3] sm:aspect-square')}
+          <div class="flex items-start justify-between gap-gutter-md"><div class="flex flex-col gap-gutter-xs"><h3 class="font-headline text-headline-sm ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span></div>${li(x)}</div>
+          <p class="font-body text-body-md ${t.text}"${at(x, 'short')}>${k.text(x.short, t)}</p>
+        </article>`).join('')}</div>`;
+    return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), body)}</section>`;
+  },
+
+  news(s, k, p, t) {
+    const all = sortedNews(k.ctx);
+    const list = s.limit ? all.slice(0, s.limit) : all;
+    if (!list.length) return '';
+    const at = (x, f) => k.ed(`items.${x.i}.${f}`, 'content/news.json');
+    const pic = (x, cls) => (x.image
+      ? `<div class="overflow-hidden"${at(x, 'image')}>${k.img(x.image, x.imageAlt || '', `${cls} object-cover`)}</div>`
+      : `<div class="${cls} bg-brand-plum flex items-center justify-center p-gutter-lg" aria-hidden="true"${at(x, 'image')}><span class="font-display text-headline-md text-dark-tertiary italic">${esc(x.category || 'News')}</span></div>`);
+    const meta = (x) => `<span class="eyebrow ${t.eyebrow}"${at(x, 'date')}>${esc([x.category, monthYear(x.date)].filter(Boolean).join(' • '))}</span>`;
+    const [first, ...rest] = s.featured ? list : [null, ...list];
+    const lead = first ? `<a href="/news/${esc(first.slug)}" class="lift card ${t.card} hover:border-light-primary overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+        ${pic(first, 'w-full h-full aspect-[16/10] lg:aspect-auto lg:min-h-[340px]')}
+        <div class="p-gutter-lg md:p-gutter-2xl flex flex-col justify-center gap-gutter-md">${meta(first)}<h3 class="font-headline text-headline-sm md:text-headline-md ${t.heading}"${at(first, 'title')}>${esc(first.title)}</h3><p class="font-body text-body-md ${t.text}"${at(first, 'summary')}>${esc(first.summary)}</p><span class="more ${t.link}">Read the story ${icons.arrow()}</span></div>
+      </a>` : '';
+    return `<section${s._attrs} class="${s._band} band">${stack(
+      header(s, t, k, p),
+      lead,
+      rest.length ? `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch">${rest.map((x) => `<a href="/news/${esc(x.slug)}" class="lift card ${t.card} hover:border-light-primary overflow-hidden flex flex-col">
+          ${pic(x, 'w-full aspect-[16/10]')}
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">${meta(x)}<h3 class="font-headline text-headline-sm ${t.heading}"${at(x, 'title')}>${esc(x.title)}</h3><p class="font-body text-body-md ${t.text}"${at(x, 'summary')}>${esc(x.summary)}</p></div>
+        </a>`).join('')}</div>` : ''
+    )}</section>`;
+  },
+
+  events(s, k, p, t) {
+    const now = k.ctx.today;
+    const list = k.ctx.events.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden && x.title);
+    if (!list.length) return k.ctx.edit ? `<section${s._attrs} class="${s._band} py-gutter-lg"><div class="shell font-body text-body-sm text-light-on-surface-variant border border-dashed border-light-outline rounded-md p-gutter-md">The Events section stays hidden on the website until you add an event under Lists, Events.</div></section>` : '';
+    const state = (x) => (x.start > now ? 'Upcoming' : (x.end || x.start) >= now ? 'On now' : 'Past');
+    const order = { 'On now': 0, Upcoming: 1, Past: 2 };
+    list.sort((a, b) => order[state(a)] - order[state(b)] || (state(a) === 'Past' ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)));
+    return `<section${s._attrs} class="${s._band} band">${stack(
+      header(s, t, k, p),
+      `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg">${list.map((x) => {
+        const at = (f) => k.ed(`items.${x.i}.${f}`, 'content/events.json');
+        return `<article class="card ${t.card} overflow-hidden flex flex-col">${x.image ? k.img(x.image, x.title, 'w-full aspect-[16/10] object-cover') : ''}
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1"><span class="eyebrow ${t.eyebrow}">${state(x)}</span><h3 class="font-headline text-headline-sm ${t.heading}"${at('title')}>${esc(x.title)}</h3>
+          <p class="font-body text-label-lg ${t.heading}"${at('start')}>${esc([x.end && x.end !== x.start ? `${dayMonthYear(x.start)} to ${dayMonthYear(x.end)}` : dayMonthYear(x.start), x.place].filter(Boolean).join(' • '))}</p>
+          ${x.text ? `<p class="font-body text-body-md ${t.text}"${at('text')}>${k.text(x.text, t)}</p>` : ''}${x.url ? `<div class="mt-auto">${k.more({ label: x.linkLabel || 'Event details', url: x.url }, t, 'x')}</div>` : ''}</div></article>`;
+      }).join('')}</div>`
+    )}</section>`;
+  },
+
+  jobs(s, k, p, t) {
+    const list = k.ctx.jobs.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden && x.title);
+    return `<section${s._attrs} class="${s._band} band">${stack(
+      header(s, t, k, p),
+      list.length
+        ? `<div class="flex flex-col gap-gutter-md">${list.map((x) => {
+            const at = (f) => k.ed(`items.${x.i}.${f}`, 'content/jobs.json');
+            const apply = x.url || `mailto:${k.ctx.settings.contact?.email}?subject=${encodeURIComponent(`Application: ${x.title}`)}`;
+            return `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg"><div class="flex flex-col gap-gutter-sm max-w-3xl"><span class="eyebrow ${t.eyebrow}"${at('place')}>${esc([x.place, x.kind].filter(Boolean).join(' • '))}</span><h3 class="font-headline text-headline-sm ${t.heading}"${at('title')}>${esc(x.title)}</h3><div class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}"${at('text')}>${paragraphs(x.text).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div></div><a ${k.attrs(apply)} class="btn btn-primary shrink-0">Apply ${icons.arrow()}</a></article>`;
+          }).join('')}</div>`
+        : `<div class="p-gutter-lg md:p-gutter-xl card ${t.card}"><p class="font-body text-body-lg ${t.text}"${k.ed(`${p}.emptyText`)}>${k.text(s.emptyText, t)}</p></div>`
+    )}</section>`;
+  },
+
+  split(s, k, p, t) {
+    const words = `<div class="flex flex-col gap-gutter-lg">${header(s, t, k, p)}
+        ${s.points?.length ? `<ul class="flex flex-col gap-gutter-sm">${s.points.map((x, i) => `<li class="flex gap-gutter-sm font-body text-body-md ${t.text}"${k.ed(`${p}.points.${i}`)}>${icons.check(`w-5 h-5 mt-0.5 ${t.dark ? 'text-dark-tertiary' : 'text-brand-oxblood'}`)}<span>${k.text(x, t)}</span></li>`).join('')}</ul>` : ''}
+        ${k.buttons(s.buttons, t, `${p}.buttons`)}</div>`;
+    if (!s.image) return `<section${s._attrs} class="${s._band} band"><div class="shell">${words}</div></section>`;
+    return `<section${s._attrs} class="${s._band} band"><div class="shell grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl lg:gap-gutter-2xl items-center">
+        <div class="${s.flip ? 'lg:order-2' : ''}"${k.ed(`${p}.image`)}>${k.img(s.image, s.alt || '', 'w-full aspect-[4/3] object-cover rounded-md')}</div>${words}</div></section>`;
+  },
+
+  photo(s, k, p) {
+    if (!s.image) return '';
+    return `<section${s._attrs} class="bg-light-surface pt-gutter-lg md:pt-gutter-2xl"><div class="shell"${k.ed(`${p}.image`)}>${k.img(s.image, s.alt || '', 'w-full aspect-[4/3] md:aspect-[5/2] object-cover rounded-md')}</div></section>`;
+  },
+
+  cta(s, k, p, t) {
+    const card = s.card?.title;
+    const buttons = k.buttons(s.buttons, t, `${p}.buttons`);
+    return `<section${s._attrs} class="${s._band} ${card ? 'band' : 'py-14 md:py-20'}"><div class="shell grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-center">
+        <div class="lg:col-span-7">${header(s, t, k, p)}</div>
+        <div class="lg:col-span-5 ${card ? `p-gutter-lg md:p-gutter-xl card ${t.dark ? t.card : 'bg-surface-lavender border-light-outline-variant'} flex flex-col gap-gutter-md` : 'lg:flex lg:justify-end'}">
+          ${card ? `${s.card.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.card.label`)}>${esc(s.card.label)}</span>` : ''}<h3 class="font-headline text-headline-sm ${t.heading}"${k.ed(`${p}.card.title`)}>${k.head(s.card.title, t)}</h3><p class="font-body text-body-md ${t.text}"${k.ed(`${p}.card.text`)}>${k.text(s.card.text, t)}</p>` : ''}
+          ${buttons}
+        </div>
+      </div></section>`;
+  },
+
+  contact(s, k, p, t) {
+    const c = k.ctx.settings.contact || {};
+    const at = (f) => k.ed(`contact.${f}`, 'content/settings.json');
+    const row = (icon, label, value, f) => (value ? `<div class="flex gap-gutter-md items-start"${at(f)}>${icon('w-5 h-5 mt-1 text-brand-oxblood')}<div class="flex flex-col"><dt class="font-body text-body-sm ${t.text}">${label}</dt><dd class="font-body text-body-lg ${t.heading}">${value}</dd></div></div>` : '');
+    const offices = (s.offices || []).map((o, i) => `<div class="p-gutter-lg card ${t.card} flex flex-col gap-gutter-xs"><h3 class="font-body text-title-md ${t.heading}"${k.ed(`${p}.offices.${i}.title`)}>${esc(o.title)}</h3><p class="font-body text-body-md ${t.text}"${k.ed(`${p}.offices.${i}.text`)}>${esc(o.text)}</p></div>`).join('');
+    const map = s.map && c.mapQuery ? `<iframe title="Map to the Risin Ventures office" src="https://www.google.com/maps?q=${encodeURIComponent(c.mapQuery)}&amp;output=embed" class="w-full h-72 lg:h-full lg:min-h-[380px] rounded-md border border-light-outline-variant bg-light-surface-dim" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : '';
+    const side = map || (offices ? `<div class="flex flex-col gap-gutter-md">${offices}</div>` : '');
+    return `<section${s._attrs} class="${s._band} band"><div class="shell grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl lg:gap-gutter-2xl">
+        <div class="flex flex-col gap-gutter-xl">${header(s, t, k, p)}
+          <dl class="flex flex-col gap-gutter-lg">
+            ${row(icons.mail, 'Email', c.email ? `<a class="inline-flex min-h-[44px] items-center underline underline-offset-4" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '', 'email')}
+            ${row(icons.phone, 'Phone', c.phone ? `<a class="inline-flex min-h-[44px] items-center underline underline-offset-4" href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a>` : '', 'phone')}
+            ${row(icons.clock, 'Office hours', esc(c.hours), 'hours')}
+            ${row(icons.pin, 'Address', esc(c.address), 'address')}
+          </dl>
+          ${map && offices ? `<div class="flex flex-col gap-gutter-md">${offices}</div>` : ''}
+          ${social(k, t)}
+        </div>
+        ${side ? `<div>${side}</div>` : ''}
+      </div></section>`;
+  },
+
+  form(s, k, p, t) {
+    const f = k.ctx.settings.forms || {};
+    const id = `form-${s.name || s._index}`;
+    const input = (x, i) => {
+      const fid = `${id}-${x.name}`;
+      const req = x.required ? ' required' : '';
+      const describe = x.help ? ` aria-describedby="${fid}-help"` : '';
+      const auto = { name: 'name', email: 'email', phone: 'tel', company: 'organization' }[x.name];
+      const base = `id="${fid}" name="${esc(x.name)}"${req}${describe}${auto ? ` autocomplete="${auto}"` : ''}`;
+      const control = x.kind === 'textarea'
+        ? `<textarea ${base} rows="5" class="field form-textarea"></textarea>`
+        : x.kind === 'select'
+          ? `<select ${base} class="field form-select"><option value="">Choose one</option>${(x.options || []).map((o) => `<option>${esc(o)}</option>`).join('')}</select>`
+          : `<input type="${['email', 'tel', 'url'].includes(x.kind) ? x.kind : 'text'}" ${base} class="field"${x.kind === 'url' ? ' placeholder="https://"' : ''}>`;
+      return `<div class="flex flex-col gap-gutter-sm ${x.kind === 'textarea' ? 'md:col-span-2' : ''}"${x.roles?.length ? ` data-roles="${esc(x.roles.join('|'))}"` : ''}>
+          <label for="${fid}" class="font-body text-label-lg text-light-on-surface"${k.ed(`${p}.fields.${i}.label`)}>${esc(x.label)}${x.required ? ' <span class="text-brand-oxblood" aria-hidden="true">*</span>' : ' <span class="font-normal text-light-on-surface-variant">(optional)</span>'}</label>
+          ${control}${x.help ? `<p id="${fid}-help" class="font-body text-body-sm text-light-on-surface-variant">${esc(x.help)}</p>` : ''}
+        </div>`;
+    };
+    const roles = s.roles?.length ? `<div class="md:col-span-2 flex flex-col sm:flex-row flex-wrap gap-gutter-sm" data-role-tabs role="group" aria-label="Type of application">${s.roles.map((r, i) => `<button type="button" data-role="${esc(r)}" aria-pressed="${i === 0}" class="min-h-[48px] px-gutter-lg rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(r)}</button>`).join('')}<input type="hidden" name="role" value="${esc(s.roles[0])}"></div>` : '';
+    const live = f.enabled;
+    const email = k.ctx.settings.contact?.email || '';
+    return `<section${s._attrs} class="${s._band} band"><div class="shell flex flex-col gap-gutter-xl md:gap-gutter-2xl max-w-4xl lg:mx-auto">${header(s, t, k, p)}
+        <form ${live ? `name="${esc(s.name)}" method="POST" action="/thank-you" data-netlify="true" netlify-honeypot="company-website"` : 'action="#"'} data-form data-live="${live ? '1' : ''}" data-email="${esc(email)}" data-subject="${esc(plain(s.heading))}" class="p-gutter-lg md:p-gutter-xl card bg-light-surface border-light-outline-variant grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          ${live ? `<input type="hidden" name="form-name" value="${esc(s.name)}"><p hidden><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off"></label></p>` : ''}
+          ${roles}${(s.fields || []).map(input).join('')}
+          <div class="md:col-span-2 flex flex-col gap-gutter-sm items-start">
+            <button type="submit" class="btn btn-primary w-full sm:w-auto"${k.ed('forms.emailLabel', 'content/settings.json')}>${live ? 'Send' : `${icons.mail()}<span>${esc(f.emailLabel || `Email us at ${email}`)}</span>`}</button>
+            ${live ? '' : '<p class="font-body text-body-sm text-light-on-surface-variant">This opens your email app with your answers filled in. Press send there to reach us.</p>'}
+          </div>
+        </form></div></section>`;
+  },
+};
+
+export const sectionTypes = Object.keys(sections);
+
+function social(k, t) {
+  const s = k.ctx.settings.social || {};
+  const list = ['linkedin', 'facebook', 'youtube', 'instagram'].filter((n) => s[n]);
+  if (!list.length) return '';
+  const label = { linkedin: 'LinkedIn', facebook: 'Facebook', youtube: 'YouTube', instagram: 'Instagram' };
+  return `<ul class="flex gap-gutter-sm">${list.map((n) => `<li><a ${k.attrs(s[n])} class="w-11 h-11 inline-flex items-center justify-center rounded border ${t.line} ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'} hover:border-light-primary" aria-label="Risin Ventures on ${label[n]}">${icons[n]('w-5 h-5')}</a></li>`).join('')}</ul>`;
+}
+
+export const sortedNews = (ctx) =>
+  ctx.news.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden && x.slug).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+// ------------------------------------------------------------ page furniture
+
+function siteHeader(k, current) {
+  const { settings } = k.ctx;
+  const ed = (path) => k.ed(path, 'content/settings.json');
+  const on = (m) => current === m.url || (m.url !== '/' && current.startsWith(`${m.url}/`)) || (m.children || []).some((c) => c.url === current);
+  const menu = settings.menu || [];
+  const b = settings.menuButton || {};
+  return `<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-gutter-md focus:p-gutter-md bg-light-surface text-light-primary">Skip to content</a>
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant" data-header>
+    <div class="shell h-[72px] lg:h-20 flex items-center justify-between gap-gutter-md">
+      <a href="/" class="flex items-center shrink-0 min-h-[44px]"${ed('logo.light')}><img src="${k.src(settings.logo?.light)}" alt="${esc(settings.siteName)}" class="h-9 lg:h-11 w-auto" width="164" height="44"></a>
+      <nav aria-label="Main" class="hidden lg:flex items-center gap-gutter-xl">${menu.map((m, i) => `<div class="relative group">
+          <a ${k.attrs(m.url)} class="navlink border-b-2 ${on(m) ? 'text-light-primary border-brand-oxblood' : 'text-light-on-surface-variant border-transparent hover:text-light-primary'}"${on(m) ? ' aria-current="true"' : ''}${ed(`menu.${i}.label`)}>${esc(m.label)}${m.children?.length ? icons.down('w-3.5 h-3.5') : ''}</a>
+          ${m.children?.length ? `<div class="drop">${m.children.map((c, j) => `<a ${k.attrs(c.url)} class="px-gutter-md min-h-[44px] flex items-center rounded font-body text-label-lg ${c.url === current ? 'text-light-primary bg-surface-lavender' : 'text-light-on-surface-variant'} hover:bg-surface-lavender hover:text-light-primary"${ed(`menu.${i}.children.${j}.label`)}>${esc(c.label)}</a>`).join('')}</div>` : ''}
+        </div>`).join('')}</nav>
+      <div class="flex items-center gap-gutter-sm">
+        ${b.label ? `<a ${k.attrs(b.url)} class="btn btn-primary hidden sm:inline-flex !min-h-[44px] !px-gutter-lg !py-2"${ed('menuButton.label')}>${esc(b.label)}</a>` : ''}
+        <button type="button" data-menu aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden w-12 h-12 inline-flex items-center justify-center rounded border border-light-outline-variant text-light-primary"><span class="sr-only">Menu</span><span data-open>${icons.menu('w-6 h-6')}</span><span data-close hidden>${icons.close('w-6 h-6')}</span></button>
+      </div>
+    </div>
+    <nav id="mobile-menu" hidden aria-label="Mobile" class="lg:hidden border-t border-light-outline-variant bg-light-surface max-h-[calc(100vh-72px)] overflow-y-auto overscroll-contain">
+      <div class="shell py-gutter-md flex flex-col">
+        <a href="/" class="min-h-[48px] flex items-center font-body text-title-md text-light-primary">Home</a>
+        ${menu.map((m) => (m.children?.length
+          ? `<details class="border-t border-light-outline-variant"${on(m) ? ' open' : ''}><summary class="min-h-[52px] flex items-center justify-between font-body text-title-md text-light-primary">${esc(m.label)}${icons.down('w-5 h-5')}</summary><div class="pb-gutter-md flex flex-col">${m.children.map((c) => `<a ${k.attrs(c.url)} class="min-h-[46px] pl-gutter-md flex items-center font-body text-body-md ${c.url === current ? 'text-brand-oxblood font-semibold' : 'text-light-on-surface-variant'}">${esc(c.label)}</a>`).join('')}</div></details>`
+          : `<a ${k.attrs(m.url)} class="border-t border-light-outline-variant min-h-[52px] flex items-center font-body text-title-md ${m.url === current ? 'text-brand-oxblood' : 'text-light-primary'}">${esc(m.label)}</a>`)).join('')}
+        ${b.label ? `<a ${k.attrs(b.url)} class="btn btn-primary mt-gutter-md">${esc(b.label)}</a>` : ''}
+      </div>
+    </nav>
+  </header>`;
+}
+
+function siteFooter(k) {
+  const { settings } = k.ctx;
+  const f = settings.footer || {};
+  const c = settings.contact || {};
+  const ed = (path) => k.ed(path, 'content/settings.json');
+  const link = 'font-body text-body-sm text-light-on-surface-variant hover:text-light-primary min-h-[44px] lg:min-h-0 lg:py-1 flex items-center';
+  const title = 'eyebrow text-light-tertiary mb-gutter-xs';
+  return `<footer class="bg-light-surface-dim text-light-on-surface border-t border-light-outline-variant">
+    <div class="shell py-gutter-2xl grid grid-cols-2 lg:grid-cols-12 gap-gutter-xl">
+      <div class="col-span-2 lg:col-span-4 flex flex-col gap-gutter-md">
+        <img src="${k.src(settings.logo?.light)}" alt="${esc(settings.siteName)}" class="h-10 w-auto self-start" loading="lazy" width="149" height="40">
+        <p class="font-body text-body-sm text-light-on-surface-variant max-w-xs"${ed('footer.about')}>${esc(f.about)}</p>
+        ${social(k, LIGHT)}
+      </div>
+      ${(f.columns || []).map((col, i) => `<nav class="lg:col-span-2 flex flex-col" aria-label="${esc(col.title)}"><span class="${title}"${ed(`footer.columns.${i}.title`)}>${esc(col.title)}</span>${(col.links || []).map((l, j) => `<a ${k.attrs(l.url)} class="${link}"${ed(`footer.columns.${i}.links.${j}.label`)}>${esc(l.label)}</a>`).join('')}</nav>`).join('')}
+      <div class="col-span-2 lg:col-span-4 flex flex-col">
+        <span class="${title}">Contact</span>
+        <a class="${link}" href="mailto:${esc(c.email)}"${ed('contact.email')}>${esc(c.email)}</a>
+        <a class="${link}" href="tel:${esc(String(c.phone || '').replace(/[^+\d]/g, ''))}"${ed('contact.phone')}>${esc(c.phone)}</a>
+        <p class="font-body text-body-sm text-light-on-surface-variant py-1"${ed('contact.hours')}>${esc(c.hours)}</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant py-1 max-w-xs"${ed('contact.address')}>${esc(c.address)}</p>
+      </div>
+    </div>
+    <div class="shell"><div class="py-gutter-md border-t border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <span class="font-body text-body-sm text-light-on-surface-variant"${ed('footer.copyright')}>${esc(f.copyright)}</span>
+      <span class="eyebrow text-light-on-surface-variant"${ed('footer.locations')}>${esc(f.locations)}</span>
+    </div></div>
+  </footer>`;
+}
+
+export const pageUrl = (page) => (page.slug ? `/${page.slug}` : '/');
+
+function shell(k, { url, title, description, image, main, noindex, type = 'website' }) {
+  const { settings } = k.ctx;
+  const site = String(settings.siteUrl || '').replace(/\/$/, '');
+  const share = image || settings.shareImage;
+  const abs = (p) => (/^https?:/.test(p) ? p : site + p);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(site + url)}">`}
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="${esc(settings.siteName)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(site + url)}">
+${share ? `<meta property="og:image" content="${esc(abs(share))}">
+<meta name="twitter:card" content="summary_large_image">` : ''}
+<link rel="icon" type="image/png" href="${k.src(settings.logo?.icon)}">
+<meta name="theme-color" content="#2B204C">
+<link rel="stylesheet" href="${esc(k.ctx.cssUrl)}">
+<script src="${esc(k.ctx.jsUrl)}" defer></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+${siteHeader(k, url)}
+<main id="main" class="flex-1">
+${main}
+</main>
+${siteFooter(k)}
+</body>
+</html>`;
+}
+
+export function renderPage(page, ctx, file) {
+  const k = tools(ctx, file);
+  const main = (page.sections || [])
+    .map((raw, i) => {
+      if (raw.hidden && !ctx.edit) return '';
+      const draw = sections[raw.type];
+      if (!draw) return '';
+      const s = {
+        ...raw,
+        _index: i,
+        _band: BANDS[raw.theme] || BANDS.light,
+        _attrs: `${raw.anchor ? ` id="${esc(raw.anchor)}"` : ''}${ctx.edit ? ` data-section="${i}"${raw.hidden ? ' data-hidden-section' : ''}` : ''}`,
+      };
+      return draw(s, k, `sections.${i}`, tone(raw.theme));
+    })
+    .filter(Boolean)
+    .join('\n');
+  return shell(k, { url: pageUrl(page), title: page.seo?.title || `${page.navTitle} — ${ctx.settings.siteName}`, description: page.seo?.description || '', image: page.seo?.image, main, noindex: page.noindex });
+}
+
+export function renderStory(item, ctx) {
+  const k = tools(ctx, 'content/news.json');
+  const i = ctx.news.indexOf(item);
+  const at = (f) => k.ed(`items.${i}.${f}`);
+  const others = sortedNews(ctx).filter((x) => x.slug !== item.slug).slice(0, 3);
+  const main = `<article class="shell max-w-4xl py-14 md:py-20 flex flex-col gap-gutter-xl">
+      <a href="/news" class="more text-brand-oxblood self-start">All news</a>
+      <div class="flex flex-col gap-gutter-md"><span class="eyebrow text-light-tertiary"${at('date')}>${esc([item.category, monthYear(item.date)].filter(Boolean).join(' • '))}</span>
+      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-balance"${at('title')}>${esc(item.title)}</h1>
+      <p class="font-body text-body-lg text-light-on-surface-variant"${at('summary')}>${esc(item.summary)}</p></div>
+      ${item.image ? `<div${at('image')}>${k.img(item.image, item.imageAlt || '', 'w-full rounded-md')}</div>` : ''}
+      <div class="flex flex-col gap-gutter-md font-body text-body-lg text-light-on-surface-variant max-w-3xl"${at('body')}>${article(item.body, ctx.vars)}</div>
+    </article>
+    ${others.length ? `<section class="bg-light-surface-dim border-t border-light-outline-variant py-14 md:py-20"><div class="shell flex flex-col gap-gutter-xl"><h2 class="font-headline text-headline-md">More news</h2><div class="grid ${GRID[3]} gap-gutter-md">${others.map((x) => `<a href="/news/${esc(x.slug)}" class="lift card ${LIGHT.card} hover:border-light-primary p-gutter-lg flex flex-col gap-gutter-sm"><span class="eyebrow text-light-tertiary">${esc(monthYear(x.date))}</span><span class="font-headline text-headline-sm">${esc(x.title)}</span></a>`).join('')}</div></div></section>` : ''}`;
+  return shell(k, { url: `/news/${item.slug}`, title: `${item.title} — ${ctx.settings.siteName}`, description: item.summary, image: item.image, main, type: 'article' });
+}
+
+export function renderMessage(ctx, { url, title, heading, text, button }) {
+  const k = tools(ctx, '');
+  return shell(k, { url, title: `${title} — ${ctx.settings.siteName}`, description: text, noindex: true, main: `<section class="shell py-24 md:py-36 flex flex-col items-start gap-gutter-lg"><h1 class="font-display text-display-xl-mobile md:text-display-lg">${k.head(heading, LIGHT)}</h1><p class="font-body text-body-lg text-light-on-surface-variant max-w-xl">${esc(text)}</p>${k.button(button, LIGHT, 'x')}</section>` });
+}

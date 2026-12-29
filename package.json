@@ -1,14 +1,24 @@
 {
   "name": "risin-ventures-website",
-  "version": "1.0.0",
-  "description": "Risin Ventures website with lightweight internal CMS",
-  "main": "server.js",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Risin Ventures website and its content editor",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "start": "node server.js"
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "check": "node scripts/build.mjs --check"
   },
   "dependencies": {
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "multer": "^1.4.5-lts.1"
+    "@fontsource-variable/playfair-display": "^6.0.1",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "@fontsource-variable/source-code-pro": "^6.0.2",
+    "@netlify/blobs": "^11.1.15",
+    "@tailwindcss/forms": "^0.5.11",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19"
   }
 }
