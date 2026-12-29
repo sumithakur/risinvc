@@ -116,7 +116,8 @@
       "eyebrow": "Partners",
       "heading": "Go-to-market partners",
       "group": "gtm",
-      "size": "compact"
+      "size": "compact",
+      "layout": "moving"
     },
     {
       "type": "tags",

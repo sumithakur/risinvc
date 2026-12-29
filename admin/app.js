@@ -1,6 +1,6 @@
 import { h, icon, iconButton, toast, dialog, ask, clone, getAt } from './dom.js';
 import { state, api, load, save, saveNow, unsaved, edit, undo, redo, onChange, emit, pages, address, fileName, changedFiles, changedMedia, isChanged, mediaSet, mediaUrl, recent } from './state.js';
-import { SECTIONS, ANCHOR, PAGE, LISTS, PARTNERS, SETTINGS } from './schema.js';
+import { SECTIONS, sectionDesign, ANCHOR, PAGE, LISTS, PARTNERS, SETTINGS } from './schema.js';
 import { drawFields, list, open as unfold, drag } from './fields.js';
 import { library } from './media.js';
 import { makeContext, renderPage, renderStory } from '/admin/site/render.js';
@@ -61,7 +61,7 @@ function layout() {
   ui.where = h('div', { class: 'where' });
   ui.widths = h('div', { class: 'widths', role: 'group', 'aria-label': 'Preview size' }, [['desktop', 'Computer'], ['tablet', 'Tablet'], ['phone', 'Phone']].map(([k, l]) => iconButton(k, l, () => { view.width = k; sizes(); })));
   ui.form = h('section', { class: 'form', 'aria-label': 'Edit' });
-  ui.main = h('div', { class: 'main-area' }, h('div', { class: 'preview' }, h('div', { class: 'pbar' }, ui.where, ui.widths), ui.stage), ui.form);
+  ui.main = h('div', { class: 'main-area' }, h('div', { class: 'preview' }, h('div', { class: 'pbar' }, ui.where, h('button', { type: 'button', class: 'plain small play', title: 'Play the animations on this part of the page', onclick: () => play() }, icon('play', 14), 'Play'), ui.widths), ui.stage), ui.form);
   ui.full = h('div', { class: 'full', hidden: true });
   ui.panes = h('div', { class: 'panes' }, [['nav', 'Pages'], ['preview', 'Preview'], ['edit', 'Edit']].map(([k, l]) => h('button', { type: 'button', 'data-pane': k, onclick: () => pane(k) }, l)));
   app.replaceChildren(...[
@@ -108,8 +108,10 @@ function drawNav() {
     ...Object.entries(LISTS).map(([k, l]) => item(l.name, view.screen === 'main' && f.kind === 'list' && f.key === k, () => openList(k), mark(`content/${k}.json`))),
     item('Partners', view.screen === 'main' && f.kind === 'partners', openPartners, mark('content/partners.json')),
     ...settings.filter(([, s]) => s.group === 'lists').map(([k, s]) => item(s.name, sid(k), () => openSettings(k))),
+    h('h2', {}, 'Design'),
+    ...settings.filter(([, s]) => s.group === 'design').map(([k, s]) => item(s.name, sid(k), () => openSettings(k))),
     h('h2', {}, 'Whole site'),
-    ...settings.filter(([, s]) => s.group !== 'lists').map(([k, s]) => item(s.name, sid(k), () => openSettings(k))),
+    ...settings.filter(([, s]) => !s.group).map(([k, s]) => item(s.name, sid(k), () => openSettings(k))),
     h('h2', {}, 'Tools'), tool('media', 'Pictures and files', 'image'), tool('checks', 'Checks', 'check'), tool('history', 'Earlier versions', 'clock'));
 }
 
@@ -150,7 +152,7 @@ function drawForm() {
     body = [back(state.work[view.page].navTitle || 'Page', () => openPage(view.page)), title(type?.name || s.type, type?.about),
       jump && h('button', { type: 'button', class: 'jump', onclick: jump[1] }, icon('list', 16), `Edit the ${jump[0]} list`),
       s.hidden && h('p', { class: 'hiddennote' }, icon('eyeoff', 16), 'This section is hidden on the website.'),
-      ...drawFields(type?.fields || [], view.page, base), h('details', { class: 'advanced' }, h('summary', {}, 'More'), drawFields([ANCHOR], view.page, base))];
+      ...drawFields(type?.fields || [], view.page, base), h('details', { class: 'advanced', open: view.spacing, ontoggle: (e) => { view.spacing = e.target.open; } }, h('summary', {}, 'Spacing and animation'), drawFields(sectionDesign(s.type), view.page, base)), h('details', { class: 'advanced' }, h('summary', {}, 'More'), drawFields([ANCHOR], view.page, base))];
   }
   if (f.kind === 'list') {
     const l = LISTS[f.key]; const file = `content/${f.key}.json`;
@@ -168,7 +170,7 @@ function drawForm() {
       ? [title('Partners', 'Each group can be shown on any page with a “Partner logos” section.'), ...groups.map((x) => h('button', { type: 'button', class: 'big', onclick: () => go({ kind: 'partners', group: x.key }, { page: groupPage(x.key) }) }, h('span', {}, x.title), h('small', {}, `${x.items.length} logos`)))]
       : [back('Partners', openPartners), title(groups[g].title), list({ ...PARTNERS, item: 'partner', title: (x) => x.name, label: '' }, 'content/partners.json', `groups.${g}.items`, groups[g].items)];
   }
-  if (f.kind === 'settings') { const s = SETTINGS[f.key]; body = [title(s.name, s.note), ...drawFields(s.fields, 'content/settings.json', '')]; }
+  if (f.kind === 'settings') { const s = SETTINGS[f.key]; body = [title(s.name, s.note), ...drawFields(s.fields, 'content/settings.json', ''), s.reset && state.work['content/settings.json'].design && h('button', { type: 'button', class: 'plain small', onclick: () => { edit('content/settings.json', () => { delete state.work['content/settings.json'].design; }); toast('Back to the original design. Use Undo to return.'); } }, 'Back to the original design')]; }
   ui.form.replaceChildren(...body.flat(9).filter(Boolean));
   ui.form.scrollTop = scroll;
   if (keep) ui.form.querySelector(`[data-file="${keep[0]}"][data-path="${keep[1]}"]`)?.focus({ preventScroll: true });
@@ -284,6 +286,12 @@ function sizes() {
 
 const PREVIEW_CSS = `[data-edit]{cursor:pointer}[data-edit]:hover{outline:2px solid #8B68F6;outline-offset:3px;border-radius:2px}[data-hidden-section]{opacity:.35}[data-section]{scroll-margin-top:90px}[data-section].picked{box-shadow:inset 0 0 0 3px #8B68F6}`;
 let drawn = '';
+let moves = '';
+/** What moves on this page, to replay it when a choice changes. */
+const movement = () => JSON.stringify([state.work['content/settings.json']?.motion, (state.work[view.page]?.sections || []).map((s) => s.motion)]);
+const loaderOn = () => state.work['content/settings.json']?.motion?.loader || '';
+let lastLoader = '';
+function play() { ui.frame.contentWindow?.playMotion?.(loaderOn() && view.form.key === 'motion'); }
 function html() {
   const ctx = makeContext(state.work, { edit: true, media: mediaUrl });
   if (view.story) { const x = ctx.news.find((n) => n.slug === view.story) || ctx.news[view.form.index]; if (x) return renderStory(x, ctx); }
@@ -299,7 +307,7 @@ function drawPreview(fresh) {
   try { text = html(); } catch (e) { console.error(e); return toast('This page cannot be drawn. Undo your last change.', { bad: true }); }
   const doc = ui.frame.contentDocument;
   if (fresh || !doc?.body?.dataset.ready) {
-    drawn = text;
+    drawn = text; moves = movement(); lastLoader = loaderOn();
     ui.frame.onload = () => ready();
     ui.frame.srcdoc = text;
     return;
@@ -307,12 +315,15 @@ function drawPreview(fresh) {
   if (text === drawn) return pick();
   drawn = text;
   const next = new DOMParser().parseFromString(text, 'text/html');
+  const style = doc.getElementById('design'), fresher = next.getElementById('design')?.textContent || '';
+  if (style && style.textContent !== fresher) style.textContent = fresher;
   const y = ui.frame.contentWindow.scrollY;
   const tabs = [...doc.querySelectorAll('[role="tab"][aria-selected="true"]')].map((t) => t.id);
   doc.body.replaceChildren(...[...next.body.childNodes].map((n) => doc.importNode(n, true)));
   ui.frame.contentWindow.refreshSite?.();
   tabs.forEach((id) => doc.getElementById(id)?.click());
   ui.frame.contentWindow.scrollTo({ top: y, behavior: 'instant' });
+  if (movement() !== moves) { const loader = loaderOn() !== lastLoader && loaderOn(); moves = movement(); lastLoader = loaderOn(); ui.frame.contentWindow.playMotion?.(!!loader); }
   pick(true);
 }
 
@@ -326,7 +337,7 @@ function ready() {
     if (!e.isTrusted) return;
     const link = e.target.closest('a,button[type="submit"]');
     if (link) e.preventDefault();
-    if (e.target.closest('[data-menu],summary,[data-filter]')) return;
+    if (e.target.closest('[data-menu],summary,[data-filter],.rail-bar,.round')) return;
     const spot = e.target.closest('[data-edit]');
     if (spot) return follow(spot.dataset.edit);
     const section = e.target.closest('[data-section]');
@@ -355,7 +366,7 @@ function follow(spot) {
   if (file.startsWith('content/pages/')) go({ kind: 'section', index: +parts[1] }, { page: file });
   else if (file === 'content/news.json') openStory(+parts[1]);
   else if (file === 'content/partners.json') go({ kind: 'partners', group: state.work[file].groups[+parts[1]].key }, {});
-  else if (file === 'content/settings.json') go({ kind: 'settings', key: { figures: 'figures', figuresNote: 'figures', contact: 'contact', social: 'contact', menu: 'menu', menuButton: 'menu', footer: 'footer', forms: 'forms', logo: 'site' }[parts[0]] || 'site' }, {});
+  else if (file === 'content/settings.json') go({ kind: 'settings', key: { figures: 'figures', figuresNote: 'figures', design: 'design', motion: 'motion', contact: 'contact', social: 'contact', menu: 'menu', menuButton: 'menu', footer: 'footer', forms: 'forms', logo: 'site' }[parts[0]] || 'site' }, {});
   else go({ kind: 'list', key: file.slice(8, -5) }, {});
   if (view.pane !== 'edit') pane('edit');
   requestAnimationFrame(() => {

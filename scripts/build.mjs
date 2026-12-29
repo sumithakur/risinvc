@@ -41,6 +41,12 @@ const fonts = [
   ['playfair-display', 'Playfair Display Variable', '400 900', ['normal', 'italic']],
   ['plus-jakarta-sans', 'Plus Jakarta Sans Variable', '200 800', ['normal', 'italic']],
   ['source-code-pro', 'Source Code Pro Variable', '200 900', ['normal']],
+  // Choices in the editor. Visitors only download the fonts a page uses.
+  ['fraunces', 'Fraunces Variable', '100 900', ['normal', 'italic']],
+  ['lora', 'Lora Variable', '400 700', ['normal', 'italic']],
+  ['inter', 'Inter Variable', '100 900', ['normal', 'italic']],
+  ['manrope', 'Manrope Variable', '200 800', ['normal']],
+  ['dm-sans', 'DM Sans Variable', '100 1000', ['normal', 'italic']],
 ];
 let faces = '';
 for (const [pkg, family, weight, styles] of fonts)
@@ -90,7 +96,7 @@ await writeFile(path.join(out, '_redirects'), `${own.join('\n')}\n${await readFi
 // The editor, with the same templates the site uses.
 await cp(at('admin'), path.join(out, 'admin'), { recursive: true });
 await mkdir(path.join(out, 'admin/site'), { recursive: true });
-for (const f of ['render.js', 'text.js', 'icons.js', 'checks.js']) await cp(at('site', f), path.join(out, 'admin/site', f));
+for (const f of ['render.js', 'design.js', 'text.js', 'icons.js', 'checks.js']) await cp(at('site', f), path.join(out, 'admin/site', f));
 
 await writeFile(path.join(out, 'build.json'), JSON.stringify({ commit, builtAt: new Date().toISOString() }));
 // Tells the editor which branch it is working on, so previews never publish to the live site.

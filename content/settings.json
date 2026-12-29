@@ -160,5 +160,10 @@
       "label": "Founders trained and mentored"
     }
   ],
-  "figuresNote": "Capital raised by founders, not capital invested by Risin."
+  "figuresNote": "Capital raised by founders, not capital invested by Risin.",
+  "motion": {
+    "loader": "logo",
+    "scroll": "rise",
+    "count": true
+  }
 }

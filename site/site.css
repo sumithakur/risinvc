@@ -3,10 +3,20 @@
 @tailwind utilities;
 
 @layer base {
+  /* The original look. The editor's Design page changes these. */
+  :root {
+    --primary: 43 32 76; --accent: 149 40 40; --accent-hover: 122 28 28; --accent-text: 149 40 40; --on-accent: 255 255 255;
+    --highlight: 139 104 246; --highlight-text: 79 34 183; --highlight-soft: 205 189 255; --tint: 250 249 255; --tint-strong: 245 238 255;
+    --dark-dim: 31 19 63; --dark-panel: 52 41 86; --dark-line: 75 64 110;
+    --font-display: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+    --font-body: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+    --r-sm: 2px; --r: 4px; --r-md: 6px; --r-lg: 8px; --r-btn: var(--r);
+    --space: 1; --head: 1; --slow: 1; --lift: -4px; --zoom: 1.04; --nudge: 3px; --lift-shadow: none;
+  }
   html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
   body { overflow-wrap: break-word; }
   [hidden] { display: none !important; }
-  :focus-visible { outline: 2px solid #8B68F6; outline-offset: 3px; }
+  :focus-visible { outline: 2px solid rgb(var(--highlight)); outline-offset: 3px; }
   summary { list-style: none; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
 }
@@ -14,10 +24,13 @@
 @layer components {
   .shell { width: 100%; max-width: 2200px; margin-inline: auto; padding-inline: clamp(20px, 4.500vw, 104px); }
   .narrow { max-width: 1100px; margin-inline: auto; }
-  .band { padding-block: clamp(52px, 6vw, 120px); }
-  .hero-pad { padding-block: clamp(64px, 8vw, 168px); }
-  .band-sm { padding-block: clamp(40px, 4vw, 80px); }
-  .btn { @apply inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg md:px-gutter-xl py-3 rounded font-body text-label-lg text-center transition-colors duration-150; }
+  .band { padding-block: calc(clamp(52px, 6vw, 120px) * var(--space) * var(--pad, 1)); }
+  .hero-pad { padding-block: calc(clamp(64px, 8vw, 168px) * var(--space) * var(--pad, 1)); }
+  .band-sm { padding-block: calc(clamp(40px, 4vw, 80px) * var(--space) * var(--pad, 1)); }
+  .band-xs { padding-block: calc(clamp(32px, 4vw, 48px) * var(--space) * var(--pad, 1)); }
+  .btn { @apply inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg md:px-gutter-xl py-3 font-body text-label-lg text-center transition-colors duration-150; border-radius: var(--r-btn); }
+  .btn svg, .more svg { transition: transform 200ms ease-out; }
+  .btn:hover svg, .more:hover svg, .lift:hover .more svg { transform: translateX(var(--nudge)); }
   .btn-primary { @apply bg-brand-oxblood text-light-on-secondary hover:bg-brand-oxblood-hover; }
   .btn-outline { @apply border border-light-primary text-light-primary hover:bg-light-surface-container; }
   .btn-outline-dark { @apply border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:bg-dark-surface-container-high; }
@@ -25,8 +38,10 @@
   .eyebrow { @apply font-mono text-mono-label uppercase; }
   .field { @apply form-input w-full min-h-[48px] px-gutter-md py-3 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-[16px] leading-6 focus:border-light-primary focus:ring-1 focus:ring-light-primary; }
   .card { @apply rounded-md border transition-colors duration-150; }
-  .lift { transition: transform 420ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease-out; }
-  .lift:hover { transform: translateY(-4px); }
+  .lift { transition: transform 420ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease-out, box-shadow 420ms; }
+  .lift:hover { transform: translateY(var(--lift)); box-shadow: var(--lift-shadow); }
+  .zoom { transition: transform 700ms cubic-bezier(0.2, 0, 0, 1); }
+  .lift:hover .zoom { transform: scale(var(--zoom)); }
   .tile { @apply flex items-center justify-center bg-white border border-light-outline-variant rounded-md; }
   .tile img { @apply object-contain; max-width: 100%; }
   .navlink { @apply font-body text-label-lg min-h-[44px] inline-flex items-center gap-1; }
@@ -34,7 +49,63 @@
   .group:hover > .drop, .group:focus-within > .drop { @apply visible opacity-100 translate-y-0; }
 }
 
+/* Carousels scroll by touch, trackpad and keyboard. The script adds the buttons. */
+.track { --gap: clamp(16px, 1.6vw, 24px); display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 10px 2px; margin: -10px -2px; scroll-padding-inline: 2px; }
+.track::-webkit-scrollbar { display: none; }
+.track > * { flex: 0 0 min(86%, 420px); scroll-snap-align: start; min-width: 0; }
+@media (min-width: 768px) { .track > * { flex-basis: calc((100% - var(--gap)) / 2); } }
+@media (min-width: 1280px) { .track > * { flex-basis: calc((100% - var(--gap) * (var(--per, 3) - 1)) / var(--per, 3)); } }
+.rail-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.rail-line { flex: 1; height: 2px; margin-right: 16px; background: rgb(var(--highlight) / 0.2); overflow: hidden; }
+.rail-line span { display: block; height: 100%; width: 100%; transform-origin: left; background: rgb(var(--accent)); transition: transform 300ms ease-out; }
+.on-dark .rail-line span { background: rgb(var(--highlight-soft)); }
+.round { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid currentColor; border-radius: var(--r-btn); color: rgb(var(--primary)); background: transparent; transition: background-color 150ms, opacity 150ms; }
+.on-dark .round, .round.over-photo { color: #fff; }
+.round:hover:not(:disabled) { background: rgb(var(--highlight) / 0.14); }
+.round:disabled { opacity: 0.3; }
+
+/* Moving strip of logos */
+.strip { overflow-x: auto; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.strip ul { display: flex; width: max-content; gap: 16px; }
+.strip li { flex: none; width: clamp(150px, 14vw, 220px); }
+.strip.moving { overflow: hidden; }
+.strip.moving ul { animation: strip var(--time, 40s) linear infinite; }
+.strip.moving:hover ul, .strip.moving:focus-within ul, .strip.stopped ul { animation-play-state: paused; }
+@keyframes strip { to { transform: translateX(calc(-1 * var(--loop, 50%))); } }
+
+/* Pictures that change behind the page opening */
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1600ms ease-in-out; }
+.slide.on { opacity: 1; }
+
+/* Parts below the screen wait for the visitor to reach them. Only the script adds this. */
+.wait { opacity: 0; }
+@media print { .wait { opacity: 1; } .track, .strip { flex-wrap: wrap; overflow: visible; } }
+
+/* Page opening */
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+.js .enter > * { animation: rise calc(800ms * var(--slow)) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.js .enter > :nth-child(2) { animation-delay: calc(110ms * var(--slow)); }
+.js .enter > :nth-child(3) { animation-delay: calc(220ms * var(--slow)); }
+.js .enter > :nth-child(n + 4) { animation-delay: calc(330ms * var(--slow)); }
+.js.loading:not(.thin) .enter > * { animation-play-state: paused; }
+
+/* Loading screen. It leaves by itself even if a script fails. */
+.loader { display: none; }
+.loading .loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: rgb(var(--primary)); animation: leave 500ms 3500ms ease-in forwards; }
+.loading .loader.leaving { animation: leave 450ms ease-in forwards; }
+.loader img { width: min(190px, 48vw); height: auto; animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.loader i { width: min(190px, 48vw); height: 2px; background: rgb(255 255 255 / 0.18); overflow: hidden; }
+.loader i::after, .loader.line::after { content: ""; display: block; height: 100%; background: rgb(var(--highlight-soft)); transform-origin: left; animation: fill 900ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+.loading .loader.line { inset: 0 0 auto; height: 3px; background: none; display: block; }
+.loader.line::after { background: rgb(var(--accent)); }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .lift, .lift:hover, [data-parallax] { transform: none !important; transition: none !important; }
+  .lift, .lift:hover, .lift:hover .zoom, .btn svg, .more svg, [data-parallax] { transform: none !important; transition: none !important; }
+  .slide { transition: none; }
+  .enter > *, .strip ul { animation: none !important; }
+  .loader { display: none !important; }
 }

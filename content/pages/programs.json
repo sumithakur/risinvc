@@ -143,7 +143,9 @@
       "type": "testimonials",
       "theme": "lavender",
       "eyebrow": "Founder voices",
-      "heading": "What our founders *say*."
+      "heading": "What our founders *say*.",
+      "layout": "carousel",
+      "autoplay": false
     },
     {
       "type": "cta",

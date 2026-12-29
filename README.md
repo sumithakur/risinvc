@@ -10,6 +10,8 @@ Open `/admin` on the website and sign in.
 - Every change is saved as a private draft. Nobody sees it until you press **Publish**.
 - Publishing sends everything in the draft together. The site updates in about a minute.
 - **Undo** works on everything, and **Earlier versions** brings back any past version.
+- **Design → Colours and fonts** changes colours, fonts, corners and spacing on every page. **Design → Animation** sets the loading animation, scroll movement and counting numbers. **Play** above the preview shows them.
+- Each section also has its own background, layout (such as a carousel) and, under **Spacing and animation**, its own spacing and movement.
 - **Checks** points out missing pictures, dead links and any words your team wants to avoid.
 
 ## Setting up the editor
@@ -71,7 +73,7 @@ The server's copy of the repository must be able to run `git pull` without a pas
 | --- | --- |
 | `content/` | All words, lists and settings, as JSON. The editor changes these |
 | `public/media/` | Pictures and logos |
-| `site/` | Page templates, styles and browser script |
+| `site/` | Page templates, styles and browser script. `design.js` turns the Design settings into CSS variables |
 | `admin/` | The editor |
 | `netlify/` | The editor's API: sign-in, drafts, publishing. Also used by our own server |
 | `scripts/` | Build, server and redirects |

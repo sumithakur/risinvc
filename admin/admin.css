@@ -83,6 +83,11 @@ fieldset > .plain { margin-bottom: 12px; }
 .counted { position: relative; }
 .count { display: block; text-align: right; font-size: 12px; color: var(--mute); }
 .count.over { color: #a01212; font-weight: 600; }
+.colour { display: flex; align-items: center; gap: 8px; }
+.colour input[type=color] { width: 46px; height: 38px; padding: 3px; flex: none; cursor: pointer; }
+.colour .code { width: 110px; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.code.wrong { border-color: #a01212; }
+.play { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; }
 .switch { flex-direction: row; align-items: center; gap: 10px; cursor: pointer; min-height: 32px; }
 .switch input { position: absolute; opacity: 0; }
 .track { width: 38px; height: 22px; border-radius: 22px; background: #bfb8cc; position: relative; transition: background .15s; flex: none; }

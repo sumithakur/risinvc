@@ -25,7 +25,15 @@
       "aside": {
         "label": "Thesis focus • 2026",
         "text": "Building *Fintech, AI, and Deep Tech* ventures across Qatar, the wider GCC, and India."
-      }
+      },
+      "slides": [
+        {
+          "image": "/media/photos/doha-skyline.jpg"
+        },
+        {
+          "image": "/media/photos/west-bay.jpg"
+        }
+      ]
     },
     {
       "type": "figures",
@@ -147,7 +155,9 @@
         "label": "Explore all {ventures} ventures",
         "url": "/portfolio"
       },
-      "filters": false
+      "filters": false,
+      "layout": "carousel",
+      "autoplay": true
     },
     {
       "type": "cards",

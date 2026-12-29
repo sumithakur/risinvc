@@ -3,6 +3,7 @@ import { h, icon, iconButton, getAt, clone, ask, toast } from './dom.js';
 import { state, edit, setValue, pages, address, mediaUrl } from './state.js';
 import { pickMedia } from './media.js';
 import { inline, slugify, plain } from '/admin/site/text.js';
+import { isHex } from '/admin/site/design.js';
 
 const opened = new Set(); // which list items are unfolded, kept while redrawing
 export const open = (file, path) => opened.add(`${file}|${path}`);
@@ -28,6 +29,7 @@ function field(f, file, path, value, parent) {
     case 'date': return wrap(f, h('input', { ...at, type: 'date', value: value ?? '', oninput: (e) => set(e.target.value) }), id);
     case 'switch': return h('div', { class: 'field' }, h('label', { class: 'switch', for: id }, h('input', { ...at, type: 'checkbox', checked: !!value, onchange: (e) => { edit(file, () => put(file, path, e.target.checked)); } }), h('span', { class: 'track' }), h('span', {}, f.label)), f.help && h('p', { class: 'help' }, f.help));
     case 'choice': return wrap(f, choice(at, f.options, value ?? f.options[0][0], (v) => edit(file, () => put(file, path, v === '' ? undefined : v))), id);
+    case 'colour': return wrap(f, colour(at, value, f.fallback, set, () => edit(file, () => put(file, path, undefined))), id);
     case 'group-choice': return wrap(f, choice(at, (state.work['content/partners.json']?.groups || []).map((g) => [g.key, `${g.title} (${g.items.length})`]), value, (v) => edit(file, () => put(file, path, v))), id);
     case 'figures': return figures(f, file, path, value || []);
     case 'link': return wrap(f, link(at, value, set), id);
@@ -65,6 +67,20 @@ function counted(f, input) {
   const show = () => { note.textContent = `${input.value.length} of ${f.count}`; note.classList.toggle('over', input.value.length > f.count); };
   input.addEventListener('input', show); show();
   return h('div', { class: 'counted' }, input, note);
+}
+
+/** A colour picker and its code side by side. Empty means the original colour. */
+function colour(at, value, fallback, set, clear) {
+  const code = h('input', { ...at, value: value ?? '', placeholder: fallback, maxlength: 7, spellcheck: 'false', class: 'code' });
+  const pick = h('input', { type: 'color', value: isHex(value) ? value : fallback, 'aria-label': 'Pick a colour' });
+  pick.addEventListener('input', () => { code.value = pick.value.toUpperCase(); code.classList.remove('wrong'); set(code.value); });
+  code.addEventListener('input', () => {
+    const v = code.value.trim() && !code.value.trim().startsWith('#') ? `#${code.value.trim()}` : code.value.trim();
+    code.classList.toggle('wrong', !!v && !isHex(v));
+    if (isHex(v)) { pick.value = v; set(v.toUpperCase()); }
+  });
+  code.addEventListener('change', () => { if (!code.value.trim()) clear(); });
+  return h('div', { class: 'colour' }, pick, code, value && h('button', { type: 'button', class: 'plain small', onclick: clear }, 'Original'));
 }
 
 const choice = (at, options, value, set) => h('select', { ...at, onchange: (e) => set(options.find((o) => String(o[0]) === e.target.value)[0]) }, options.map(([v, l]) => h('option', { value: String(v), selected: String(v) === String(value) }, l)));

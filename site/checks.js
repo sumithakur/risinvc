@@ -1,5 +1,6 @@
 // Content checks, used by the build and by the editor's Checks panel.
 import { plain, safeUrl, isExternal } from './text.js';
+import { isHex, contrast } from './design.js';
 
 const IMAGE_KEYS = new Set(['image', 'photo', 'logo', 'icon', 'light', 'dark', 'shareImage']);
 const URL_KEYS = new Set(['url', 'moreUrl', 'linkedin', 'facebook', 'youtube', 'instagram']);
@@ -30,6 +31,8 @@ export function checkContent(files, { media, words = [] } = {}) {
   const slugs = new Map();
   for (const [file, data] of Object.entries(files)) {
     if (!data) continue;
+    const main = file === 'content/settings.json' && data.design?.primary;
+    if (main && isHex(main) && contrast(main, '#FFFFFF') < 4.5) add(file, 'design.primary', 'warning', 'The main colour is too light: white text on it, and headings in it, will be hard to read. Choose a darker one');
     const page = file.startsWith('content/pages/') ? data : null;
     const own = page ? (page.slug ? `/${page.slug}` : '/') : null;
     if (page) {
