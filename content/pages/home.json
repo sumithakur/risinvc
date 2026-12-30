@@ -59,7 +59,15 @@
       "link": {
         "label": "See all partners",
         "url": "/partners"
-      }
+      },
+      "layout": "moving",
+      "more": [
+        "ecosystem",
+        "gtm"
+      ],
+      "rows": 3,
+      "grey": true,
+      "whole": true
     },
     {
       "type": "sticky",
@@ -156,14 +164,9 @@
       "anchor": "portfolio",
       "eyebrow": "Portfolio companies",
       "heading": "Built and backed for *institutional scale*.",
-      "show": "featured",
-      "link": {
-        "label": "Explore all {ventures} ventures",
-        "url": "/portfolio"
-      },
+      "show": "all",
       "filters": false,
-      "layout": "carousel",
-      "autoplay": true
+      "layout": "moving"
     },
     {
       "type": "cards",
