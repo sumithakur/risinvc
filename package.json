@@ -24,6 +24,8 @@
     "@fontsource-variable/source-code-pro": "^6.0.2",
     "@netlify/blobs": "^11.1.15",
     "@tailwindcss/forms": "^0.5.11",
+    "fast-xml-parser": "^5.12.2",
+    "node-html-parser": "^9.1.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19"
   }

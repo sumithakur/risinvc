@@ -65,6 +65,7 @@ export function makeContext(files, options = {}) {
     events: items('events'),
     jobs: items('jobs'),
     news: items('news'),
+    cases: items('cases'),
     groups: get('partners').groups || [],
     pages,
     vars: { ventures: visible(ventures).length },
@@ -451,6 +452,12 @@ const sections = {
     return storySection(s, k, p, t, s.limit ? all.slice(0, s.limit) : all, { base: '/news', file: 'content/news.json' });
   },
 
+  cases(s, k, p, t) {
+    const all = sortedStories(k.ctx.cases);
+    if (!all.length && k.ctx.edit) return `<section${s._attrs} class="${s._band} py-gutter-lg"><div class="shell font-body text-body-sm text-light-on-surface-variant border border-dashed border-light-outline rounded-md p-gutter-md">The Case studies section stays hidden on the website until you add one under Lists, Case studies.</div></section>`;
+    return storySection(s, k, p, t, (s.limit ? all.slice(0, s.limit) : all).map((x) => ({ ...x, category: x.sector || 'Case study' })), { base: '/case-studies', file: 'content/cases.json' });
+  },
+
 
   events(s, k, p, t) {
     const now = k.ctx.today;
@@ -644,8 +651,9 @@ function social(k, t) {
 /** Where a story opens: its own page here, or another website such as LinkedIn when it has a link. */
 export const storyUrl = (item, base = '/news') => (item.link && isExternal(safeUrl(item.link)) ? safeUrl(item.link) : `${base}/${item.slug}`);
 
-export const sortedNews = (ctx) =>
-  ctx.news.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden && x.slug).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+const sortedStories = (list) =>
+  list.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden && x.slug).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+export const sortedNews = (ctx) => sortedStories(ctx.news);
 
 // ------------------------------------------------------------ page furniture
 
@@ -714,7 +722,7 @@ export const pageUrl = (page) => (page.slug ? `/${page.slug}` : '/');
 /** Runs before the page is drawn. The full loading screen shows once per visit, never to visitors who prefer less motion. */
 const firstScript = (loader) => `(function(d,w){d.classList.add('js');${loader === 'none' ? '' : `try{if(w.matchMedia('(prefers-reduced-motion:reduce)').matches${loader === 'line' ? '' : `||sessionStorage.getItem('seen')`})return;sessionStorage.setItem('seen','1');d.classList.add('loading'${loader === 'line' ? ",'thin'" : ''});setTimeout(function(){d.classList.remove('loading')},4000)}catch(e){}`}})(document.documentElement,window)`;
 
-function shell(k, { url, title, description, image, main, noindex, type = 'website' }) {
+function shell(k, { url, title, description, image, main, noindex, canonical, type = 'website' }) {
   const { settings } = k.ctx;
   const site = String(settings.siteUrl || '').replace(/\/$/, '');
   const share = image || settings.shareImage;
@@ -730,7 +738,7 @@ function shell(k, { url, title, description, image, main, noindex, type = 'websi
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(site + url)}">`}
+${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(canonical || site + url)}">`}
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${esc(settings.siteName)}">
 <meta property="og:title" content="${esc(title)}">
@@ -777,21 +785,31 @@ export function renderPage(page, ctx, file) {
   return shell(k, { url: pageUrl(page), title: page.seo?.title || `${page.navTitle} — ${ctx.settings.siteName}`, description: page.seo?.description || '', image: page.seo?.image, main, noindex: page.noindex });
 }
 
-export function renderStory(item, ctx) {
-  const k = tools(ctx, 'content/news.json');
-  const i = ctx.news.indexOf(item);
+/** The page of one article or case study. */
+export function renderStory(item, ctx, kind = 'news') {
+  const isCase = kind === 'cases';
+  const list = isCase ? ctx.cases : ctx.news;
+  const base = isCase ? '/case-studies' : '/news';
+  const k = tools(ctx, `content/${kind}.json`);
+  const i = list.indexOf(item);
   const at = (f) => k.ed(`items.${i}.${f}`);
-  const others = sortedNews(ctx).filter((x) => x.slug !== item.slug).slice(0, 3);
+  const others = sortedStories(list).filter((x) => x.slug !== item.slug).slice(0, 3);
+  const label = isCase ? [item.client, item.sector] : [item.category, monthYear(item.date)];
+  const results = isCase ? (item.results || []).map((r, n) => ({ ...r, n })).filter((r) => r.value) : [];
+  const origin = !isCase && item.source?.url && isExternal(safeUrl(item.source.url)) ? safeUrl(item.source.url) : '';
   const main = `<article class="shell !max-w-[1080px] band-sm flex flex-col gap-gutter-xl">
-      <a href="/news" class="more text-brand-oxblood self-start">All news</a>
-      <div class="flex flex-col gap-gutter-md"><span class="eyebrow text-light-tertiary"${at('date')}>${esc([item.category, monthYear(item.date)].filter(Boolean).join(' • '))}</span>
+      <a href="/news" class="more text-brand-oxblood self-start">All insights</a>
+      <div class="flex flex-col gap-gutter-md"><span class="eyebrow text-light-tertiary"${at(isCase ? 'client' : 'date')}>${esc(label.filter(Boolean).join(' • '))}</span>
       <h1 class="font-display text-display-md text-balance"${at('title')}>${esc(item.title)}</h1>
       <p class="font-body text-body-lg text-light-on-surface-variant"${at('summary')}>${esc(item.summary)}</p></div>
       ${item.image ? `<div${at('image')}>${k.img(item.image, item.imageAlt || '', 'w-full rounded-md')}</div>` : ''}
+      ${results.length ? `<dl class="grid grid-cols-2 ${results.length > 3 ? 'md:grid-cols-4' : results.length === 3 ? 'md:grid-cols-3' : ''} gap-gutter-md border-y border-light-outline-variant py-gutter-lg">${results.map((r) => `<div class="flex flex-col-reverse justify-end gap-1"><dt class="font-body text-body-sm text-light-on-surface-variant"${at(`results.${r.n}.label`)}>${esc(r.label)}</dt><dd class="font-display text-headline-md"${at(`results.${r.n}.value`)}>${esc(r.value)}</dd></div>`).join('')}</dl>` : ''}
       <div class="flex flex-col gap-gutter-md font-body text-body-lg text-light-on-surface-variant max-w-3xl"${at('body')}>${article(item.body, ctx.vars)}</div>
+      ${origin ? `<p class="font-body text-body-sm text-light-on-surface-variant">First published on <a class="text-brand-oxblood underline underline-offset-4" ${k.attrs(origin)}>${esc(item.source.name || 'our blog')}</a>.</p>` : ''}
     </article>
-    ${others.length ? `<section class="bg-light-surface-dim border-t border-light-outline-variant band-sm"><div class="shell flex flex-col gap-gutter-xl"><h2 class="font-headline text-headline-md">More news</h2><div class="grid ${GRID[3]} gap-gutter-md">${others.map((x) => `<a href="/news/${esc(x.slug)}" class="lift card ${LIGHT.card} hover:border-light-primary p-gutter-lg flex flex-col gap-gutter-sm"><span class="eyebrow text-light-tertiary">${esc(monthYear(x.date))}</span><span class="font-headline text-headline-sm">${esc(x.title)}</span></a>`).join('')}</div></div></section>` : ''}`;
-  return shell(k, { url: `/news/${item.slug}`, title: `${item.title} — ${ctx.settings.siteName}`, description: item.summary, image: item.image, main, type: 'article' });
+    ${others.length ? `<section class="bg-light-surface-dim border-t border-light-outline-variant band-sm"><div class="shell flex flex-col gap-gutter-xl"><h2 class="font-headline text-headline-md">${isCase ? 'More case studies' : 'More articles'}</h2><div class="grid ${GRID[3]} gap-gutter-md">${others.map((x) => `<a ${k.attrs(storyUrl(x, base))} class="lift card ${LIGHT.card} hover:border-light-primary p-gutter-lg flex flex-col gap-gutter-sm"><span class="eyebrow text-light-tertiary">${esc(isCase ? x.sector || x.client || '' : monthYear(x.date))}</span><span class="font-headline text-headline-sm">${esc(x.title)}</span></a>`).join('')}</div></div></section>` : ''}`;
+  // Search engines are pointed to the original, so a copied post does not compete with it.
+  return shell(k, { url: `${base}/${item.slug}`, title: `${item.title} — ${ctx.settings.siteName}`, description: item.summary, image: item.image, main, canonical: origin, type: 'article' });
 }
 
 export function renderMessage(ctx, { url, title, heading, text, button }) {

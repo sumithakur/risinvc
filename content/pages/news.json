@@ -21,6 +21,13 @@
       "theme": "dim"
     },
     {
+      "type": "cases",
+      "anchor": "case-studies",
+      "heading": "Case *studies*",
+      "text": "How founders and organisations have worked with us, and what changed.",
+      "limit": 0
+    },
+    {
       "type": "cta",
       "heading": "Discover our programs",
       "text": "From AI summits to sustainability challenges, explore the flagship initiatives driving innovation.",

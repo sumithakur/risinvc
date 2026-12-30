@@ -87,7 +87,7 @@ const server = http.createServer(async (req, res) => {
       const answer = await api(new Request(url, { method: req.method, headers: req.headers, body }), { ip });
       res.writeHead(answer.status, { ...common, ...Object.fromEntries(answer.headers) });
       res.end(Buffer.from(await answer.arrayBuffer()));
-      if (live && answer.ok && req.method === 'POST' && url.pathname === '/api/publish') rebuild();
+      if (live && answer.ok && req.method === 'POST' && (url.pathname === '/api/publish' || answer.headers.get('x-published'))) rebuild();
       return;
     }
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, common); return res.end(); }
@@ -114,3 +114,13 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.listen(port, host, () => console.log(`Website: http://${host === '127.0.0.1' ? 'localhost' : host}:${port}   Editor: /admin/`));
+
+// On Netlify a scheduled function looks for new posts. Here the server does it itself, every hour.
+if (live) {
+  const { default: info } = await import('../netlify/lib/build-info.mjs');
+  const { importPosts } = await import('../netlify/lib/importer.mjs');
+  const { openStore } = await import('../netlify/lib/store.mjs');
+  const branch = process.env.GITHUB_BRANCH || info.branch;
+  const look = () => importPosts(openStore(branch), branch).then((r) => { if (r.commit) rebuild(); }, (e) => console.error(`New posts could not be brought in: ${e.message}`));
+  if (branch && process.env.GITHUB_TOKEN) { setTimeout(look, 60_000); setInterval(look, 3_600_000); }
+}

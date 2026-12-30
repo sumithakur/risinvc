@@ -16,6 +16,17 @@ Open `/admin` on the website and sign in.
 - Each section also has its own background, layout (such as a carousel) and, under **Spacing and animation**, its own spacing and movement.
 - **Checks** points out missing pictures, dead links and any words your team wants to avoid.
 
+## Articles, case studies and Substack
+
+- **Lists → Articles** and **Lists → Case studies** hold everything on the Insights page. Nothing is written in the code.
+- **Lists → Article sources** links a Substack, or any blog with a public feed. Add the address, press **Test**, then **Publish**. The live site then looks for new posts every hour and adds them to Articles. A rebuild happens only when there is a new post.
+- Posts that mention a fund, LPs, or a word on the Checks list are added but hidden. Open one under Articles and press **Show on the website** to approve it. The built-in words are in `netlify/lib/feeds.mjs`.
+- A post is copied once. Later edits on Substack are not copied, and a post deleted here does not come back. Posts for paying readers show only a card that opens Substack.
+- LinkedIn does not allow a website to show its posts from a feed. Add the article by hand and paste its link under **Opens on another website**.
+- Deploy previews do not look by themselves. Use **Look for new posts now** under Article sources.
+
+`netlify/functions/import.mjs` is the hourly run on Netlify. On our own server, `npm start` does the same by itself. `content/imports.json` remembers which posts were already added; do not edit it.
+
 ## Setting up the editor
 
 Set these environment variables. On Netlify they are under **Project configuration → Environment variables**; deploy once afterwards. On our own server, put them in a `.env` file.

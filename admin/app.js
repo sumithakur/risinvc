@@ -131,7 +131,11 @@ const openSection = (i, page = view.page) => go({ kind: 'section', index: i }, {
 const openList = (key) => go({ kind: 'list', key }, { page: pageAt(LISTS[key].page) || view.page });
 const openPartners = () => go({ kind: 'partners' }, { page: pageAt('/partners') || view.page });
 const openSettings = (key) => go({ kind: 'settings', key }, { page: pageAt(SETTINGS[key].page) || view.page });
-function openStory(i) { const x = state.work['content/news.json'].items[i]; go({ kind: 'story', index: i }, { page: pageAt('/news') || view.page, story: x?.slug }); }
+const storyFile = (f = view.form) => `content/${f.list || 'news'}.json`;
+const storyBase = (f = view.form) => (f.list === 'cases' ? '/case-studies' : '/news');
+/** Articles that open elsewhere have no page of their own, so the Insights page is shown for them. */
+const storySlug = (f) => { const x = state.work[storyFile(f)]?.items?.[f.index]; return x && !x.link ? x.slug : null; };
+function openStory(i, key = 'news') { const form = { kind: 'story', list: key, index: i }; go(form, { page: pageAt('/news') || view.page, story: storySlug(form) }); }
 
 // ------------------------------------------------------------------- forms
 
@@ -149,7 +153,7 @@ function drawForm() {
     if (!s) { view.form = { kind: 'page' }; return drawForm(); }
     const type = SECTIONS[s.type];
     const base = `sections.${f.index}`;
-    const jump = { ventures: ['Ventures', () => openList('ventures')], team: ['Team', () => openList('team')], news: ['News', () => openList('news')], events: ['Events', () => openList('events')], jobs: ['Careers', () => openList('jobs')], testimonials: ['Quotes', () => openList('testimonials')], logos: ['Partners', openPartners], figures: ['Key numbers', () => openSettings('figures')], contact: ['Contact details', () => openSettings('contact')] }[s.type];
+    const jump = { ventures: ['Ventures', () => openList('ventures')], team: ['Team', () => openList('team')], news: ['Articles', () => openList('news')], cases: ['Case studies', () => openList('cases')], events: ['Events', () => openList('events')], jobs: ['Careers', () => openList('jobs')], testimonials: ['Quotes', () => openList('testimonials')], logos: ['Partners', openPartners], figures: ['Key numbers', () => openSettings('figures')], contact: ['Contact details', () => openSettings('contact')] }[s.type];
     body = [back(state.work[view.page].navTitle || 'Page', () => openPage(view.page)), title(type?.name || s.type, type?.about),
       jump && h('button', { type: 'button', class: 'jump', onclick: jump[1] }, icon('list', 16), `Edit the ${jump[0]} list`),
       s.hidden && h('p', { class: 'hiddennote' }, icon('eyeoff', 16), 'This section is hidden on the website.'),
@@ -157,12 +161,15 @@ function drawForm() {
   }
   if (f.kind === 'list') {
     const l = LISTS[f.key]; const file = `content/${f.key}.json`;
-    body = [title(l.name, l.note), list({ ...l, label: '' }, file, 'items', state.work[file]?.items || [], f.key === 'news' ? { onOpen: openStory } : {})];
+    body = [title(l.name, l.note), list({ ...l, label: '' }, file, 'items', state.work[file]?.items || [], ['news', 'cases'].includes(f.key) ? { onOpen: (i) => openStory(i, f.key) } : {})];
   }
   if (f.kind === 'story') {
-    const x = state.work['content/news.json'].items[f.index];
-    if (!x) return openList('news');
-    body = [back('News', () => openList('news')), title('News story'), ...drawFields(LISTS.news.fields, 'content/news.json', `items.${f.index}`)];
+    const file = storyFile(f), l = LISTS[f.list || 'news'], x = state.work[file]?.items?.[f.index];
+    if (!x) return openList(f.list || 'news');
+    const show = () => edit(file, () => { const y = state.work[file].items[f.index]; delete y.hidden; delete y.held; });
+    body = [back(l.name, () => openList(f.list || 'news')), title(l.item[0].toUpperCase() + l.item.slice(1), x.source && `Brought in from ${x.source.name}. You can change it here; later changes there are not copied.`),
+      x.hidden && h('div', { class: 'hiddennote' }, icon('eyeoff', 16), h('span', {}, x.held ? `Held back because it mentions ${x.held}. Visitors cannot see it.` : 'Hidden on the website.'), h('button', { type: 'button', class: 'plain small', onclick: show }, 'Show on the website')),
+      ...drawFields(l.fields, file, `items.${f.index}`)];
   }
   if (f.kind === 'partners') {
     const groups = state.work['content/partners.json'].groups;
@@ -171,11 +178,47 @@ function drawForm() {
       ? [title('Partners', 'Each group can be shown on any page with a “Partner logos” section.'), ...groups.map((x) => h('button', { type: 'button', class: 'big', onclick: () => go({ kind: 'partners', group: x.key }, { page: groupPage(x.key) }) }, h('span', {}, x.title), h('small', {}, `${x.items.length} logos`)))]
       : [back('Partners', openPartners), title(groups[g].title), list({ ...PARTNERS, item: 'partner', title: (x) => x.name, label: '' }, 'content/partners.json', `groups.${g}.items`, groups[g].items)];
   }
-  if (f.kind === 'settings') { const s = SETTINGS[f.key]; body = [title(s.name, s.note), ...drawFields(s.fields, 'content/settings.json', ''), s.reset && state.work['content/settings.json'].design && h('button', { type: 'button', class: 'plain small', onclick: () => { edit('content/settings.json', () => { delete state.work['content/settings.json'].design; }); toast('Back to the original design. Use Undo to return.'); } }, 'Back to the original design')]; }
+  if (f.kind === 'settings') { const s = SETTINGS[f.key]; body = [title(s.name, s.note), ...drawFields(s.fields, 'content/settings.json', ''), f.key === 'sources' && sourcesPanel(), s.reset && state.work['content/settings.json'].design && h('button', { type: 'button', class: 'plain small', onclick: () => { edit('content/settings.json', () => { delete state.work['content/settings.json'].design; }); toast('Back to the original design. Use Undo to return.'); } }, 'Back to the original design')]; }
   ui.form.replaceChildren(...body.flat(9).filter(Boolean));
   showStyleButtons(ui.form); markChosen();
   ui.form.scrollTop = scroll;
   if (keep) ui.form.querySelector(`[data-file="${keep[0]}"][data-path="${keep[1]}"]`)?.focus({ preventScroll: true });
+}
+
+/** Tests addresses, shows when posts were last brought in, and looks for new ones on request. */
+function sourcesPanel() {
+  const settings = 'content/settings.json';
+  const sources = (state.work[settings].sources || []).filter((s) => s.url);
+  const ready = JSON.stringify(state.live[settings]?.data.sources || []) === JSON.stringify(state.work[settings].sources || []);
+  const last = state.imports;
+  const when = (at) => new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  const rows = sources.map((s) => {
+    const seen = last?.sources?.find((x) => x.url === s.url);
+    const out = h('p', { class: `help${seen?.problem ? ' error' : ''}`, role: 'status' }, s.hidden ? 'Paused' : seen ? seen.problem || `Working. Last checked ${when(last.at)}.` : 'Not checked yet');
+    const test = h('button', { type: 'button', class: 'plain small', onclick: async () => {
+      test.disabled = true; out.classList.remove('error'); out.textContent = 'Looking…';
+      try { const r = await api('POST', 'source', { url: s.url }); out.textContent = `Found “${r.title}” with ${r.count} ${r.count === 1 ? 'post' : 'posts'}${r.latest[0] ? `. Newest: “${r.latest[0].title}”` : ''}.`; } catch (e) { out.textContent = e.message; out.classList.add('error'); }
+      test.disabled = false;
+    } }, 'Test');
+    return h('div', { class: 'version' }, h('div', {}, h('strong', {}, s.name || s.url), out), test);
+  });
+  if (!rows.length) return null;
+  const now = h('button', { type: 'button', class: 'main', disabled: !ready, onclick: async () => {
+    now.disabled = true; now.textContent = 'Looking for new posts…';
+    try {
+      await saveNow();
+      const r = await api('POST', 'import');
+      await load();
+      // New pictures are not on the website until it is rebuilt, so the editor fetches them itself.
+      if (r.commit) state.media.forEach((m) => /^\/media\/uploads\//.test(m.path) && recent.add(m.path));
+      drawNav(); drawForm(); drawPreview(false); status();
+      const bad = r.sources.filter((x) => x.problem);
+      const parts = [r.added && `${r.added} new ${r.added === 1 ? 'article' : 'articles'} added. The website shows them in about a minute`, r.held && `${r.held} held back for you to look at under Articles`].filter(Boolean);
+      toast(parts.length ? `${parts.join('. ')}.` : bad.length ? bad[0].problem : 'No new posts.', { bad: !parts.length && !!bad.length, stay: !!parts.length });
+    } catch (e) { toast(e.message, { bad: true }); now.disabled = false; now.textContent = 'Look for new posts now'; }
+  } }, 'Look for new posts now');
+  return h('div', { class: 'stack' }, h('h2', {}, 'Status'), h('div', { class: 'versions' }, rows), h('div', {}, now),
+    h('p', { class: 'help' }, !ready ? 'Publish your changes first. Then new posts can come in.' : state.production ? 'The website also looks by itself every hour.' : 'On this preview copy, posts come in only when you press the button. The live website looks by itself every hour.'));
 }
 
 const groupPage = (key) => (pages().find(({ page }) => page.sections?.some((s) => s.type === 'logos' && s.group === key && !s.hidden))?.file) || view.page;
@@ -299,14 +342,14 @@ let lastLoader = '';
 function play() { ui.frame.contentWindow?.playMotion?.(loaderOn() && view.form.key === 'motion'); }
 function html() {
   const ctx = makeContext(state.work, { edit: true, media: mediaUrl });
-  if (view.story) { const x = ctx.news.find((n) => n.slug === view.story) || ctx.news[view.form.index]; if (x) return renderStory(x, ctx); }
+  if (view.story) { const kind = view.form.list || 'news', x = ctx[kind].find((n) => n.slug === view.story) || ctx[kind][view.form.index]; if (x) return renderStory(x, ctx, kind); }
   return state.work[view.page] ? renderPage(state.work[view.page], ctx, view.page) : '';
 }
 
 function drawPreview(fresh) {
   if (!ui.frame) return;
   const page = state.work[view.page];
-  ui.where.replaceChildren(h('span', {}, view.story ? `/news/${view.story}` : page ? address(page) : ''));
+  ui.where.replaceChildren(h('span', {}, view.story ? `${storyBase()}/${view.story}` : page ? address(page) : ''));
   sizes();
   let text;
   try { text = html(); } catch (e) { console.error(e); return toast('This page cannot be drawn. Undo your last change.', { bad: true }); }
@@ -413,6 +456,7 @@ function follow(spot) {
   for (let i = 1; i < parts.length; i++) if (/^\d+$/.test(parts[i])) unfold(file, parts.slice(0, i + 1).join('.'));
   if (file.startsWith('content/pages/')) go({ kind: 'section', index: +parts[1] }, { page: file });
   else if (file === 'content/news.json') openStory(+parts[1]);
+  else if (file === 'content/cases.json') openStory(+parts[1], 'cases');
   else if (file === 'content/partners.json') go({ kind: 'partners', group: state.work[file].groups[+parts[1]].key }, {});
   else if (file === 'content/settings.json') go({ kind: 'settings', key: { figures: 'figures', figuresNote: 'figures', design: 'design', motion: 'motion', header: 'menu', contact: 'contact', social: 'contact', menu: 'menu', menuButton: 'menu', footer: 'footer', forms: 'forms', logo: 'site' }[parts[0]] || 'site' }, {});
   else go({ kind: 'list', key: file.slice(8, -5) }, {});
@@ -534,7 +578,7 @@ let soon;
 onChange((what) => {
   if (!ui.nav) return;
   status();
-  if (what === 'typing') { clearTimeout(soon); soon = setTimeout(() => { if (view.form.kind === 'story') view.story = state.work['content/news.json'].items[view.form.index]?.slug || null; drawPreview(false); drawNav(); }, 140); }
+  if (what === 'typing') { clearTimeout(soon); soon = setTimeout(() => { if (view.form.kind === 'story') view.story = storySlug(view.form); drawPreview(false); drawNav(); }, 140); }
   if (what === 'structure') { if (!state.work[view.page]) view.page = pages()[0].file; drawForm(); drawNav(); drawPreview(false); }
   if (what === 'media') drawNav();
 });

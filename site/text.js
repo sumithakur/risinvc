@@ -48,6 +48,11 @@ export function article(text, vars) {
         const head = `<h2 class="font-headline text-headline-md text-light-on-surface pt-gutter-md">${withLinks(first.replace(/^#+\s*/, ''))}</h2>`;
         return head + (rest.length ? `<p>${withLinks(rest.join('\n'))}</p>` : '');
       }
+      const picture = block.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+      if (picture) {
+        const src = safeUrl(picture[2]);
+        return src ? `<img src="${esc(src)}" alt="${esc(picture[1])}" class="w-full rounded-md" loading="lazy" decoding="async">` : '';
+      }
       const lines = block.split('\n');
       if (lines.every((l) => /^[-•]\s/.test(l)))
         return `<ul class="list-disc pl-6 flex flex-col gap-gutter-sm">${lines.map((l) => `<li>${withLinks(l.replace(/^[-•]\s*/, ''))}</li>`).join('')}</ul>`;
