@@ -249,11 +249,12 @@
       "theme": "dim",
       "eyebrow": "News",
       "heading": "Latest from *Risin*.",
-      "limit": 6,
+      "limit": 7,
       "link": {
         "label": "All insights",
         "url": "/news"
-      }
+      },
+      "featured": true
     },
     {
       "type": "cta",
