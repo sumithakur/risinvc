@@ -83,7 +83,8 @@ function readFeed(text, address) {
     const html = str(x['content:encoded']) || (atom ? str(x.content) : '') || '';
     const picture = [...(x.enclosure || []), ...(x['media:content'] || [])].find((e) => /^image\//.test(e['@type'] || '') || e['@medium'] === 'image')?.['@url'];
     const summary = plainText(str(x.description) || str(x.summary));
-    return { id: str(x.guid) || str(x.id) || url, url, title: plainText(str(x.title)), date: day(str(x.pubDate) || str(x.published) || str(x.updated) || str(x['dc:date'])), summary: summary.length > 260 ? `${summary.slice(0, 257).replace(/\s\S*$/, '')}…` : summary, image: safe(picture, address), html };
+    const author = plainText(str(x['dc:creator']) || str(atom && [].concat(x.author || [])[0]?.name)).slice(0, 100);
+    return { author, id: str(x.guid) || str(x.id) || url, url, title: plainText(str(x.title)), date: day(str(x.pubDate) || str(x.published) || str(x.updated) || str(x['dc:date'])), summary: summary.length > 260 ? `${summary.slice(0, 257).replace(/\s\S*$/, '')}…` : summary, image: safe(picture, address), html };
   }).filter((p) => p.id && p.url && p.title);
   return { title: plainText(str(rss ? rss.title : atom.title)), posts };
 }
@@ -139,6 +140,15 @@ export function wordToReview(text, words = []) {
   return '';
 }
 
+/** Every place in a text that someone should look at before it goes on the website, with the words around it. */
+export function mentions(text, words = []) {
+  const found = [];
+  const look = (r) => { for (const m of text.matchAll(new RegExp(r.source, [...new Set(`${r.flags}g`)].join('')))) { const a = Math.max(0, m.index - 60), b = m.index + m[0].length + 60; found.push({ at: m.index, word: m[0].trim(), near: `${a ? '…' : ''}${text.slice(a, b).replace(/\s+/g, ' ').trim()}${b < text.length ? '…' : ''}` }); } };
+  ALWAYS.forEach(look);
+  for (const w of words) { const word = String(w).trim(); if (word) look(new RegExp(`(?<![\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu')); }
+  return found.sort((a, b) => a.at - b.at).filter((x, i, l) => !i || x.at !== l[i - 1].at).slice(0, 12).map(({ word, near }) => ({ word, near }));
+}
+
 export function toStory(post, source, { words, taken }) {
   const outside = source.read === 'there' || cutOff(post.html);
   const base = slugify(post.title) || 'article';
@@ -150,7 +160,7 @@ export function toStory(post, source, { words, taken }) {
   const word = source.hold && wordToReview(`${post.title}\n${post.summary}\n${body}\n${plainText(post.html)}`, words);
   return {
     slug, title: post.title.replace(/\*/g, ''), category: source.category || 'Article', date: post.date || new Date().toISOString().slice(0, 10),
-    image: post.image, imageAlt: '', summary: post.summary, body,
+    ...(post.author ? { author: post.author } : {}), image: post.image, imageAlt: '', summary: post.summary, body,
     ...(outside ? { link: post.url } : {}),
     source: { id: post.id, url: post.url, name: source.name || 'Substack' },
     ...(word ? { hidden: true, held: word } : {}),

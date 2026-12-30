@@ -43,6 +43,16 @@
   .compact.bare { padding: 0; gap: 0; }
   .compact > .inner { padding: calc(18px * var(--k, 1)); gap: calc(8px * var(--k, 1)); }
   .card-title { font-family: var(--font-body); font-weight: 700; font-size: calc(16.5px * (0.6 + 0.4 * var(--k, 1))); line-height: 1.35; letter-spacing: -0.01em; }
+  .byline { font-family: var(--font-body); font-weight: 600; font-size: 13px; line-height: 1.5; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .compose { min-height: 340px; max-height: 70vh; overflow-y: auto; overflow-wrap: anywhere; border-top-left-radius: 0; border-top-right-radius: 0; }
+  .compose:focus { outline: none; }
+  .compose.empty::before { content: attr(data-placeholder); color: #6b7280; float: left; height: 0; pointer-events: none; }
+  .compose p, .compose ul, .compose ol, .compose blockquote { margin: 0 0 14px; }
+  .compose h2 { font-family: var(--font-body); font-weight: 700; font-size: 20px; line-height: 1.4; margin: 20px 0 8px; padding: 0; } .compose h3 { font-family: var(--font-body); font-weight: 700; font-size: 17px; line-height: 1.4; margin: 16px 0 6px; }
+  .compose ul { list-style: disc; padding-left: 24px; } .compose ol { list-style: decimal; padding-left: 24px; } .compose blockquote { border-left: 3px solid rgb(var(--highlight)); padding-left: 14px; font-style: italic; }
+  .compose-bar { @apply flex flex-wrap gap-1 p-1 border border-b-0 border-light-outline-variant bg-light-surface-dim rounded-t; margin-bottom: calc(-1 * theme('spacing.gutter-sm')); }
+  .compose-bar button { @apply min-h-[44px] min-w-[44px] px-3 rounded font-body text-label-lg text-light-on-surface hover:bg-surface-lavender; }
   .card-text { font-family: var(--font-body); font-size: calc(14.5px * (0.7 + 0.3 * var(--k, 1))); line-height: 1.55; }
   .compact .eyebrow { font-size: 11px; letter-spacing: 0.08em; }
   .face { width: calc(72px * var(--k, 1)); height: calc(72px * var(--k, 1)); border-radius: var(--r-lg); }

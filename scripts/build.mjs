@@ -64,6 +64,10 @@ for (const [pkg, family, weight, styles] of fonts)
 const css = await postcss([tailwind({ config: at('tailwind.config.cjs') })]).process(await readFile(at('site/site.css'), 'utf8'), { from: at('site/site.css') });
 await writeFile(path.join(out, 'assets/site.css'), faces + css.css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n'));
 await cp(at('site/client.js'), path.join(out, 'assets/site.js'));
+// The article box on the “Write for us” page. Only that page loads these.
+for (const f of ['compose.js', 'text.js', 'blocks.js']) await cp(at('site', f), path.join(out, 'assets', f));
+// Netlify Forms reads this page after each deploy. It only carries the email notice about a new article.
+await writeFile(path.join(out, '__forms.html'), '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Notices</title></head><body><form name="new-article" method="POST" data-netlify="true" hidden><input type="hidden" name="subject" data-remove-prefix><input name="title"><input name="author"><input name="review"></form></body></html>\n');
 
 const commit = process.env.COMMIT_REF || tryGit('git rev-parse HEAD');
 const production = !process.env.CONTEXT || process.env.CONTEXT === 'production';

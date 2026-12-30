@@ -26,10 +26,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export async function withNewPosts(file, live) {
   if (!file?.data || !live || !file.base || file.base === live.sha) return file;
   const before = JSON.parse((await github.blob(file.base)).toString('utf8'));
-  const known = new Set([...(before.items || []), ...(file.data.items || [])].map((x) => x.source?.id).filter(Boolean));
-  const added = (live.data.items || []).filter((x) => x.source?.id && !known.has(x.source.id));
-  const ids = new Set(added.map((x) => x.source.id));
-  const rest = { ...live.data, items: (live.data.items || []).filter((x) => !ids.has(x.source?.id)) };
+  // Posts from a linked source, and articles from the “Write for us” page, each carry a mark of their own.
+  const mark = (x) => x.source?.id || x.sent;
+  const known = new Set([...(before.items || []), ...(file.data.items || [])].map(mark).filter(Boolean));
+  const added = (live.data.items || []).filter((x) => mark(x) && !known.has(mark(x)));
+  const rest = { ...live.data, items: (live.data.items || []).filter((x) => !added.includes(x)) };
   if (!added.length || !same(rest, before)) return file;
   return { ...file, data: { ...file.data, items: [...added, ...(file.data.items || [])] }, base: live.sha };
 }

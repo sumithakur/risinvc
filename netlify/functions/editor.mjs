@@ -6,6 +6,7 @@ import info from '../lib/build-info.mjs';
 import { branchName, content, withNewPosts, IMPORTS, NEWS } from '../lib/content.mjs';
 import { importPosts } from '../lib/importer.mjs';
 import { readSource } from '../lib/feeds.mjs';
+import * as submissions from '../lib/submissions.mjs';
 
 export const config = { path: '/api/*' };
 
@@ -39,10 +40,10 @@ async function health(store, branch) {
 
 const routes = {
   async 'GET content'({ store, branch }) {
-    const [live, draft, words, imports] = await Promise.all([content(store, branch), store.getJSON('draft'), store.getJSON('words'), store.getJSON('imports')]);
+    const [live, draft, words, imports, submitted] = await Promise.all([content(store, branch), store.getJSON('draft'), store.getJSON('words'), store.getJSON('imports'), submissions.waiting(store).catch(() => 0)]);
     const d = draft.value || emptyDraft();
     if (d.files[NEWS]) d.files[NEWS] = await withNewPosts(d.files[NEWS], live.files[NEWS]);
-    return json({ ...live, files: editable(live.files), draft: d, words: words.value?.list || [], imports: imports.value });
+    return json({ ...live, files: editable(live.files), draft: d, words: words.value?.list || [], imports: imports.value, submitted });
   },
 
   /** Saves edits to the shared draft. Nothing here touches the website. */
@@ -162,6 +163,15 @@ const routes = {
     const result = await importPosts(store, branch);
     return json(result, 200, result.commit ? { 'X-Published': '1' } : {});
   },
+
+  // Articles sent in through the “Write for us” page.
+  async 'GET submissions'({ store }) { return json(await submissions.listAll(store)); },
+  async 'GET submission'({ store, url }) { return json(await submissions.open(store, url.searchParams.get('id'))); },
+  async 'PUT submission'({ request, store }) { return json(await submissions.change(store, await request.json())); },
+  async 'DELETE submission'({ store, url }) { await submissions.erase(store, url.searchParams.get('id')); return json({ ok: true }); },
+  async 'POST reject'({ request, store }) { await submissions.reject(store, (await request.json()).id); return json({ ok: true }); },
+  async 'POST restore'({ request, store }) { await submissions.bringBack(store, (await request.json()).id); return json({ ok: true }); },
+  async 'POST approve'({ request, store, branch, user }) { return json(await submissions.publishOne(store, branch, await request.json(), user), 200, { 'X-Published': '1' }); },
 
   async 'PUT words'({ request, store }) {
     const { list } = await request.json();

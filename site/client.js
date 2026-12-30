@@ -77,7 +77,8 @@
         const match = [...select.options].find((o) => o.value.toLowerCase().includes(reason.toLowerCase()));
         if (match) { select.value = match.value; }
       }
-      const answers = () => all('input,select,textarea', form).filter((f) => !f.disabled && f.name && f.value.trim());
+      const answers = () => all('input,select,textarea', form).filter((f) => !f.disabled && f.name && f.value.trim() && (f.type !== 'checkbox' || f.checked));
+      const opened = Date.now();
       const note = form.querySelector('[data-form-note]');
       const button = form.querySelector('[type="submit"]');
       const say = (text, bad) => { note.textContent = text; note.classList.toggle('text-brand-oxblood', !!bad); };
@@ -86,6 +87,7 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (form.dataset.endpoint) {
+          let told = '';
           const data = Object.fromEntries(answers().map((f) => [f.name, f.value.trim()]));
           button.disabled = true;
           say('Sending…');
@@ -93,14 +95,18 @@
             const res = await fetch(form.dataset.endpoint, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({ form: form.dataset.name, page: location.pathname, ...data }),
+              body: JSON.stringify({ form: form.dataset.name, page: location.pathname, ...data, ...('inbox' in form.dataset ? { elapsed: Date.now() - opened } : {}) }),
             });
-            if (!res.ok) throw new Error(String(res.status));
+            if (!res.ok) {
+              // Our own form says what is wrong, for example that the article is too short.
+              if ('inbox' in form.dataset) told = (await res.json().catch(() => ({}))).error || (res.status === 429 ? 'Too many tries in a short time. Please wait a minute and try again.' : '');
+              throw new Error(String(res.status));
+            }
             form.reset();
             if (tabs) setRole(tabs.querySelector('[data-role]').dataset.role);
             say(form.dataset.thanks);
           } catch {
-            say(`We could not send this. Your answers are still here: please try again, or email ${form.dataset.email}.`, true);
+            say(told || `We could not send this. Your answers are still here: please try again, or email ${form.dataset.email}.`, true);
           }
           button.disabled = false;
           return;

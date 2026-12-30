@@ -5,6 +5,7 @@ import { drawFields, list, open as unfold, drag, styling, styleKey, showStyleBut
 import { canvas } from './canvas.js';
 import { library } from './media.js';
 import { write } from './writer.js';
+import { drawSubmitted } from './submitted.js';
 import { makeContext, renderPage, renderStory } from '/admin/site/render.js';
 import { checkContent } from '/admin/site/checks.js';
 import { plain, slugify } from '/admin/site/text.js';
@@ -27,6 +28,7 @@ async function start() {
   if (!state.work[view.page]) view.page = pages()[0]?.file;
   if (!view.page) return app.replaceChildren(h('div', { class: 'gate' }, h('h1', {}, 'No pages here yet'), h('p', {}, `The branch “${state.branch}” has no website content in it. Merge the new site first, then reload.`)));
   layout();
+  if (location.hash === '#submitted') screen('submitted');
   lookQuietly();
 }
 
@@ -108,6 +110,7 @@ function drawNav() {
     h('h2', {}, 'Pages', iconButton('plus', 'New page', newPage, { size: 16 })),
     ...list.map(({ file, page }) => item(page.navTitle || page.slug || 'Home', view.screen === 'main' && !view.story && file === view.page && ['page', 'section'].includes(f.kind), () => openPage(file), mark(file), page.slug.includes('/') ? 'sub' : '')),
     h('h2', {}, 'Lists'),
+    h('button', { type: 'button', class: `nav${view.screen === 'submitted' ? ' on' : ''}`, onclick: () => screen('submitted') }, h('span', {}, 'Submitted articles'), state.submitted ? h('span', { class: 'num', title: 'Waiting for you' }, String(state.submitted)) : null),
     ...Object.entries(LISTS).map(([k, l]) => item(l.name, view.screen === 'main' && f.kind === 'list' && f.key === k, () => openList(k), mark(`content/${k}.json`))),
     item('Partners', view.screen === 'main' && f.kind === 'partners', openPartners, mark('content/partners.json')),
     ...settings.filter(([, s]) => s.group === 'lists').map(([k, s]) => item(s.name, sid(k), () => openSettings(k))),
@@ -301,7 +304,7 @@ function addSection(at) {
 // ------------------------------------------------------------------- pages
 
 const validSlug = (raw) => raw.split('/').map(slugify).filter(Boolean).slice(0, 3).join('/');
-const taken = (slug, except) => pages().some(({ file, page }) => file !== except && page.slug === slug) || ['admin', 'api', 'assets', 'media'].includes(slug.split('/')[0]) || /^news\/./.test(slug);
+const taken = (slug, except) => pages().some(({ file, page }) => file !== except && page.slug === slug) || ['admin', 'api', 'assets', 'media', 'forms'].includes(slug.split('/')[0]) || /^news\/./.test(slug);
 
 function newPage(from) {
   const source = typeof from === 'string' ? state.work[from] : null;
@@ -523,7 +526,7 @@ function screen(key) {
   ui.main.hidden = true; ui.full.hidden = false;
   if (view.pane !== 'edit') pane('edit');
   drawNav();
-  ({ media: () => ui.full.replaceChildren(h('h1', {}, 'Pictures and files'), library()), checks: drawChecks, history: drawHistory })[key]();
+  ({ media: () => ui.full.replaceChildren(h('h1', {}, 'Pictures and files'), library()), checks: drawChecks, history: drawHistory, submitted: () => drawSubmitted(ui.full, { count: drawNav, building: waitForSite, published: async () => { await saveNow(); await load(); state.media.forEach((m) => /^\/media\/uploads\//.test(m.path) && recent.add(m.path)); drawNav(); drawForm(); drawPreview(false); status(); } }) })[key]();
 }
 
 function drawChecks() {
@@ -585,6 +588,17 @@ async function publishDialog() {
     actions: [{ label: 'Keep editing', run: (d) => d.close() }, { label: 'Publish now', main: true, run: (d) => send(d, note.value) }] });
 }
 
+/** Waits until the website shows a commit. Returns false when the window was closed or it takes too long. */
+async function waitForSite(el, commit) {
+  const began = Date.now();
+  while (el.open && Date.now() - began < 6 * 60000) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const live = await fetch('/build.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
+    if (live.commit === commit) return true;
+  }
+  return false;
+}
+
 async function send(el, note, force = false) {
   const body = el.querySelector('.dbody'), foot = el.querySelector('.dfoot');
   const step = (title, text) => body.replaceChildren(h('div', { class: 'progress' }, h('span', { class: 'spin' }), h('strong', {}, title), h('p', { class: 'help' }, text)));
@@ -599,15 +613,7 @@ async function send(el, note, force = false) {
     if (waiting()) { step('Bringing in posts…', 'Reading the sources you linked.'); commit = (await lookQuietly())?.commit || commit; }
     drawNav(); drawForm(); drawPreview(false); status();
     step('Building the website…', `${Object.keys(sent).length ? 'Your changes were sent. ' : ''}You can close this window; the site updates by itself.`);
-    const began = Date.now();
-    while (el.open && Date.now() - began < 6 * 60000) {
-      await new Promise((r) => setTimeout(r, 4000));
-      const live = await fetch('/build.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
-      if (live.commit === commit) {
-        body.replaceChildren(h('div', { class: 'progress' }, h('span', { class: 'tick' }, icon('check', 26)), h('strong', {}, 'Your changes are live.'), h('a', { class: 'main', href: state.work[view.page] ? address(state.work[view.page]) : '/', target: '_blank', rel: 'noopener' }, 'View the page')));
-        return;
-      }
-    }
+    if (await waitForSite(el, commit)) return body.replaceChildren(h('div', { class: 'progress' }, h('span', { class: 'tick' }, icon('check', 26)), h('strong', {}, 'Your changes are live.'), h('a', { class: 'main', href: state.work[view.page] ? address(state.work[view.page]) : '/', target: '_blank', rel: 'noopener' }, 'View the page')));
     if (el.open) step('Still building', 'This is taking longer than usual. If the site has not changed in a few minutes, check Deploys in Netlify, or the server log.');
   } catch (e) {
     foot.hidden = false;

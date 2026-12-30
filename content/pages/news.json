@@ -29,6 +29,18 @@
     },
     {
       "type": "cta",
+      "heading": "Have something *to share*?",
+      "text": "We publish articles from founders, operators and specialists across our network.",
+      "buttons": [
+        {
+          "label": "Write for us",
+          "url": "/write-for-us",
+          "style": "primary"
+        }
+      ]
+    },
+    {
+      "type": "cta",
       "heading": "Discover our programs",
       "text": "From AI summits to sustainability challenges, explore the flagship initiatives driving innovation.",
       "buttons": [

@@ -28,6 +28,16 @@ Open `/admin` on the website and sign in.
 
 `netlify/functions/import.mjs` is the hourly run on Netlify. On our own server, `npm start` does the same by itself. `content/imports.json` remembers which posts were already added; do not edit it.
 
+## Articles from other people
+
+- The page `/write-for-us` lets anyone send an article, without an account. It is linked from the Insights page and edited like any other page.
+- Articles wait under **Lists → Submitted articles**. Press **Read and publish**, change anything, then **Publish**. Only that article goes out; other unpublished changes stay as they are. Rejected articles can be brought back for 30 days.
+- Waiting articles are kept in the private store (Netlify Blobs, or `.editor-data` on our own server), never in this repository. The writer’s email address is never published.
+- A preview has its own list. Articles sent on a preview do not move to the live site.
+- **Author** on an article may be empty. A post from a linked source then shows the name of the source, and any other article shows Risin Ventures.
+- Limits against spam are in `netlify/lib/submissions.mjs`: 5 articles a day from one visitor, 40 a day in total, 100 waiting. Netlify also stops more than 10 tries a minute from one visitor.
+- Email notices use Netlify Forms. In Netlify, open **Forms** and press **Enable form detection**, deploy again, then add the email address under **Forms → Submission notifications**. The notice has the title, the writer’s name and a link to the editor, not the article. Our own server does not send notices yet.
+
 ## Setting up the editor
 
 Set these environment variables. On Netlify they are under **Project configuration → Environment variables**; deploy once afterwards. On our own server, put them in a `.env` file.

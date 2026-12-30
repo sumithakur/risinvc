@@ -1,0 +1,73 @@
+{
+  "slug": "write-for-us",
+  "navTitle": "Write For Us",
+  "seo": {
+    "title": "Write For Us — Risin Ventures",
+    "description": "Send Risin Ventures an article about building companies, technology or markets in Qatar, MENA and India.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "form",
+      "anchor": "write",
+      "name": "article",
+      "send": "articles",
+      "layout": "side",
+      "eyebrow": "Insights • Guest articles",
+      "heading": "Write *for us*.",
+      "text": "Have you built something, or learned something others should know? Send us your article.\n\n**What we look for:** original writing about startups, technology and innovation in Qatar, MENA and India, based on your own experience.\n\n**What happens next:** our team reads every article before it goes online. We may edit it for length and clarity, and we will use your email address only to contact you about it.",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Your name",
+          "kind": "text",
+          "required": true,
+          "help": "Shown on the article."
+        },
+        {
+          "name": "email",
+          "label": "Email address",
+          "kind": "email",
+          "required": true,
+          "help": "Not shown on the website."
+        },
+        {
+          "name": "profile",
+          "label": "LinkedIn or website",
+          "kind": "url",
+          "required": false,
+          "placeholder": "https://"
+        },
+        {
+          "name": "title",
+          "label": "Article title",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "summary",
+          "label": "Short summary",
+          "kind": "textarea",
+          "rows": 2,
+          "required": false,
+          "help": "One or two sentences, shown on the card."
+        },
+        {
+          "name": "article",
+          "label": "Your article",
+          "kind": "article",
+          "required": true,
+          "placeholder": "Write here, or paste your article from Word or Google Docs."
+        },
+        {
+          "name": "consent",
+          "label": "I wrote this article, it does not copy anyone else’s work, and Risin Ventures may edit it and publish it on this website.",
+          "kind": "checkbox",
+          "required": true
+        }
+      ],
+      "submit": "Send my article",
+      "thanks": "Thank you. Your article has reached the Risin team. We will email you if we have any questions."
+    }
+  ]
+}

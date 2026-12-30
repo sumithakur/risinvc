@@ -166,7 +166,7 @@ function storyCard(x, k, t, { base, file, big = false }) {
     ? `<div class="overflow-hidden relative"${at('image')}>${k.img(x.image, x.imageAlt || '', `${cls} ${big ? '' : 'absolute inset-0 sm:static'} object-cover zoom`)}</div>`
     : `<div class="${cls} bg-brand-plum flex items-center justify-center p-gutter-sm" aria-hidden="true"${at('image')}><span class="font-display text-title-lg text-dark-tertiary italic">${esc(x.category || 'News')}</span></div>`;
   return `<a ${k.attrs(storyUrl(x, base))} class="lift card compact bare ${t.card} hover:border-light-primary overflow-hidden ${big ? 'grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'grid grid-cols-[104px_minmax(0,1fr)] sm:flex sm:flex-col'}"${at('@box')}>
-      ${picture}<div class="inner flex flex-col ${big ? 'justify-center' : 'flex-1'}"><span class="eyebrow ${t.eyebrow}"${at('date')}>${esc([x.category, monthYear(x.date)].filter(Boolean).join(' • '))}</span><h3 class="${big ? 'font-headline text-headline-sm' : 'card-title line-clamp-3'} ${t.heading}"${at('title')}>${esc(x.title)}</h3><p class="card-text ${big ? '' : 'line-clamp-2'} ${t.text}"${at('summary')}>${esc(x.summary)}</p></div>
+      ${picture}<div class="inner flex flex-col ${big ? 'justify-center' : 'flex-1'}"><span class="eyebrow ${t.eyebrow}"${at('date')}>${esc([x.category, monthYear(x.date)].filter(Boolean).join(' • '))}</span><h3 class="${big ? 'font-headline text-headline-sm' : 'card-title line-clamp-3'} ${t.heading}"${at('title')}>${esc(x.title)}</h3><p class="card-text ${big ? '' : 'line-clamp-2'} ${t.text}"${at('summary')}>${esc(x.summary)}</p>${file === 'content/news.json' ? `<p class="byline ${big ? '' : 'mt-auto '}${t.text}"${at('author')}>By ${esc(authorOf(x, k.ctx.settings))}</p>` : ''}</div>
     </a>`;
 }
 
@@ -544,29 +544,36 @@ const sections = {
     const f = k.ctx.settings.forms || {};
     const c = k.ctx.settings.contact || {};
     const id = `form-${s.name || s._index}`;
-    const live = safeUrl(f.endpoint);
+    // Articles go to the private list in the editor. Everything else goes to the address set for all forms.
+    const inbox = s.send === 'articles';
+    const live = inbox ? '/forms/article' : safeUrl(f.endpoint);
     const input = (x, i) => {
       const fid = `${id}-${x.name}`;
       const at = k.ed(`${p}.fields.${i}.label`);
       const base = `id="${fid}" name="${esc(x.name)}"${x.required ? ' required' : ''}${x.help ? ` aria-describedby="${fid}-help"` : ''}${x.placeholder ? ` placeholder="${esc(x.placeholder)}"` : ''}${{ name: ' autocomplete="name"', email: ' autocomplete="email"', phone: ' autocomplete="tel"', company: ' autocomplete="organization"' }[x.name] || ''}`;
-      const control = x.kind === 'textarea'
-        ? `<textarea ${base} rows="6" class="field form-textarea"></textarea>`
+      if (x.kind === 'checkbox') return `<div class="sm:col-span-2 flex items-start gap-3"><input type="checkbox" id="${fid}" name="${esc(x.name)}" value="Yes"${x.required ? ' required' : ''} class="form-checkbox mt-1 h-5 w-5 shrink-0 rounded border-light-outline-variant text-light-primary focus:ring-light-primary"><label for="${fid}" class="font-body text-body-md text-light-on-surface-variant"${at}>${esc(x.label)}</label></div>`;
+      const long = x.kind === 'textarea' || x.kind === 'article';
+      const control = x.kind === 'article'
+        ? `<textarea ${base} data-compose rows="14" class="field form-textarea"></textarea>`
+        : x.kind === 'textarea'
+        ? `<textarea ${base} rows="${x.rows || 6}" class="field form-textarea"></textarea>`
         : x.kind === 'select'
           ? `<select ${base} class="field form-select"><option value="">Choose one</option>${(x.options || []).map((o) => `<option>${esc(o)}</option>`).join('')}</select>`
           : `<input type="${['email', 'tel', 'url'].includes(x.kind) ? x.kind : 'text'}" ${base} class="field">`;
-      return `<div class="flex flex-col gap-gutter-sm ${x.kind === 'textarea' ? 'sm:col-span-2' : ''}"${x.roles?.length ? ` data-roles="${esc(x.roles.join('|'))}"` : ''}>
-          <label for="${fid}" class="font-body text-label-lg text-light-on-surface"${at}>${esc(x.label)}${x.required ? '' : ' <span class="font-normal text-light-on-surface-variant">(optional)</span>'}</label>
+      return `<div class="flex flex-col gap-gutter-sm ${long || x.wide ? 'sm:col-span-2' : ''}"${x.roles?.length ? ` data-roles="${esc(x.roles.join('|'))}"` : ''}>
+          <label for="${fid}" id="${fid}-label" class="font-body text-label-lg text-light-on-surface"${at}>${esc(x.label)}${x.required ? '' : ' <span class="font-normal text-light-on-surface-variant">(optional)</span>'}</label>
           ${control}${x.help ? `<p id="${fid}-help" class="font-body text-body-sm text-light-on-surface-variant">${esc(x.help)}</p>` : ''}
         </div>`;
     };
     const roles = s.roles?.length ? `<div class="sm:col-span-2 flex flex-wrap gap-gutter-sm pb-gutter-lg border-b border-light-outline-variant" data-role-tabs role="group" aria-label="Type of application">${s.roles.map((r, i) => `<button type="button" data-role="${esc(r)}" aria-pressed="${i === 0}" class="w-full sm:w-auto min-h-[44px] px-gutter-md xl:px-gutter-lg rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(r)}</button>`).join('')}<input type="hidden" name="role" value="${esc(s.roles[0])}"></div>` : '';
-    const form = `<form action="${live ? esc(live) : '#'}" method="post" data-form data-name="${esc(s.name)}" data-endpoint="${esc(live)}" data-email="${esc(c.email)}" data-subject="${esc(plain(s.heading))}" data-thanks="${esc(f.thanks)}" class="p-gutter-lg md:p-gutter-xl xl:p-gutter-2xl card bg-light-surface border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+    const form = `<form action="${live ? esc(live) : '#'}" method="post" data-form data-name="${esc(s.name)}" data-endpoint="${esc(live)}" data-email="${esc(c.email)}" data-subject="${esc(plain(s.heading))}" data-thanks="${esc(s.thanks || f.thanks)}"${inbox ? ' data-inbox' : ''} class="p-gutter-lg md:p-gutter-xl xl:p-gutter-2xl card bg-light-surface border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
           ${roles}${(s.fields || []).map(input).join('')}
+          ${inbox ? `<div class="trap" aria-hidden="true"><label>Leave this empty <input name="leave_empty" tabindex="-1" autocomplete="off"></label></div>` : ''}
           <div class="sm:col-span-2 flex flex-col gap-gutter-sm items-start">
             <button type="submit" class="btn btn-primary w-full sm:w-auto"${k.ed(`${p}.submit`)}>${esc(s.submit || 'Send')}</button>
             <p class="font-body text-body-sm text-light-on-surface-variant" data-form-note role="status">${live ? '' : 'This opens your email app with your answers filled in.'}</p>
           </div>
-        </form>`;
+        </form>${!k.ctx.edit && (s.fields || []).some((x) => x.kind === 'article') ? '<script type="module" src="/assets/compose.js"></script>' : ''}`;
     const side = s.layout === 'side';
     const words = header(s, t, k, p, { tag: s.layout === 'side' && s._index === 0 ? 'h1' : 'h2' });
     if (!side) return `<section${s._attrs} class="${s._band} band"><div class="shell"><div class="narrow flex flex-col gap-gutter-xl">${words}${form}</div></div></section>`;
@@ -648,6 +655,9 @@ function social(k, t) {
   return `<ul class="flex gap-gutter-sm">${list.map((n) => `<li><a ${k.attrs(s[n])} class="w-11 h-11 inline-flex items-center justify-center rounded border ${t.line} ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'} hover:border-light-primary" aria-label="Risin Ventures on ${label[n]}">${icons[n]('w-5 h-5')}</a></li>`).join('')}</ul>`;
 }
 
+/** The name on an article. Posts from a linked source use its name, and our own articles the name of the site. */
+export const authorOf = (item, settings) => String(item.author || '').trim() || item.source?.name || settings.siteName || '';
+
 /** Where a story opens: its own page here, or another website such as LinkedIn when it has a link. */
 export const storyUrl = (item, base = '/news') => (item.link && isExternal(safeUrl(item.link)) ? safeUrl(item.link) : `${base}/${item.slug}`);
 
@@ -722,7 +732,7 @@ export const pageUrl = (page) => (page.slug ? `/${page.slug}` : '/');
 /** Runs before the page is drawn. The full loading screen shows once per visit, never to visitors who prefer less motion. */
 const firstScript = (loader) => `(function(d,w){d.classList.add('js');${loader === 'none' ? '' : `try{if(w.matchMedia('(prefers-reduced-motion:reduce)').matches${loader === 'line' ? '' : `||sessionStorage.getItem('seen')`})return;sessionStorage.setItem('seen','1');d.classList.add('loading'${loader === 'line' ? ",'thin'" : ''});setTimeout(function(){d.classList.remove('loading')},4000)}catch(e){}`}})(document.documentElement,window)`;
 
-function shell(k, { url, title, description, image, main, noindex, canonical, type = 'website' }) {
+function shell(k, { url, title, description, image, main, noindex, canonical, author, type = 'website' }) {
   const { settings } = k.ctx;
   const site = String(settings.siteUrl || '').replace(/\/$/, '');
   const share = image || settings.shareImage;
@@ -739,7 +749,7 @@ function shell(k, { url, title, description, image, main, noindex, canonical, ty
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(canonical || site + url)}">`}
-<meta property="og:type" content="${type}">
+${author ? `<meta name="author" content="${esc(author)}">\n` : ''}<meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${esc(settings.siteName)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -796,12 +806,14 @@ export function renderStory(item, ctx, kind = 'news') {
   const others = sortedStories(list).filter((x) => x.slug !== item.slug).slice(0, 3);
   const label = isCase ? [item.client, item.sector] : [item.category, monthYear(item.date)];
   const results = isCase ? (item.results || []).map((r, n) => ({ ...r, n })).filter((r) => r.value) : [];
+  const author = isCase ? '' : authorOf(item, ctx.settings);
   const origin = !isCase && item.source?.url && isExternal(safeUrl(item.source.url)) ? safeUrl(item.source.url) : '';
   const main = `<article class="shell !max-w-[1080px] band-sm flex flex-col gap-gutter-xl">
       <a href="/news" class="more text-brand-oxblood self-start">All insights</a>
       <div class="flex flex-col gap-gutter-md"><span class="eyebrow text-light-tertiary"${at(isCase ? 'client' : 'date')}>${esc(label.filter(Boolean).join(' • '))}</span>
       <h1 class="font-display text-display-md text-balance"${at('title')}>${esc(item.title)}</h1>
-      <p class="font-body text-body-lg text-light-on-surface-variant"${at('summary')}>${esc(item.summary)}</p></div>
+      <p class="font-body text-body-lg text-light-on-surface-variant"${at('summary')}>${esc(item.summary)}</p>${isCase ? '' : `
+      <p class="font-body text-body-md text-light-on-surface-variant"${at('author')}>By <span class="font-semibold text-light-on-surface">${esc(author)}</span></p>`}</div>
       ${item.image ? `<div${at('image')}>${k.img(item.image, item.imageAlt || '', 'w-full rounded-md')}</div>` : ''}
       ${results.length ? `<dl class="grid grid-cols-2 ${results.length > 3 ? 'md:grid-cols-4' : results.length === 3 ? 'md:grid-cols-3' : ''} gap-gutter-md border-y border-light-outline-variant py-gutter-lg">${results.map((r) => `<div class="flex flex-col-reverse justify-end gap-1"><dt class="font-body text-body-sm text-light-on-surface-variant"${at(`results.${r.n}.label`)}>${esc(r.label)}</dt><dd class="font-display text-headline-md"${at(`results.${r.n}.value`)}>${esc(r.value)}</dd></div>`).join('')}</dl>` : ''}
       <div class="flex flex-col gap-gutter-md font-body text-body-lg text-light-on-surface-variant max-w-3xl"${at('body')}>${article(item.body, ctx.vars)}</div>
@@ -809,7 +821,7 @@ export function renderStory(item, ctx, kind = 'news') {
     </article>
     ${others.length ? `<section class="bg-light-surface-dim border-t border-light-outline-variant band-sm"><div class="shell flex flex-col gap-gutter-xl"><h2 class="font-headline text-headline-md">${isCase ? 'More case studies' : 'More articles'}</h2><div class="grid ${GRID[3]} gap-gutter-md">${others.map((x) => `<a ${k.attrs(storyUrl(x, base))} class="lift card ${LIGHT.card} hover:border-light-primary p-gutter-lg flex flex-col gap-gutter-sm"><span class="eyebrow text-light-tertiary">${esc(isCase ? x.sector || x.client || '' : monthYear(x.date))}</span><span class="font-headline text-headline-sm">${esc(x.title)}</span></a>`).join('')}</div></div></section>` : ''}`;
   // Search engines are pointed to the original, so a copied post does not compete with it.
-  return shell(k, { url: `${base}/${item.slug}`, title: `${item.title} — ${ctx.settings.siteName}`, description: item.summary, image: item.image, main, canonical: origin, type: 'article' });
+  return shell(k, { url: `${base}/${item.slug}`, title: `${item.title} — ${ctx.settings.siteName}`, description: item.summary, image: item.image, main, canonical: origin, type: 'article', author });
 }
 
 export function renderMessage(ctx, { url, title, heading, text, button }) {

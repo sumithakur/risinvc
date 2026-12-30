@@ -26,6 +26,7 @@ function blobStore(name) {
     async getBytes(key) { const r = await store.get(key, { type: 'arrayBuffer' }); return r ? Buffer.from(r) : null; },
     async setBytes(key, bytes) { await store.set(key, new Blob([bytes])); },
     async remove(key) { await store.delete(key); },
+    async list(prefix) { return (await store.list({ prefix })).blobs.map((b) => b.key); },
   };
 }
 
@@ -45,7 +46,7 @@ function localStore(dir) {
     getBytes: read,
     async setBytes(key, bytes) { await mkdir(dir, { recursive: true }); await writeFile(file(key), bytes); },
     async remove(key) { await rm(file(key), { force: true }); },
-    async keys() { return (await readdir(dir).catch(() => [])).map(decodeURIComponent); },
+    async list(prefix) { return (await readdir(dir).catch(() => [])).map(decodeURIComponent).filter((k) => k.startsWith(prefix)); },
   };
 }
 

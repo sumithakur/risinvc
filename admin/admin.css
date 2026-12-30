@@ -256,7 +256,7 @@ dialog.writer { width: 100vw; height: 100dvh; max-width: none; max-height: none;
 .wtools button { height: 34px; min-width: 36px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
 .wpage { flex: 1; overflow-y: auto; }
 .wsheet { max-width: 760px; margin: 0 auto; padding: 34px 24px 45vh; }
-.wmeta { display: flex; gap: 10px; margin-bottom: 22px; } .wmeta input { width: auto; flex: 0 1 220px; min-width: 0; }
+.wmeta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; } .wmeta input { width: auto; flex: 0 1 220px; min-width: 0; }
 .wsheet textarea { border: 0; padding: 0; min-height: 0; resize: none; overflow: hidden; outline: 0; background: none; }
 .wsheet .wtitle { font: 600 38px/1.2 "Playfair Display Variable", Georgia, serif; color: var(--plum); margin-bottom: 12px; }
 .wsheet .wsummary { font-size: 18px; line-height: 1.5; color: var(--mute); }
@@ -268,3 +268,11 @@ dialog.writer { width: 100vw; height: 100dvh; max-width: none; max-height: none;
 .wbody blockquote { margin: 0 0 18px; padding-left: 18px; border-left: 3px solid var(--violet); font-style: italic; }
 .wbody a { color: var(--red); text-decoration: underline; } .wbody img { max-width: 100%; border-radius: 6px; cursor: pointer; display: block; margin: 0 0 18px; } .wbody hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 @media (max-width: 700px) { .wsheet { padding: 20px 16px 50vh; } .wsheet .wtitle { font-size: 29px; } .wtools { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; } .wtools button { flex: none; } }
+
+/* Articles sent in by visitors */
+.sent { align-items: flex-start; } .sent > div:first-child { min-width: 0; overflow-wrap: anywhere; } .sent p { margin: 6px 0 0; font-size: 14px; } .sent .acts2 { display: flex; gap: 8px; flex: none; }
+.flag { color: #8a5a00; font-weight: 600; }
+.sender { border: 1px solid var(--line); border-radius: 8px; background: #faf9fc; padding: 14px 16px; margin-bottom: 24px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.sender.words { background: #fff6e0; margin: 0; }
+.sender p { margin: 0 0 6px; } .sender ul { margin: 4px 0 8px; padding-left: 20px; } .sender .hiddennote { display: block; margin: 10px 0 0; }
+@media (max-width: 700px) { .sent { flex-direction: column; } .wtop { flex-wrap: wrap; } }

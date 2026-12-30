@@ -46,6 +46,7 @@ export function checkContent(files, { media, words = [] } = {}) {
       });
     }
     walk(data, (value, path) => {
+      if (path.endsWith('.sent')) return;
       const key = path.split('.').pop();
       if (typeof value !== 'string' || !value.trim()) return;
       if (IMAGE_KEYS.has(key) && value.startsWith('/media/') && media && !media.has(value)) add(file, path, 'error', `The picture ${value} is missing`);

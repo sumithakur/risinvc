@@ -1,6 +1,6 @@
 // A full page for writing an article: type, paste from Word, Google Docs or a web page, add pictures and links.
 import { h, icon, toast, dialog } from './dom.js';
-import { state, edit, mediaUrl, onChange, emit } from './state.js';
+import { state, edit as change, mediaUrl, onChange, emit } from './state.js';
 import { pickMedia, upload } from './media.js';
 import { article, slugify, safeUrl } from '/admin/site/text.js';
 import { fromHtml } from '/admin/site/blocks.js';
@@ -17,15 +17,20 @@ function toPage(text) {
 }
 const toText = (root) => fromHtml(root, { link: (u) => (/^(https?:|mailto:|tel:|\/|#)/i.test(u) ? safeUrl(u) : ''), picture: (x) => x.dataset?.src || '' });
 
-/** Opens the page for one article or case study. onPublish shows the usual publish window. */
-export function write(file, slug, { onPublish, onClose } = {}) {
+/**
+ * Opens the page for one article or case study. onPublish shows the usual publish window.
+ * sent is given for an article from a visitor. It is kept apart from the website’s articles:
+ * { item, info, status(), changed(), actions } where changed() saves it on its own.
+ */
+export function write(file, slug, { onPublish, onClose, sent } = {}) {
   let at = slug;
   // Found by its address each time, because new posts can move it down the list while someone writes.
-  const item = () => state.work[file]?.items?.find((x) => x.slug === at);
+  const item = () => (sent ? sent.item : state.work[file]?.items?.find((x) => x.slug === at));
+  const edit = (f, run, key) => { if (!sent) return change(f, run, key); run(); sent.changed(); };
   if (!item()) return;
   const isCase = file === 'content/cases.json';
-  const live = (state.live[file]?.data.items || []).some((x) => x.slug === slug);
-  const fresh = !live && NEW.test(slug);
+  const live = !sent && (state.live[file]?.data.items || []).some((x) => x.slug === slug);
+  const fresh = !!sent || (!live && NEW.test(slug));
   const starter = isCase ? 'New case study' : 'New article';
   const set = (name, value) => { if (item()) edit(file, () => { item()[name] = value; }, `${file}|${name}|writer`); };
 
@@ -55,10 +60,13 @@ export function write(file, slug, { onPublish, onClose } = {}) {
       ? [h('img', { src: mediaUrl(path), alt: '' }), h('div', { class: 'wcoveract' }, h('button', { type: 'button', class: 'plain small', onclick: choose }, 'Change picture'), h('button', { type: 'button', class: 'plain small', onclick: () => { edit(file, () => { item().image = ''; }); drawCover(); } }, 'Remove'))]
       : [h('button', { type: 'button', class: 'add', onclick: choose }, icon('image', 17), 'Add a cover picture')]));
   };
-  const date = h('input', { type: 'date', value: item().date || '', 'aria-label': 'Date', oninput: (e) => set('date', e.target.value) });
+  const date = h('input', { type: 'date', value: item().date || '', 'aria-label': 'Date', title: sent ? 'Date. If empty, the day you publish it' : 'Date', oninput: (e) => set('date', e.target.value) });
   const kindName = isCase ? 'client' : 'category';
   const kinds = isCase ? [] : [...new Set((state.work[file].items || []).map((x) => x.category).filter(Boolean))];
   const kind = h('input', { value: item()[kindName] || '', placeholder: isCase ? 'Client or startup' : 'Type, such as Insight', 'aria-label': isCase ? 'Client or startup' : 'Type', list: 'wkinds', oninput: (e) => set(kindName, e.target.value) });
+
+  const author = !isCase && h('input', { value: item().author || '', placeholder: item().source?.name || state.work['content/settings.json']?.siteName || 'Author', 'aria-label': 'Author', title: 'Author, shown on the article', list: 'wauthors', oninput: (e) => set('author', e.target.value) });
+  const authors = isCase ? [] : [...new Set((state.work[file].items || []).map((x) => x.author).filter(Boolean))];
 
   // ---------------------------------------------------------------- the text
   const count = h('span', { class: 'help' });
@@ -167,19 +175,21 @@ export function write(file, slug, { onPublish, onClose } = {}) {
 
   // -------------------------------------------------------------- the window
   const status = h('span', { class: 'help', role: 'status' });
-  const saved = () => { status.textContent = { saved: 'Saved as a draft', waiting: 'Saving…', saving: 'Saving…', failed: 'Not saved' }[state.saving]; };
-  const publish = h('button', { type: 'button', class: 'main', onclick: () => { store(); if (!item()?.title.trim() || item().title === starter) return toast('Give it a title first.', { bad: true }); onPublish?.(); } }, 'Publish');
+  const saved = () => { status.textContent = sent ? sent.status() : { saved: 'Saved as a draft', waiting: 'Saving…', saving: 'Saving…', failed: 'Not saved' }[state.saving]; };
+  const publish = h('button', { type: 'button', class: 'main', onclick: () => { store(); if (!item()?.title.trim() || item().title === starter) return toast('Give it a title first.', { bad: true }); onPublish?.(el); } }, 'Publish');
   const el = h('dialog', { class: 'writer', 'aria-label': isCase ? 'Case study' : 'Article' },
-    h('div', { class: 'wtop' }, h('button', { type: 'button', class: 'plain', onclick: () => el.close() }, icon('back', 16), 'Done'), status, h('span', { class: 'gap' }), count, publish),
+    h('div', { class: 'wtop' }, h('button', { type: 'button', class: 'plain', onclick: () => el.close() }, icon('back', 16), 'Done'), status, h('span', { class: 'gap' }), count, sent?.actions?.(() => el.close()), publish),
     h('div', { class: 'wtools tools', role: 'toolbar', 'aria-label': 'Text style' }, tools),
-    h('div', { class: 'wpage' }, h('div', { class: 'wsheet' }, h('div', { class: 'wmeta' }, date, kind, h('datalist', { id: 'wkinds' }, kinds.map((k) => h('option', { value: k })))), title, summary, cover, body)));
+    h('div', { class: 'wpage' }, h('div', { class: 'wsheet' }, sent?.info, h('div', { class: 'wmeta' }, author, date, kind, h('datalist', { id: 'wauthors' }, authors.map((k) => h('option', { value: k }))), h('datalist', { id: 'wkinds' }, kinds.map((k) => h('option', { value: k })))), title, summary, cover, body)));
   drawCover(); saved();
   const stop = onChange(saved);
+  if (sent) sent.redraw = saved;
   el.addEventListener('close', () => {
     if (timer) store();
     stop?.();
     const x = item();
     // Opened and closed without writing anything.
+    if (sent) { el.remove(); return onClose?.(); }
     const untouched = fresh && x && [starter, ''].includes(x.title.trim()) && !x.summary && !x.image && (isCase || !x.body);
     if (untouched) edit(file, () => { state.work[file].items = state.work[file].items.filter((y) => y !== x); });
     else if (x && !x.title.trim()) edit(file, () => { x.title = starter; });
@@ -190,5 +200,6 @@ export function write(file, slug, { onPublish, onClose } = {}) {
   document.body.append(el);
   el.showModal();
   [title, summary].forEach(fit);
-  (title.value ? body : title).focus();
+  if (!sent) (title.value ? body : title).focus();
+  return el;
 }
