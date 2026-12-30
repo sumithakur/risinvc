@@ -1,0 +1,95 @@
+{
+  "slug": "programs/incubation",
+  "navTitle": "Incubation",
+  "seo": {
+    "title": "Incubation — Risin Ventures",
+    "description": "Pre-incubation and incubation programs for early-stage founders.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Programs / Incubation",
+      "heading": "Nurturing *the seeds of impact*",
+      "text": "Great ideas are fragile. Without the right structure, mentorship, and validation, even the most promising concepts fail. We provide the soil, sun, and water for early-stage ventures to take root."
+    },
+    {
+      "type": "photo",
+      "image": "/media/programs/incubation.jpg",
+      "alt": "Cohort mentoring session"
+    },
+    {
+      "type": "cards",
+      "heading": "Two stages, *one path*",
+      "columns": 2,
+      "items": [
+        {
+          "title": "Pre-Incubation",
+          "text": "We work with universities, government bodies, and talent pools to validate raw ideas and turn students and researchers into founders.",
+          "label": "Stage 1",
+          "points": [
+            "Idea sourcing and hackathons",
+            "Concept validation",
+            "Team formation",
+            "MVP planning"
+          ]
+        },
+        {
+          "title": "Incubation",
+          "text": "Structured, cohort-based programs for early-stage startups. We guide founders through the \"Valley of Death\" with intensive mentorship and resources.",
+          "label": "Stage 2",
+          "points": [
+            "Structured curriculum",
+            "Legal and business setup",
+            "Product development",
+            "Investor readiness"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "theme": "dim",
+      "eyebrow": "Our methodology",
+      "heading": "Building on *solid foundations*",
+      "text": "We don't just give advice; we build alongside you. Our incubation model is derived from years of operating experience in the MENA region, adapted for the unique challenges of local founders.",
+      "columns": 4,
+      "items": [
+        {
+          "title": "Mentors",
+          "text": "Access to 50+ regional operators."
+        },
+        {
+          "title": "Government",
+          "text": "Direct channels to regulators and zones."
+        },
+        {
+          "title": "Training",
+          "text": "Workshops on product, sales, and finance."
+        },
+        {
+          "title": "Community",
+          "text": "A vibrant network of peer founders."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "heading": "Partner with us on incubation",
+      "text": "Once a venture is born, it needs to run. See how we scale market-ready startups through acceleration.",
+      "buttons": [
+        {
+          "label": "Talk to us",
+          "url": "/contact?reason=partnership",
+          "style": "primary"
+        },
+        {
+          "label": "Next: Acceleration",
+          "url": "/programs/acceleration",
+          "style": "outline"
+        }
+      ]
+    }
+  ]
+}

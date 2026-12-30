@@ -1,0 +1,98 @@
+{
+  "slug": "careers",
+  "navTitle": "Careers",
+  "seo": {
+    "title": "Careers — Risin Ventures",
+    "description": "Work with Risin Ventures: how we work, what we value and our open positions.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "About / Careers",
+      "heading": "Build the future *with us*",
+      "text": "Join a team of passionate innovators, builders, and dreamers who are transforming the deep tech landscape across MENA and India.",
+      "buttons": [
+        {
+          "label": "See open positions",
+          "url": "#openings",
+          "style": "primary"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Why Risin",
+      "heading": "More than *just a job*",
+      "text": "At Risin Ventures, you'll work alongside brilliant minds to build companies that matter. We offer an environment where innovation thrives and impact is measured in real-world change.",
+      "columns": 3,
+      "items": [
+        {
+          "title": "High-Impact Work",
+          "text": "Work on ventures that address real challenges in AI, IoT, and sustainability across emerging markets."
+        },
+        {
+          "title": "Collaborative Culture",
+          "text": "Join a tight-knit team where everyone's voice matters and collaboration drives success."
+        },
+        {
+          "title": "Global Exposure",
+          "text": "Work with startups, investors, and partners across the GCC, India, and beyond."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "theme": "dim",
+      "eyebrow": "Our culture",
+      "heading": "How we *work*",
+      "items": [
+        {
+          "title": "Move Fast",
+          "text": "We bias toward action and iterate quickly to learn and adapt."
+        },
+        {
+          "title": "Think Big",
+          "text": "We tackle ambitious challenges and aim for outsized impact."
+        },
+        {
+          "title": "Stay Humble",
+          "text": "We listen, learn, and grow together as a team."
+        },
+        {
+          "title": "Own It",
+          "text": "We take responsibility and see things through to completion."
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Our values",
+      "heading": "What we *stand for*",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Innovation",
+          "text": "We embrace new ideas and push the boundaries of what's possible in deep tech."
+        },
+        {
+          "title": "Excellence",
+          "text": "We hold ourselves to the highest standards in everything we do."
+        },
+        {
+          "title": "Impact",
+          "text": "We measure success by the positive change we create in the world."
+        }
+      ]
+    },
+    {
+      "type": "jobs",
+      "anchor": "openings",
+      "theme": "lavender",
+      "eyebrow": "Open positions",
+      "heading": "Current *openings*",
+      "emptyText": "There are no openings right now. You can still send your CV to info@risin.ventures."
+    }
+  ]
+}

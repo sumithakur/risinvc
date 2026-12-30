@@ -1,0 +1,18 @@
+# Earlier version of this site
+/index.html /  301!
+/portfolio.html /portfolio  301!
+/venture-studio.html /venture-studio  301!
+/programs.html /programs  301!
+/team.html /team  301!
+/insights.html /news  301!
+/build-with-us.html /build-with-us  301!
+
+# Addresses from risin.ventures
+/venture-studio/venture-builder /venture-studio  301
+/venture-studio/innovation /programs/innovation  301
+/venture-studio/incubation /programs/incubation  301
+/venture-studio/acceleration /programs/acceleration  301
+/venture-studio/venture-fund /  301
+/insights /news  301
+/case-studies /news#case-studies  301
+/case-studies/* /news  301

@@ -1,0 +1,79 @@
+{
+  "slug": "partners",
+  "navTitle": "Partners",
+  "seo": {
+    "title": "Partners — Risin Ventures",
+    "description": "The investors, ecosystem and go-to-market partners that Risin Ventures works with.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "About / Partners",
+      "heading": "Building together, *growing stronger*",
+      "text": "Strategic partnerships that power our ecosystem. Together, we're building the future of deep tech innovation across the MENA region and beyond.",
+      "buttons": [
+        {
+          "label": "Become a partner",
+          "url": "/contact?reason=partnership",
+          "style": "primary"
+        }
+      ]
+    },
+    {
+      "type": "logos",
+      "eyebrow": "Fundraising support",
+      "heading": "Investor partner network",
+      "group": "investors"
+    },
+    {
+      "type": "logos",
+      "theme": "dim",
+      "eyebrow": "Innovation network",
+      "heading": "Ecosystem partners",
+      "group": "ecosystem"
+    },
+    {
+      "type": "logos",
+      "eyebrow": "Market access",
+      "heading": "Go-to-market partners",
+      "group": "gtm"
+    },
+    {
+      "type": "cards",
+      "theme": "lavender",
+      "eyebrow": "Partnership",
+      "heading": "Why partner *with us*",
+      "text": "We focus on finding synergies between emerging ideas and stellar teams. We fine-tune each innovation program to enable corporate and startup collaboration.",
+      "columns": 3,
+      "items": [
+        {
+          "title": "New Revenue Lines",
+          "text": "Discover new business opportunities through cutting-edge startup innovations."
+        },
+        {
+          "title": "Customer Solutions",
+          "text": "Provide innovative solutions for your customers through startup partnerships."
+        },
+        {
+          "title": "Innovation Insights",
+          "text": "Stay ahead of competition by innovating faster with our ecosystem."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "eyebrow": "Join our network",
+      "heading": "Interested in *partnering*?",
+      "text": "We're always looking for strategic partners who share our vision for innovation. Let's explore how we can create value together.",
+      "buttons": [
+        {
+          "label": "Become a partner",
+          "url": "/contact?reason=partnership",
+          "style": "primary"
+        }
+      ]
+    }
+  ]
+}

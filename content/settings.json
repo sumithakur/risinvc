@@ -1,0 +1,180 @@
+{
+  "siteName": "Risin Ventures",
+  "siteUrl": "https://risinvc.netlify.app",
+  "logo": {
+    "light": "/media/brand/risin-logo-colour.png",
+    "dark": "/media/brand/risin-logo-white.png",
+    "icon": "/media/brand/risin-symbol-colour.png"
+  },
+  "shareImage": "/media/brand/share.jpg",
+  "contact": {
+    "email": "info@risin.ventures",
+    "phone": "+974 4465 4622",
+    "hours": "Sunday to Thursday, 9 AM to 5 PM",
+    "address": "Al Reem Tower, Office No. 12, 3rd Floor, West Bay, Doha, Qatar",
+    "mapQuery": "Al Reem Tower West Bay Doha Qatar"
+  },
+  "social": {
+    "linkedin": "https://www.linkedin.com/company/risin-ventures/",
+    "facebook": "https://www.facebook.com/profile.php?id=100064025261207",
+    "youtube": "https://www.youtube.com/channel/UC2PZRHE-2nvkqRZPTPK9wNQ/featured",
+    "instagram": "https://www.instagram.com/risin.ventures/"
+  },
+  "menu": [
+    {
+      "label": "Home",
+      "url": "/",
+      "children": []
+    },
+    {
+      "label": "Portfolio",
+      "url": "/portfolio",
+      "children": []
+    },
+    {
+      "label": "Venture Studio",
+      "url": "/venture-studio",
+      "children": []
+    },
+    {
+      "label": "Fund",
+      "url": "/fund",
+      "children": []
+    },
+    {
+      "label": "Programs",
+      "url": "/programs",
+      "children": []
+    },
+    {
+      "label": "Team",
+      "url": "/team",
+      "children": []
+    },
+    {
+      "label": "Insights",
+      "url": "/news",
+      "children": []
+    }
+  ],
+  "menuButton": {
+    "label": "Build with us",
+    "url": "/build-with-us"
+  },
+  "footer": {
+    "about": "Boutique venture studio and VC firm specializing in Fintech, AI, and Deep Tech across Qatar, MENA, and India.",
+    "columns": [
+      {
+        "title": "Firm",
+        "links": [
+          {
+            "label": "Thesis",
+            "url": "/#thesis"
+          },
+          {
+            "label": "About",
+            "url": "/about"
+          },
+          {
+            "label": "Team",
+            "url": "/team"
+          },
+          {
+            "label": "Portfolio",
+            "url": "/portfolio"
+          },
+          {
+            "label": "Partners",
+            "url": "/partners"
+          },
+          {
+            "label": "Insights",
+            "url": "/news"
+          },
+          {
+            "label": "Careers",
+            "url": "/careers"
+          },
+          {
+            "label": "Contact",
+            "url": "/contact"
+          }
+        ]
+      },
+      {
+        "title": "Studio & Programs",
+        "links": [
+          {
+            "label": "Venture Builder",
+            "url": "/venture-studio"
+          },
+          {
+            "label": "AIX Summit",
+            "url": "https://www.aixsummithack.com/"
+          },
+          {
+            "label": "Sustainova",
+            "url": "https://sustainovachallenge.com/"
+          },
+          {
+            "label": "Entrepreneurship Awards",
+            "url": "https://qatarentrepreneurshipawards.com/"
+          },
+          {
+            "label": "Go-To-Market",
+            "url": "/programs/gtm"
+          },
+          {
+            "label": "Build With Us",
+            "url": "/build-with-us"
+          }
+        ]
+      }
+    ],
+    "locations": "Doha • Dubai • Bengaluru",
+    "copyright": "© 2026 Risin Ventures. All rights reserved."
+  },
+  "forms": {
+    "endpoint": "",
+    "thanks": "Thank you. Your message has reached the Risin team."
+  },
+  "figures": [
+    {
+      "key": "raised",
+      "value": "$100M+",
+      "label": "Raised by founders who came through our programs"
+    },
+    {
+      "key": "ventures",
+      "value": "{ventures}",
+      "label": "Active ventures"
+    },
+    {
+      "key": "partners",
+      "value": "15+",
+      "label": "Government and ecosystem partners"
+    },
+    {
+      "key": "startups",
+      "value": "500+",
+      "label": "Startups supported"
+    },
+    {
+      "key": "founders",
+      "value": "1,000+",
+      "label": "Founders trained and mentored"
+    }
+  ],
+  "figuresNote": "Capital raised by founders, not capital invested by Risin.",
+  "motion": {
+    "loader": "logo",
+    "scroll": "rise",
+    "count": true
+  },
+  "sources": [
+    {
+      "url": "https://sumitkthakur.substack.com",
+      "name": ""
+    }
+  ]
+}

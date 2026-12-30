@@ -1,0 +1,108 @@
+{
+  "slug": "contact",
+  "navTitle": "Contact",
+  "seo": {
+    "title": "Contact — Risin Ventures",
+    "description": "Contact Risin Ventures in Doha, Qatar.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "About / Contact",
+      "heading": "We'd love to hear *from you*",
+      "text": "Whether you're a founder, partner, or just curious about what we do, we're always open to a conversation."
+    },
+    {
+      "type": "contact",
+      "eyebrow": "Contact details",
+      "heading": "Based in *Doha, Qatar*",
+      "text": "Strategically located in the heart of West Bay, we're at the center of Qatar's thriving business ecosystem.",
+      "map": true
+    },
+    {
+      "type": "form",
+      "theme": "dim",
+      "anchor": "message",
+      "name": "contact",
+      "eyebrow": "Write to us",
+      "heading": "Send a *message*",
+      "text": "Tell us what is on your mind.",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Your name",
+          "kind": "text",
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email address",
+          "kind": "email",
+          "required": true
+        },
+        {
+          "name": "phone",
+          "label": "Phone number",
+          "kind": "tel",
+          "required": true
+        },
+        {
+          "name": "company",
+          "label": "Company or organization",
+          "kind": "text",
+          "required": false
+        },
+        {
+          "name": "reason",
+          "label": "What brings you here?",
+          "kind": "select",
+          "required": true,
+          "options": [
+            "Partnership opportunity",
+            "Investment inquiry",
+            "Founder application",
+            "Program information",
+            "Media and press",
+            "General inquiry"
+          ]
+        },
+        {
+          "name": "message",
+          "label": "Your message",
+          "kind": "textarea",
+          "required": true
+        }
+      ],
+      "roles": [],
+      "submit": "Send message"
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Looking for something specific?",
+      "heading": "Quick *links*",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Apply as a founder",
+          "text": "Submit your idea to our venture studio.",
+          "url": "/build-with-us",
+          "linkLabel": "Apply"
+        },
+        {
+          "title": "Our partners",
+          "text": "See who we work with.",
+          "url": "/partners",
+          "linkLabel": "Explore"
+        },
+        {
+          "title": "Join our team",
+          "text": "View open positions.",
+          "url": "/careers",
+          "linkLabel": "Careers"
+        }
+      ]
+    }
+  ]
+}

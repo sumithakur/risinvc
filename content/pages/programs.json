@@ -1,0 +1,163 @@
+{
+  "slug": "programs",
+  "navTitle": "Programs",
+  "seo": {
+    "title": "Programs & Ecosystem — Risin Ventures",
+    "description": "AIX, Sustainova, the Entrepreneurship Awards, Go-To-Market and the innovation programs run by Risin Ventures.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Ecosystem & flagship programs",
+      "heading": "Accelerating the *MENA* **deep-tech** ecosystem.",
+      "text": "From national AI hackathons and sustainability challenges to GCC market-entry cohorts, our programs have supported **500+ startups** alongside ministries, universities, and global accelerators.",
+      "theme": "image",
+      "image": "/media/photos/hero-bg.jpg",
+      "aside": {
+        "figure": "startups",
+        "text": "Supported across our programs in Qatar and the region."
+      }
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Lifecycle support",
+      "heading": "From initial spark to *enterprise scale*.",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Innovation",
+          "text": "Designing market-relevant solutions with deep tech: open innovation, corporate innovation and enterprise hackathons.",
+          "label": "Stage 01",
+          "url": "/programs/innovation",
+          "linkLabel": "Explore Innovation"
+        },
+        {
+          "title": "Incubation",
+          "text": "Guiding early-stage founders from idea to validation, with mentorship, structure and investor readiness.",
+          "label": "Stage 02",
+          "url": "/programs/incubation",
+          "linkLabel": "Explore Incubation"
+        },
+        {
+          "title": "Acceleration",
+          "text": "Scaling market-ready startups through introductions to enterprise buyers and our investor partner network.",
+          "label": "Stage 03",
+          "url": "/programs/acceleration",
+          "linkLabel": "Explore Acceleration"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Flagship initiatives",
+      "heading": "Four regional platforms shaping the *next decade*.",
+      "columns": 2,
+      "items": [
+        {
+          "title": "AIX Summit & Hackathon",
+          "text": "The premier AI innovation event across Qatar, UAE, KSA, and Oman, with hackathons, enterprise AI challenges, and pitch stages.",
+          "label": "Artificial intelligence • MENA",
+          "image": "/media/programs/aix.jpg",
+          "url": "https://www.aixsummithack.com/",
+          "linkLabel": "Visit the AIX site",
+          "moreUrl": "/programs/aix",
+          "moreLabel": "About the program"
+        },
+        {
+          "title": "Sustainova Challenge",
+          "text": "Empowering climate-tech and clean-energy innovators across the Middle East, connecting them with industrial testbeds and regional leaders.",
+          "label": "Climate tech • Sustainability",
+          "image": "/media/programs/sustainova.jpg",
+          "url": "https://sustainovachallenge.com/",
+          "linkLabel": "Visit the Sustainova site",
+          "moreUrl": "/programs/sustainova",
+          "moreLabel": "About the program"
+        },
+        {
+          "title": "Entrepreneurship Awards",
+          "text": "A national platform co-hosted with Qatar University CEOE recognizing excellence in ICT, digital entrepreneurship, and SME innovation across Qatar.",
+          "label": "National awards • Qatar",
+          "image": "/media/programs/awards.jpg",
+          "url": "https://qatarentrepreneurshipawards.com/",
+          "linkLabel": "Visit the awards site",
+          "moreUrl": "/programs/entrepreneurship-awards",
+          "moreLabel": "About the program"
+        },
+        {
+          "title": "Go-To-Market (GTM)",
+          "text": "Specialized market-entry program helping high-growth global tech companies establish operations in Qatar and the GCC.",
+          "label": "Expansion • Qatar & GCC",
+          "image": "/media/programs/gtm.jpg",
+          "url": "/programs/gtm",
+          "linkLabel": "Register your interest"
+        }
+      ],
+      "theme": "dim"
+    },
+    {
+      "type": "results",
+      "eyebrow": "Track record",
+      "heading": "Programs we have *delivered*.",
+      "items": [
+        {
+          "name": "Idea Camp",
+          "with": "MCIT and the Digital Incubation Center",
+          "figure": "3,000+",
+          "result": "applications from 33 countries over 9 editions, and 200+ startups incubated"
+        },
+        {
+          "name": "Go-to-market: SWITCH Singapore and LEAP Saudi Arabia",
+          "with": "MCIT and the Digital Incubation Center",
+          "figure": "6",
+          "result": "B2B partnerships and 3 investor commitments for 11 Qatar startups"
+        },
+        {
+          "name": "Code Camp",
+          "with": "MCIT and the Digital Incubation Center",
+          "figure": "3 editions",
+          "result": "with live use cases from organisations including QNB, Ooredoo and Qatar Airways"
+        },
+        {
+          "name": "Make the Deal",
+          "with": "MCIT",
+          "figure": "$10M+",
+          "result": "in funding announced, with 100+ local and regional investors"
+        },
+        {
+          "name": "ROWAD GCC Hackathon",
+          "with": "Qatar Development Bank",
+          "figure": "230+",
+          "result": "applications and 15 GCC finalists"
+        },
+        {
+          "name": "AIX Summit & Hackathon",
+          "with": "Qatar Science & Technology Park",
+          "figure": "300+",
+          "result": "innovators building enterprise AI in Doha"
+        }
+      ]
+    },
+    {
+      "type": "testimonials",
+      "theme": "lavender",
+      "eyebrow": "Founder voices",
+      "heading": "What our founders *say*.",
+      "layout": "carousel",
+      "autoplay": false
+    },
+    {
+      "type": "cta",
+      "heading": "Want to run a program with us?",
+      "text": "We design and deliver programs for government, universities and enterprises.",
+      "buttons": [
+        {
+          "label": "Talk to us",
+          "url": "/contact?reason=partnership",
+          "style": "primary"
+        }
+      ]
+    }
+  ]
+}

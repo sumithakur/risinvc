@@ -1,0 +1,88 @@
+{
+  "slug": "programs/acceleration",
+  "navTitle": "Acceleration",
+  "seo": {
+    "title": "Acceleration — Risin Ventures",
+    "description": "Acceleration programs for market-ready startups across six sectors.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Programs / Acceleration",
+      "heading": "Scaling for *global impact*",
+      "text": "Our acceleration programs are designed for market-ready startups looking to raise, enter new markets, and achieve industrial adoption."
+    },
+    {
+      "type": "photo",
+      "image": "/media/programs/acceleration.jpg",
+      "alt": "Founders and mentors after an acceleration session"
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Where we focus",
+      "heading": "Precision *acceleration*",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Fintech",
+          "text": "Next-gen banking, payments, and regtech."
+        },
+        {
+          "title": "MedTech",
+          "text": "Precision healthcare and digital diagnostics."
+        },
+        {
+          "title": "Sustainability",
+          "text": "Environment, water, and circular economy."
+        },
+        {
+          "title": "Smart Cities",
+          "text": "Transport, logistics, and urban mobility."
+        },
+        {
+          "title": "Energy",
+          "text": "Industrial intelligence and clean energy."
+        },
+        {
+          "title": "Deep Tech",
+          "text": "AI, IoT, and foundational technologies."
+        }
+      ]
+    },
+    {
+      "type": "split",
+      "theme": "dim",
+      "eyebrow": "Industrial access",
+      "heading": "The *growth engine*",
+      "text": "We provide tangible, operational support to help you close deals and raise. From cloud credits to regulatory sandboxes, we remove the friction of scaling, and connect you directly with decision-makers in major industrial groups for pilots and commercial agreements.",
+      "points": [
+        "Industrial proofs of concept (POCs)",
+        "Go-to-market strategy and execution",
+        "Introductions to our investor partner network",
+        "Intellectual property and legal support"
+      ],
+      "image": "/media/programs/acceleration-signing.jpg",
+      "alt": "Enterprise pilot signing"
+    },
+    {
+      "type": "cta",
+      "eyebrow": "Partner spotlight",
+      "heading": "Qatar FinTech Hub *(QFTH)*",
+      "text": "We work closely with QFTH to accelerate the best fintech startups from around the world, providing them with access to the Qatari market and beyond.",
+      "buttons": [
+        {
+          "label": "Explore QFTH",
+          "url": "https://fintech.qa",
+          "style": "primary"
+        },
+        {
+          "label": "Next: Venture Studio",
+          "url": "/venture-studio",
+          "style": "outline"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "slug": "venture-studio",
+  "navTitle": "Venture Studio",
+  "seo": {
+    "title": "Venture Studio & VC Firm — Risin Ventures",
+    "description": "How the Risin venture studio co-builds Fintech, AI and Deep Tech companies with founders and enterprises.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Venture Studio & VC Firm",
+      "heading": "Co-building ventures with *day-zero engineering*.",
+      "text": "We work with founders as a hands-on engineering and go-to-market team, taking early-stage deep tech from first idea to first customers.",
+      "facts": [
+        {
+          "title": "Engineering",
+          "text": "AI, cloud and IoT teams that build the first product with you"
+        },
+        {
+          "title": "Regulatory pathway",
+          "text": "Licensing and compliance work with partner counsel"
+        },
+        {
+          "title": "Go-to-market",
+          "text": "Pilots and introductions to enterprise buyers in Qatar and the GCC"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "columns": 2,
+      "items": [
+        {
+          "title": "In-House Studio",
+          "text": "We identify structural white spaces in fintech, AI, and smart infrastructure, and deploy our own engineering before spinning out independent companies.",
+          "label": "Track 01",
+          "points": [
+            "Ideation: rigorous validation of market problems",
+            "Build: MVP engineering with internal AI and IoT teams",
+            "Scale: go-to-market execution across the GCC"
+          ]
+        },
+        {
+          "title": "Corporate Studio",
+          "text": "We partner with large enterprises and sovereign entities to build new digital revenue engines outside their core operations, minimizing execution risk.",
+          "label": "Track 02",
+          "points": [
+            "Problems and data from the corporate partner",
+            "A venture built around a first contract",
+            "A team outside the core business"
+          ]
+        }
+      ],
+      "layout": "lines"
+    },
+    {
+      "type": "steps",
+      "theme": "dim",
+      "eyebrow": "Studio stages",
+      "heading": "From sourcing to *graduation*.",
+      "items": [
+        {
+          "title": "Sourcing",
+          "text": "Ideas, IP and founders from partners, our programs, Arisio and corporate problems."
+        },
+        {
+          "title": "Validation",
+          "text": "Customer discovery, letters of intent and a regulatory pathway."
+        },
+        {
+          "title": "Build",
+          "text": "A first product built with studio teams, plus a licence application or technology from the group."
+        },
+        {
+          "title": "Go-to-market",
+          "text": "Pilots and first revenue through enterprise introductions."
+        },
+        {
+          "title": "Graduation",
+          "text": "An independent team and external funding."
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "What the studio adds",
+      "heading": "Support that fits *the sector*.",
+      "columns": 3,
+      "text": "Regulatory work is delivered with partner counsel and compliance specialists.",
+      "items": [
+        {
+          "title": "Fintech",
+          "text": "For ventures that need a licence to operate.",
+          "label": "Regulated",
+          "points": [
+            "Regulatory strategy",
+            "Licensing",
+            "Compliance",
+            "AML and KYC",
+            "Bank partnerships"
+          ]
+        },
+        {
+          "title": "AI and deep tech",
+          "text": "For ventures built on data and intellectual property.",
+          "label": "Technology",
+          "points": [
+            "Access to data",
+            "Arabic localisation",
+            "Distribution",
+            "IP commercialisation",
+            "Engineering teams"
+          ]
+        },
+        {
+          "title": "Go-to-market",
+          "text": "For ventures ready to sell to enterprises.",
+          "label": "Growth",
+          "points": [
+            "Select",
+            "Match",
+            "Localise",
+            "Pilot",
+            "Scale"
+          ]
+        }
+      ],
+      "layout": "lines"
+    },
+    {
+      "type": "cards",
+      "theme": "lavender",
+      "eyebrow": "Technology enablement",
+      "heading": "Deep *technical execution*.",
+      "text": "We provide deep technical support that goes far beyond mentorship. Our dedicated engineering and product teams build enterprise-grade infrastructure, ensuring your startup is scalable, secure, and ready for growth from day one.",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Product Engineering",
+          "text": "Full-cycle software development from MVP to enterprise-scale platforms."
+        },
+        {
+          "title": "AI-First Architecture",
+          "text": "Native integration of LLMs and machine learning models into core products."
+        },
+        {
+          "title": "Cloud-Native Systems",
+          "text": "Scalable, resilient infrastructure built on AWS/Azure for global reach."
+        },
+        {
+          "title": "Data Intelligence",
+          "text": "Advanced analytics and data pipelining for actionable insights."
+        },
+        {
+          "title": "IoT Integration",
+          "text": "Hardware-software bridging for connected smart city solutions."
+        },
+        {
+          "title": "Enterprise Security",
+          "text": "Bank-grade security and compliance implementation from day one."
+        }
+      ],
+      "layout": "lines"
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Product acceleration",
+      "heading": "In-house *platforms*.",
+      "text": "Our proprietary platforms give ventures a head start on core technology.",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Knower AI",
+          "text": "An advanced AI platform that accelerates intelligent automation and data processing capabilities for our startups.",
+          "url": "https://hyperthinksys.com/knower-ai-platform/",
+          "linkLabel": "Learn more"
+        },
+        {
+          "title": "HyperThings IoT",
+          "text": "A robust IoT platform enabling rapid deployment of connected devices and smart city solutions at scale.",
+          "url": "https://hyperthinksys.com/hyperthings-iot-platform/",
+          "linkLabel": "Learn more"
+        },
+        {
+          "title": "LLM Applications",
+          "text": "Enterprise-ready LLM frameworks that allow our ventures to integrate generative AI features securely and quickly.",
+          "url": "https://hyperthinksys.com/news-llm-application/",
+          "linkLabel": "Learn more"
+        }
+      ]
+    },
+    {
+      "type": "logos",
+      "theme": "dim",
+      "eyebrow": "Technology partners",
+      "heading": "Powered by *the best*.",
+      "text": "Our OEM partnerships reduce build time, enable enterprise-grade scalability, and support security and compliance.",
+      "group": "technology",
+      "size": "compact"
+    },
+    {
+      "type": "tags",
+      "heading": "Domains we actively build and scale ventures in",
+      "items": [
+        "Deep Tech",
+        "AI (B2B)",
+        "SaaS",
+        "Smart City",
+        "Climate Tech",
+        "Sustainability",
+        "IoT",
+        "AIoT",
+        "Mobility"
+      ]
+    },
+    {
+      "type": "cta",
+      "heading": "Have an idea or want to build with us?",
+      "text": "We are always looking for visionary founders and exceptional talent to join our next venture.",
+      "buttons": [
+        {
+          "label": "Build with us",
+          "url": "/build-with-us",
+          "style": "primary"
+        },
+        {
+          "label": "View portfolio",
+          "url": "/portfolio",
+          "style": "outline"
+        }
+      ]
+    }
+  ]
+}

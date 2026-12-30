@@ -1,0 +1,280 @@
+{
+  "slug": "",
+  "navTitle": "Home",
+  "seo": {
+    "title": "Risin Ventures — Deep Tech Venture Studio & VC Firm",
+    "description": "Risin Ventures is a venture studio and VC firm in Doha. We co-build Fintech, AI and Deep Tech companies with founders across Qatar, the GCC and India.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "anchor": "top",
+      "size": "large",
+      "eyebrow": "Venture Studio & VC Firm • Doha • Dubai • Bengaluru",
+      "heading": "We *originate*, **engineer**, and scale *category-defining* Fintech, Deep tech and AI startups",
+      "text": "Risin Ventures is a **hybrid venture studio and institutional VC firm** headquartered in Doha. We co-build and invest alongside technical founders across *Fintech, AI, and Deep Tech* from day-zero thesis validation through Series A.",
+      "image": "/media/photos/hero-bg.jpg",
+      "buttons": [
+        {
+          "label": "Pitch or Build with us",
+          "url": "/build-with-us",
+          "style": "primary"
+        }
+      ],
+      "aside": {
+        "label": "Thesis focus • 2026",
+        "text": "Building *Fintech, AI, and Deep Tech* ventures across Qatar, the wider GCC, and India."
+      },
+      "slides": [
+        {
+          "image": "/media/photos/doha-skyline.jpg"
+        },
+        {
+          "image": "/media/photos/west-bay.jpg"
+        }
+      ],
+      "looks": {
+        "heading": {
+          "size": 43
+        }
+      }
+    },
+    {
+      "type": "figures",
+      "keys": [
+        "raised",
+        "ventures",
+        "partners",
+        "startups"
+      ],
+      "showNote": true
+    },
+    {
+      "type": "logos",
+      "theme": "dim",
+      "heading": "Trusted partners",
+      "group": "trusted",
+      "size": "compact",
+      "link": {
+        "label": "See all partners",
+        "url": "/partners"
+      },
+      "layout": "moving",
+      "more": [
+        "ecosystem",
+        "gtm"
+      ],
+      "rows": 3,
+      "grey": true,
+      "whole": true
+    },
+    {
+      "type": "sticky",
+      "anchor": "thesis",
+      "eyebrow": "For founders",
+      "heading": "What your startup gets *with Risin*.",
+      "text": "We work beside founders from first idea to market, with the team, tools and introductions that young companies usually lack.",
+      "image": "/media/photos/corniche.jpg",
+      "items": [
+        {
+          "label": "Team",
+          "title": "A team that *builds with you*",
+          "text": "We co-build with founders. Product, engineering and go-to-market people work alongside you from the start."
+        },
+        {
+          "label": "Technology",
+          "title": "Technology and *playbooks*",
+          "text": "Use our shared infrastructure and working methods instead of building everything from zero."
+        },
+        {
+          "label": "Fundraising",
+          "title": "Support when *you raise*",
+          "text": "We help you prepare your round and introduce you to investors through our partner network."
+        },
+        {
+          "label": "Customers",
+          "title": "Introductions to *customers and partners*",
+          "text": "Our partners, including **Qatar Development Bank** and **Qatar University**, help open doors in Qatar and the GCC."
+        }
+      ],
+      "columns": 2
+    },
+    {
+      "type": "tabs",
+      "anchor": "studio",
+      "theme": "dim",
+      "eyebrow": "How we work",
+      "heading": "How we *build* and **back** companies.",
+      "tabs": [
+        {
+          "label": "In-House Studio",
+          "items": [
+            {
+              "label": "01",
+              "title": "Sourcing",
+              "text": "Ideas, IP and founders from partners, our programs, Arisio and corporate problems."
+            },
+            {
+              "label": "02",
+              "title": "Validation",
+              "text": "Customer discovery, letters of intent and a regulatory pathway."
+            },
+            {
+              "label": "03",
+              "title": "Build",
+              "text": "A first product built with studio teams, plus a licence application or technology from the group."
+            },
+            {
+              "label": "04",
+              "title": "Go-to-market",
+              "text": "Pilots and first revenue through enterprise introductions."
+            },
+            {
+              "label": "05",
+              "title": "Graduation",
+              "text": "An independent team and external funding."
+            }
+          ]
+        },
+        {
+          "label": "Corporate Studio",
+          "items": [
+            {
+              "label": "New revenue",
+              "title": "Off-Balance-Sheet Agility",
+              "text": "We help large enterprises and sovereign entities launch new digital revenue engines outside legacy IT procurement cycles."
+            },
+            {
+              "label": "Shared teams",
+              "title": "Shared Engineering Pods",
+              "text": "Use our pre-built AI, cloud-native, and IoT platforms instead of hiring a full R&D team from scratch."
+            },
+            {
+              "label": "Joint ventures",
+              "title": "Aligned Spin-Out Economics",
+              "text": "Structured joint ventures where corporate partners keep the strategic upside while attracting outside investors."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ventures",
+      "anchor": "portfolio",
+      "eyebrow": "Portfolio companies",
+      "heading": "Built and backed for *institutional scale*.",
+      "show": "all",
+      "filters": false,
+      "layout": "moving"
+    },
+    {
+      "type": "cards",
+      "anchor": "programs",
+      "theme": "image",
+      "image": "/media/photos/hero-bg.jpg",
+      "eyebrow": "Ecosystem & programs",
+      "heading": "Powering MENA's *deep-tech* founder pipeline.",
+      "text": "Beyond our studio, we design and operate national-scale innovation programs.",
+      "columns": 4,
+      "link": {
+        "label": "Explore all programs",
+        "url": "/programs"
+      },
+      "items": [
+        {
+          "title": "AIX Summit & Hackathon",
+          "text": "MENA's premier AI forum uniting founders, enterprise buyers, and venture capital.",
+          "label": "AI & Deep Tech",
+          "image": "/media/programs/aix.jpg",
+          "url": "https://www.aixsummithack.com/",
+          "linkLabel": "Visit site"
+        },
+        {
+          "title": "Sustainova Challenge",
+          "text": "Platform for clean-tech and circular economy startups across the Middle East.",
+          "label": "Sustainability",
+          "image": "/media/programs/sustainova.jpg",
+          "url": "https://sustainovachallenge.com/",
+          "linkLabel": "Visit site"
+        },
+        {
+          "title": "Entrepreneurship Awards",
+          "text": "Celebrating ICT and digital entrepreneurship excellence in Qatar with Qatar University.",
+          "label": "Recognition",
+          "image": "/media/programs/awards.jpg",
+          "url": "https://qatarentrepreneurshipawards.com/",
+          "linkLabel": "Visit site"
+        },
+        {
+          "title": "Go-To-Market: Qatar & GCC",
+          "text": "Structured market access connecting global tech scale-ups with GCC enterprises.",
+          "label": "Market entry",
+          "image": "/media/programs/gtm.jpg",
+          "url": "/programs/gtm",
+          "linkLabel": "Learn more"
+        }
+      ],
+      "looks": {
+        "all-items-image": {
+          "height": 158
+        }
+      }
+    },
+    {
+      "type": "events",
+      "eyebrow": "What's happening",
+      "heading": "Events",
+      "text": "Join us and be part of the innovation journey."
+    },
+    {
+      "type": "team",
+      "anchor": "team",
+      "eyebrow": "Leadership",
+      "heading": "**Operators**, engineers, and *investors*.",
+      "detail": false,
+      "link": {
+        "label": "Meet the full team",
+        "url": "/team"
+      },
+      "looks": {
+        "all-items-@box": {
+          "radius": 10,
+          "shadow": "strong"
+        }
+      }
+    },
+    {
+      "type": "news",
+      "theme": "dim",
+      "eyebrow": "News",
+      "heading": "Latest from *Risin*.",
+      "limit": 7,
+      "link": {
+        "label": "All insights",
+        "url": "/news"
+      },
+      "featured": true
+    },
+    {
+      "type": "cta",
+      "anchor": "apply",
+      "eyebrow": "Build with us",
+      "heading": "Ready to *co-build* or pitch our **team**?",
+      "text": "Whether you are a technical founder or an entrepreneur-in-residence ready to co-build, submit through our application form and our team will review it.",
+      "card": {
+        "label": "Applications",
+        "title": "Founder & Co-Founder Applications",
+        "text": "Doha, Qatar • Dubai, UAE • Bengaluru, India"
+      },
+      "buttons": [
+        {
+          "label": "Build With Us ",
+          "url": "/build-with-us",
+          "style": "primary"
+        }
+      ],
+      "theme": "lavender"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "slug": "about",
+  "navTitle": "About",
+  "seo": {
+    "title": "About — Risin Ventures",
+    "description": "A MENA and India focused venture studio and VC firm, and a subsidiary of Hyperthink Systems.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "About us",
+      "heading": "Building the future of *innovation & entrepreneurship*",
+      "text": "Risin Ventures is a MENA & India-focused venture studio and VC firm. We help exceptional founders build category-defining companies in AI, Fintech and Deep Tech."
+    },
+    {
+      "type": "split",
+      "eyebrow": "Our company",
+      "heading": "Working in Doha *since 2018*",
+      "text": "Risin Ventures helps top-quality startups, investors, and global businesses discover and engage with each other, blending platforms, practices, and people.\n\nWe support entrepreneurs through startup incubator and accelerator programs, training, mentorship, and connection to the regional and global tech innovation ecosystem. We create an environment that fosters innovation and collaboration.",
+      "image": "/media/photos/about-team.jpg",
+      "alt": "The Risin Ventures team",
+      "buttons": [
+        {
+          "label": "Meet the team",
+          "url": "/team",
+          "style": "outline"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "theme": "dim",
+      "eyebrow": "Our purpose",
+      "heading": "Vision & *mission*",
+      "columns": 2,
+      "items": [
+        {
+          "title": "Our vision",
+          "text": "To be the leading catalyst for deep tech innovation in the MENA region and beyond, creating impactful solutions that drive sustainable growth and technological advancement."
+        },
+        {
+          "title": "Our mission",
+          "text": "Fostering innovation, creating impactful solutions, and maintaining high standards of excellence. Through strategic collaborations and comprehensive support, we empower entrepreneurs to build a thriving tech ecosystem."
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Our advantage",
+      "heading": "Why choose *Risin Ventures*",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Deep Industry Expertise",
+          "text": "Decades of combined experience in building and scaling technology companies across MENA and India."
+        },
+        {
+          "title": "Hands-On Approach",
+          "text": "We don't just invest, we co-build. Our team works alongside founders to navigate challenges and accelerate growth."
+        },
+        {
+          "title": "Strategic Network",
+          "text": "Access to a curated network of investors, enterprises, and ecosystem partners across the GCC and beyond."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "keys": [
+        "startups",
+        "founders",
+        "partners",
+        "ventures"
+      ]
+    },
+    {
+      "type": "split",
+      "theme": "lavender",
+      "eyebrow": "Strategic heritage",
+      "heading": "Part of the *Hyperthink group*",
+      "text": "Risin Ventures is a proud subsidiary of Hyperthink Systems, a technology company with over a decade of expertise in delivering IT and engineering solutions worldwide.",
+      "points": [
+        "200+ people",
+        "Offices in 8 countries",
+        "100+ enterprise partners",
+        "15 years in GCC enterprise"
+      ],
+      "buttons": [
+        {
+          "label": "Visit Hyperthink Systems",
+          "url": "https://hyperthinksys.com/",
+          "style": "outline"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "eyebrow": "Explore more",
+      "heading": "Continue *your journey*",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Meet the team",
+          "text": "The people behind Risin Ventures.",
+          "url": "/team",
+          "linkLabel": "Explore"
+        },
+        {
+          "title": "Our partners",
+          "text": "Strategic partners powering our ecosystem.",
+          "url": "/partners",
+          "linkLabel": "Explore"
+        },
+        {
+          "title": "Our portfolio",
+          "text": "The ventures we build and back.",
+          "url": "/portfolio",
+          "linkLabel": "Explore"
+        }
+      ]
+    }
+  ]
+}

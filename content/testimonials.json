@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "name": "Muhammad Saad",
+      "role": "AIX participant",
+      "photo": "",
+      "hidden": false,
+      "quote": "The AIX Hackathon was a once in a lifetime experience I had only seen on the screen. From late night debugging to stage rehearsals, every moment required focus and teamwork. It reminded us that great things are built through perseverance."
+    },
+    {
+      "name": "Aishwarya Kannan",
+      "role": "AIX participant",
+      "photo": "",
+      "hidden": false,
+      "quote": "I'm extremely grateful to the AIX Hackathon mentors and organizers for their guidance, support, encouragement, and valuable lessons in teamwork, critical thinking, and meaningful AI innovation."
+    },
+    {
+      "name": "Tanesha Gnanasekaran",
+      "role": "AIX participant, UAE",
+      "photo": "",
+      "hidden": false,
+      "quote": "It was a great experience and I got to meet lots of people in AI in UAE. There are so many potential people in UAE that I met here. The organizers help make the whole process much easier."
+    },
+    {
+      "name": "Ahmed Khedr Elsheshtawy",
+      "role": "AIX participant",
+      "photo": "",
+      "hidden": false,
+      "quote": "Participating in the AIX Hackathon was a highlight of my university time. I gained valuable experience with AI applications and highly recommend this opportunity. Thanks to the organizers and mentors for the enriching experience."
+    },
+    {
+      "name": "Saalim Adesina",
+      "role": "",
+      "photo": "",
+      "hidden": true,
+      "quote": "We've had the pleasure of partnering with Zennial Pro through their subsidiary Smart Recruitz, and it's been a game-changer for our recruitment processes. Their AI-driven platform has significantly reduced our time-to-hire."
+    }
+  ]
+}

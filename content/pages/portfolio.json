@@ -1,0 +1,42 @@
+{
+  "slug": "portfolio",
+  "navTitle": "Portfolio",
+  "seo": {
+    "title": "Portfolio — Risin Ventures",
+    "description": "The Fintech, AI, Deep tech and marketplace ventures in the Risin Ventures portfolio.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Portfolio directory",
+      "heading": "Category-defining ventures from *day zero*.",
+      "text": "**High-conviction companies** originated in our studio across financial infrastructure, enterprise AI, and mobility.",
+      "figures": [
+        "ventures",
+        "raised",
+        "founders",
+        "startups"
+      ]
+    },
+    {
+      "type": "ventures",
+      "show": "all",
+      "filters": true
+    },
+    {
+      "type": "cta",
+      "heading": "Building a deep-tech venture in the GCC?",
+      "text": "Partner with our studio or pitch our team.",
+      "buttons": [
+        {
+          "label": "Build with us",
+          "url": "/build-with-us",
+          "style": "primary"
+        }
+      ],
+      "theme": "dim"
+    }
+  ]
+}

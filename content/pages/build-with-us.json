@@ -1,0 +1,310 @@
+{
+  "slug": "build-with-us",
+  "navTitle": "Build With Us",
+  "seo": {
+    "title": "Build With Us — Risin Ventures",
+    "description": "Apply to build with Risin Ventures as a founder, co-founder or corporate partner.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "form",
+      "anchor": "apply",
+      "name": "application",
+      "layout": "side",
+      "eyebrow": "Build with us",
+      "heading": "Build your company *with us*.",
+      "text": "We work with founders, future co-founders and companies across the GCC and India. Read the overview, then tell us what you want to build.",
+      "contact": true,
+      "offices": [
+        {
+          "title": "Dubai — GCC Hub",
+          "text": "DIFC Innovation Hub, Dubai, UAE"
+        },
+        {
+          "title": "Bengaluru — Engineering Pod",
+          "text": "Deep-Tech R&D & AIoT Center, Bengaluru, India"
+        }
+      ],
+      "submit": "Submit application",
+      "roles": [
+        "Founder Pitch",
+        "Co-Founder Residency",
+        "Corporate Studio"
+      ],
+      "fields": [
+        {
+          "name": "about-you",
+          "label": "About you",
+          "kind": "title",
+          "required": false
+        },
+        {
+          "name": "name",
+          "label": "Full name",
+          "kind": "text",
+          "required": true,
+          "placeholder": "Your name"
+        },
+        {
+          "name": "email",
+          "label": "Email address",
+          "kind": "email",
+          "required": true,
+          "placeholder": "you@example.com"
+        },
+        {
+          "name": "phone",
+          "label": "Phone number",
+          "kind": "tel",
+          "required": false,
+          "placeholder": "+974"
+        },
+        {
+          "name": "based",
+          "label": "Where are you based?",
+          "kind": "text",
+          "required": true,
+          "placeholder": "City and country"
+        },
+        {
+          "name": "link",
+          "label": "LinkedIn profile",
+          "kind": "url",
+          "required": true,
+          "placeholder": "https://linkedin.com/in/…",
+          "wide": true
+        },
+        {
+          "name": "background",
+          "label": "What is your background?",
+          "kind": "textarea",
+          "required": true,
+          "rows": 4,
+          "help": "Your work, your industry and anything you have built before.",
+          "roles": [
+            "Founder Pitch",
+            "Co-Founder Residency"
+          ]
+        },
+        {
+          "name": "about-venture",
+          "label": "Your venture",
+          "kind": "title",
+          "required": false,
+          "roles": [
+            "Founder Pitch"
+          ]
+        },
+        {
+          "name": "company",
+          "label": "Company or project name",
+          "kind": "text",
+          "required": true,
+          "roles": [
+            "Founder Pitch"
+          ],
+          "placeholder": "A working name is fine"
+        },
+        {
+          "name": "website",
+          "label": "Website or demo",
+          "kind": "url",
+          "required": false,
+          "roles": [
+            "Founder Pitch"
+          ],
+          "placeholder": "https://"
+        },
+        {
+          "name": "stage",
+          "label": "How far along are you?",
+          "kind": "pick",
+          "required": true,
+          "options": [
+            "Idea",
+            "Prototype",
+            "First users",
+            "Paying customers"
+          ],
+          "roles": [
+            "Founder Pitch"
+          ]
+        },
+        {
+          "name": "sector",
+          "label": "Which areas fit best?",
+          "kind": "picks",
+          "required": true,
+          "options": [
+            "Fintech",
+            "AI",
+            "Deep tech",
+            "IoT and smart city",
+            "Climate and sustainability",
+            "Other"
+          ],
+          "roles": [
+            "Founder Pitch",
+            "Co-Founder Residency"
+          ]
+        },
+        {
+          "name": "problem",
+          "label": "What problem are you solving, and for whom?",
+          "kind": "textarea",
+          "required": true,
+          "rows": 5,
+          "roles": [
+            "Founder Pitch"
+          ]
+        },
+        {
+          "name": "progress",
+          "label": "What have you done so far?",
+          "kind": "textarea",
+          "required": false,
+          "rows": 4,
+          "help": "Customers you spoke to, a product, pilots, revenue or partners.",
+          "roles": [
+            "Founder Pitch"
+          ]
+        },
+        {
+          "name": "team",
+          "label": "Who is on the team?",
+          "kind": "textarea",
+          "required": false,
+          "rows": 3,
+          "roles": [
+            "Founder Pitch"
+          ]
+        },
+        {
+          "name": "about-residency",
+          "label": "What you want to build",
+          "kind": "title",
+          "required": false,
+          "roles": [
+            "Co-Founder Residency"
+          ]
+        },
+        {
+          "name": "role-wanted",
+          "label": "What would you bring as a co-founder?",
+          "kind": "picks",
+          "required": true,
+          "options": [
+            "Product",
+            "Engineering",
+            "Sales and partnerships",
+            "Industry knowledge",
+            "Operations and finance"
+          ],
+          "roles": [
+            "Co-Founder Residency"
+          ]
+        },
+        {
+          "name": "idea",
+          "label": "Is there a problem or market you want to work on?",
+          "kind": "textarea",
+          "required": false,
+          "rows": 5,
+          "roles": [
+            "Co-Founder Residency"
+          ]
+        },
+        {
+          "name": "about-company",
+          "label": "Your company",
+          "kind": "title",
+          "required": false,
+          "roles": [
+            "Corporate Studio"
+          ]
+        },
+        {
+          "name": "organization",
+          "label": "Company or organization",
+          "kind": "text",
+          "required": true,
+          "roles": [
+            "Corporate Studio"
+          ]
+        },
+        {
+          "name": "position",
+          "label": "Your role there",
+          "kind": "text",
+          "required": true,
+          "roles": [
+            "Corporate Studio"
+          ]
+        },
+        {
+          "name": "mandate",
+          "label": "What problem or opportunity do you want to work on?",
+          "kind": "textarea",
+          "required": true,
+          "rows": 5,
+          "roles": [
+            "Corporate Studio"
+          ]
+        },
+        {
+          "name": "deck",
+          "label": "Pitch deck or other document",
+          "kind": "file",
+          "required": false,
+          "help": "PDF, up to 4 MB."
+        },
+        {
+          "name": "need",
+          "label": "What do you need most from Risin Ventures?",
+          "kind": "textarea",
+          "required": true,
+          "rows": 4
+        },
+        {
+          "name": "consent",
+          "label": "Risin Ventures may keep these details to review my application and contact me about it.",
+          "kind": "checkbox",
+          "required": true
+        }
+      ],
+      "send": "server",
+      "overviewTab": "Overview",
+      "formTab": "Application",
+      "start": "Start application",
+      "overview": [
+        {
+          "title": "Who we are",
+          "text": "Risin Ventures is a venture studio and VC firm working in fintech, AI and deep tech across Qatar, MENA and India. We work beside founders as a hands-on engineering and go-to-market team, from first idea to first customers."
+        },
+        {
+          "title": "Three ways to apply",
+          "text": "Pick the one that fits you best at the top of the application.",
+          "points": [
+            "**Founder Pitch:** you have an idea or a startup and want to build it with us.",
+            "**Co-Founder Residency:** you want to join a new venture as a co-founder.",
+            "**Corporate Studio:** your company has a problem worth building a new venture around."
+          ]
+        },
+        {
+          "title": "What we bring",
+          "points": [
+            "**Engineering:** AI, cloud and IoT teams that build the first product with you.",
+            "**Regulatory pathway:** licensing and compliance work with partner counsel.",
+            "**Go-to-market:** pilots and introductions to enterprise buyers in Qatar and the GCC."
+          ]
+        },
+        {
+          "title": "What we ask you",
+          "text": "A few details about you, then questions that match the way you apply. Short, honest answers work best. A pitch deck is optional and can be attached as a PDF."
+        }
+      ],
+      "thanks": "Thank you. Your application has reached the Risin team."
+    }
+  ]
+}

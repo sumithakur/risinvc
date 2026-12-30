@@ -1,0 +1,128 @@
+{
+  "slug": "programs/sustainova",
+  "navTitle": "Sustainova Challenge",
+  "seo": {
+    "title": "Sustainova Challenge — Risin Ventures",
+    "description": "A platform for sustainability-focused startups across the six GCC countries.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Programs / Sustainova Challenge",
+      "heading": "Sustainova *Challenge*",
+      "text": "Empowering innovations for a sustainable tomorrow. A platform for sustainability-focused startups across the Middle East to showcase technology and solutions that drive positive change.",
+      "buttons": [
+        {
+          "label": "Visit program website",
+          "url": "https://sustainovachallenge.com/",
+          "style": "primary"
+        },
+        {
+          "label": "Become a partner",
+          "url": "/contact?reason=partnership",
+          "style": "outline"
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "items": [
+        {
+          "value": "6",
+          "label": "GCC countries"
+        },
+        {
+          "value": "500+",
+          "label": "Applications"
+        },
+        {
+          "value": "20",
+          "label": "Finalists"
+        },
+        {
+          "value": "20+",
+          "label": "Speakers"
+        }
+      ]
+    },
+    {
+      "type": "photo",
+      "image": "/media/programs/sustainova-audience.jpg",
+      "alt": "Audience at the Sustainova Challenge"
+    },
+    {
+      "type": "split",
+      "eyebrow": "About Sustainova",
+      "heading": "Driving *sustainable development*",
+      "text": "Sustainova Challenge provides a platform for sustainability-focused startups in the Middle East to showcase their technology and solutions, enabling enterprises to contribute to sustainable development.\n\nThe platform recognizes groundbreaking startups, facilitates deals and enterprise connections, builds awareness, and supports the UN Sustainable Development Goals (SDGs).",
+      "points": [
+        "Aligned with the UN SDGs",
+        "Bahrain, Kuwait, Oman, Qatar, Saudi Arabia and the UAE"
+      ],
+      "image": "/media/programs/sustainova-demo.jpg",
+      "alt": "Startup exhibition at Sustainova"
+    },
+    {
+      "type": "cards",
+      "theme": "dim",
+      "eyebrow": "Why apply",
+      "heading": "Benefits for *startups*",
+      "columns": 4,
+      "items": [
+        {
+          "title": "Visibility",
+          "text": "Showcase your vision to sustainability activists, experts, enterprise stakeholders, and the VC community."
+        },
+        {
+          "title": "Networking",
+          "text": "Meet industry experts, investors, and visionary entrepreneurs to create powerful partnerships."
+        },
+        {
+          "title": "Investment",
+          "text": "Pitch innovative solutions to investors."
+        },
+        {
+          "title": "Recognition",
+          "text": "Gain recognition for groundbreaking sustainability solutions across the GCC."
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "eyebrow": "Process",
+      "heading": "How it *works*",
+      "items": [
+        {
+          "title": "Apply",
+          "text": "Submit your sustainability-focused startup application."
+        },
+        {
+          "title": "Pitch",
+          "text": "Present your ideas to industry veterans and experts."
+        },
+        {
+          "title": "Compete",
+          "text": "Compete against the best startups from across the region."
+        },
+        {
+          "title": "Win",
+          "text": "Gain recognition and partnership opportunities."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "heading": "Ready to make an impact?",
+      "text": "Join the movement towards a sustainable future and showcase your innovation.",
+      "buttons": [
+        {
+          "label": "Explore the challenge",
+          "url": "https://sustainovachallenge.com/",
+          "style": "primary"
+        }
+      ]
+    }
+  ]
+}

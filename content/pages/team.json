@@ -1,0 +1,49 @@
+{
+  "slug": "team",
+  "navTitle": "Team",
+  "seo": {
+    "title": "Team — Risin Ventures",
+    "description": "The operators, engineers and investors behind Risin Ventures.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "page",
+      "eyebrow": "Our team",
+      "heading": "Built by *operators*, backed by **institutional engineering**.",
+      "text": "Risin Ventures is a Doha-headquartered venture studio and VC firm focused on **Fintech, AI, and Deep Tech**. We combine deep regional market access across Qatar and the GCC with *disciplined venture creation*.",
+      "image": "/media/photos/west-bay.jpg",
+      "alt": "West Bay skyline in Doha",
+      "aside": {
+        "label": "Flagship hub",
+        "title": "Doha, Qatar",
+        "text": "Building Fintech, AI, and Deep Tech ventures across Qatar, the wider GCC, and India."
+      }
+    },
+    {
+      "type": "team",
+      "eyebrow": "Partners & leadership",
+      "heading": "*Leadership*",
+      "text": "**Founders choose partners, not firms.** Meet the operators leading studio origination and ecosystem architecture.",
+      "detail": true,
+      "flip": true,
+      "theme": "dim"
+    },
+    {
+      "type": "split",
+      "eyebrow": "Culture & careers",
+      "heading": "We are builders of *startups and communities*.",
+      "text": "At Risin, strategy meets engineering discipline, and we genuinely enjoy the craft of building from zero to one.",
+      "image": "/media/photos/team-work.jpg",
+      "alt": "Risin Ventures team and founders at a program",
+      "buttons": [
+        {
+          "label": "View open positions",
+          "url": "/careers",
+          "style": "primary"
+        }
+      ]
+    }
+  ]
+}
