@@ -37,6 +37,11 @@
       "children": []
     },
     {
+      "label": "Fund",
+      "url": "/fund",
+      "children": []
+    },
+    {
       "label": "Programs",
       "url": "/programs",
       "children": []

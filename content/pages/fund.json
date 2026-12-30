@@ -1,0 +1,18 @@
+{
+  "slug": "fund",
+  "navTitle": "Fund",
+  "seo": {
+    "title": "Fund — Risin Ventures",
+    "description": "Coming soon.",
+    "image": ""
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "size": "large",
+      "eyebrow": "Fund",
+      "heading": "Coming *soon*",
+      "image": "/media/photos/hero-bg.jpg"
+    }
+  ]
+}
