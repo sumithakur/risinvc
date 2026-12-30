@@ -561,6 +561,9 @@ function social(k, t) {
   return `<ul class="flex gap-gutter-sm">${list.map((n) => `<li><a ${k.attrs(s[n])} class="w-11 h-11 inline-flex items-center justify-center rounded border ${t.line} ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'} hover:border-light-primary" aria-label="Risin Ventures on ${label[n]}">${icons[n]('w-5 h-5')}</a></li>`).join('')}</ul>`;
 }
 
+/** Where a story opens: its own page here, or another website such as LinkedIn when it has a link. */
+export const storyUrl = (item, base = '/news') => (item.link && isExternal(safeUrl(item.link)) ? safeUrl(item.link) : `${base}/${item.slug}`);
+
 export const sortedNews = (ctx) =>
   ctx.news.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden && x.slug).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
