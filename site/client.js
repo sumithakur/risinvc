@@ -256,25 +256,16 @@
         });
         ['pointerup', 'pointercancel'].forEach((n) => box.addEventListener(n, (e) => { if (dragged && e.pointerType !== 'mouse') hold(false); from = null; }));
         box.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+        // A card reached with the keyboard may have moved out of view, so bring it back.
+        box.addEventListener('focusin', (e) => {
+          const card = [...box.querySelector('.run').children].find((x) => x.contains(e.target));
+          if (!card || !e.target.matches(':focus-visible')) return;
+          box.scrollLeft = 0;
+          find().shift(card.getBoundingClientRect().left - box.getBoundingClientRect().left - box.clientWidth * 0.08);
+        });
         // Filter buttons hide cards, so the loop is made again without them.
         new MutationObserver((l) => { if (l.some((m) => !m.target.dataset.copy)) build(box); }).observe(box, { subtree: true, attributeFilter: ['hidden'] });
       });
-
-      const glide = (n) => {
-        const { box, shift, first } = runs[0];
-        const far = n * (first[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(box.querySelector('.run')).columnGap) || 0));
-        const began = performance.now();
-        let done = 0;
-        const step = (now) => { const p = Math.min(1, (now - began) / 550), to = far * (1 - (1 - p) ** 3); shift(to - done); done = to; if (p < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
-      };
-      if (!group.hasAttribute('data-arrows')) return;
-      const bar = document.createElement('div');
-      bar.className = 'pill';
-      const back = round('Previous', svg('M15 6l-6 6 6 6')), next = round('Next', svg('M9 6l6 6-6 6'));
-      back.addEventListener('click', () => glide(-1)); next.addEventListener('click', () => glide(1));
-      bar.append(back, next);
-      group.append(bar);
     });
   }
 

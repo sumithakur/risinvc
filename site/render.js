@@ -146,7 +146,7 @@ const backdrop = (s, k, opacity = 'opacity-75') =>
 /** A grid of cards, or a carousel when the editor asks for one. The script adds its buttons. */
 const deck = (s, t, grid, html, { tag = 'div', per = 3, attrs = '', style = '' } = {}) =>
   s.layout === 'moving'
-    ? `<div class="loops${t.dark ? ' on-dark' : ''}" data-loops="the cards" data-arrows><div class="loop cards" data-loop="32"><${tag} class="run items-stretch"${style ? ` style="${style}"` : ''}${attrs}>${html}</${tag}></div></div>`
+    ? `<div class="loops${t.dark ? ' on-dark' : ''}" data-loops><div class="loop cards" data-loop="32"><${tag} class="run items-stretch"${style ? ` style="${style}"` : ''}${attrs}>${html}</${tag}></div></div>`
   : s.layout === 'carousel'
     ? `<div data-carousel${s.autoplay ? ' data-auto' : ''}${t.dark ? ' class="on-dark"' : ''}><${tag} class="track items-stretch" style="--per:${per}${style ? `;${style}` : ''}"${attrs}>${html}</${tag}></div>`
     : `<${tag} class="${grid}"${style ? ` style="${style}"` : ''}${attrs}>${html}</${tag}>`;
@@ -276,7 +276,7 @@ const sections = {
       const cover = whole && !k.ctx.edit ? `<a ${k.attrs(s.link.url)} class="absolute inset-0 z-10"${s.link.label ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="${esc(plain(s.heading) || 'Partners')}"`}></a>` : '';
       return `<section${s._attrs} class="${s._band} ${compact ? 'band-sm' : 'band'} relative" data-hold>${cover}${stack(
         header(s, t, k, p),
-        `<div class="loops${s.grey ? ' grey' : ''}${t.dark ? ' on-dark' : ''}" data-loops="the logos">${rows}</div>`
+        `<div class="loops${s.grey ? ' grey' : ''}${t.dark ? ' on-dark' : ''}" data-loops>${rows}</div>`
       )}</section>`;
     }
     const cols = list.length === 6 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' : list.length <= 5 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6';
