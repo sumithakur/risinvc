@@ -468,7 +468,7 @@ function ready() {
     if (!e.isTrusted || e.target.closest('.rt,.rt-add')) return;
     const link = e.target.closest('a,button[type="submit"]');
     if (link) e.preventDefault();
-    if (e.target.closest('[data-menu],summary,[data-filter],.rail-bar,.round')) return;
+    if (e.target.closest('[data-menu],summary,[data-filter],.pill,.round')) return;
     const spot = e.target.closest('[data-edit]');
     if (spot) return follow(spot.dataset.edit);
     const section = e.target.closest('[data-section]');

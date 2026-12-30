@@ -91,6 +91,7 @@ function field(f, file, path, value, parent) {
     case 'choice': return wrap(f, choice(at, f.options, value ?? f.options[0][0], (v) => edit(file, () => put(file, path, v === '' ? undefined : v))), id);
     case 'colour': return wrap(f, colour(at, value, f.fallback || hexOf(f.now), set, () => edit(file, () => put(file, path, undefined))), id);
     case 'group-choice': return wrap(f, choice(at, (state.work['content/partners.json']?.groups || []).map((g) => [g.key, `${g.title} (${g.items.length})`]), value, (v) => edit(file, () => put(file, path, v))), id);
+    case 'groups': return h('div', { class: 'field' }, h('span', { class: 'label' }, f.label), h('div', { class: 'checks' }, (state.work['content/partners.json']?.groups || []).filter((g) => g.key !== parent?.group).map((g) => h('label', {}, h('input', { type: 'checkbox', checked: (value || []).includes(g.key), onchange: (e) => edit(file, () => put(file, path, e.target.checked ? [...(value || []), g.key] : value.filter((x) => x !== g.key))) }), g.title))));
     case 'figures': return figures(f, file, path, value || []);
     case 'link': return wrap(f, link(at, value, set), id);
     case 'slug': return wrap(f, h('div', { class: 'prefix' }, h('span', {}, f.prefix), h('input', { ...at, value: value ?? '', onchange: (e) => { const v = slugify(e.target.value) || value; e.target.value = v; set(v); } })), id);

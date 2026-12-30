@@ -159,10 +159,8 @@
     all('[data-carousel]').forEach((box) => {
       const track = box.querySelector('.track');
       const bar = document.createElement('div');
-      bar.className = 'rail-bar';
-      bar.innerHTML = '<div class="rail-line" aria-hidden="true"><span></span></div>';
-      const fill = bar.querySelector('span');
-      const back = round('Previous', svg('M19 12H5M11 6l-6 6 6 6')), next = round('Next', svg('M5 12h14M13 6l6 6-6 6'));
+      bar.className = 'rail-bar pill';
+      const back = round('Previous', svg('M15 6l-6 6 6 6')), next = round('Next', svg('M9 6l6 6-6 6'));
       const room = () => track.scrollWidth - track.clientWidth;
       const go = (n) => {
         const card = [...track.children].find((x) => !x.hidden);
@@ -172,7 +170,6 @@
         const max = room();
         bar.hidden = max < 4;
         back.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft > max - 4;
-        fill.style.transform = `scaleX(${Math.min(1, (track.scrollLeft + track.clientWidth) / track.scrollWidth)})`;
       };
       back.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
       if (box.hasAttribute('data-auto') && !calm.matches) {
@@ -196,29 +193,83 @@
     });
   }
 
-  function strips() {
+  /** Rows that glide past slowly and never end. They rest under the mouse, and can be dragged. */
+  function loops() {
     if (calm.matches) return;
-    all('[data-strip]').forEach((box) => {
-      const list = box.querySelector('ul');
-      const first = [...list.children];
-      if (!first.length) return;
-      const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
-      const width = list.scrollWidth + gap;
-      const copies = Math.ceil(2600 / width);
-      for (let i = 0; i < copies; i++) first.forEach((x) => {
-        const c = x.cloneNode(true);
-        c.setAttribute('aria-hidden', 'true');
-        all('a', c).forEach((a) => { a.tabIndex = -1; });
-        all('img', c).forEach((m) => { m.loading = 'eager'; });
-        list.append(c);
+    all('[data-loops]').forEach((group) => {
+      const runs = [];
+      let held = false, stopped = false;
+      const apply = () => runs.forEach((r) => (held || stopped ? r.move.pause() : r.move.play()));
+      const hold = (v) => { held = v; apply(); };
+      const build = (box) => {
+        const run = box.querySelector('.run');
+        const first = [...run.children].filter((x) => !x.hidden && !x.dataset.copy);
+        if (!first.length) return;
+        [...run.children].filter((x) => x.dataset.copy).forEach((x) => x.remove());
+        box.classList.add('on');
+        const gap = parseFloat(getComputedStyle(run).columnGap) || 0;
+        const width = first.reduce((n, x) => n + x.getBoundingClientRect().width + gap, 0);
+        const copies = Math.ceil(Math.max(box.clientWidth, 400) / width);
+        for (let i = 0; i < copies; i++) first.forEach((x) => {
+          const c = x.cloneNode(true);
+          c.dataset.copy = '1';
+          c.setAttribute('aria-hidden', 'true');
+          [c, ...all('a,button', c)].forEach((a) => { if (a.matches('a,button')) a.tabIndex = -1; });
+          all('img', c).forEach((m) => { m.loading = 'eager'; });
+          run.append(c);
+        });
+        const back = box.hasAttribute('data-back'), speed = Number(box.dataset.loop) || 30;
+        const ends = [{ transform: 'translateX(0)' }, { transform: `translateX(${-width}px)` }];
+        const time = (width / speed) * 1000;
+        const move = run.animate(back ? ends.reverse() : ends, { duration: time, iterations: Infinity });
+        const shift = (px) => { const at = (move.currentTime || 0) + ((back ? -px : px) / speed) * 1000; move.currentTime = ((at % time) + time) % time; };
+        const old = runs.find((r) => r.box === box);
+        if (old) { old.move.cancel(); Object.assign(old, { move, shift, first }); } else runs.push({ box, move, shift, first });
+        apply();
+      };
+      const rows = all('[data-loop]', group);
+      rows.forEach(build);
+      if (!runs.length) return;
+      const area = group.closest('[data-hold]') || group;
+      area.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(true); });
+      area.addEventListener('pointerleave', () => hold(false));
+      area.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) hold(true); });
+      area.addEventListener('focusout', () => hold(false));
+
+      rows.forEach((box) => {
+        const find = () => runs.find((r) => r.box === box);
+        let from = null, dragged = false;
+        box.addEventListener('dragstart', (e) => e.preventDefault());
+        box.addEventListener('pointerdown', (e) => { if (e.button === 0) { from = e.clientX; dragged = false; } });
+        box.addEventListener('pointermove', (e) => {
+          if (from === null) return;
+          if (!dragged && Math.abs(e.clientX - from) < 6) return;
+          if (!dragged) { dragged = true; box.setPointerCapture(e.pointerId); hold(true); }
+          find().shift(from - e.clientX); from = e.clientX;
+        });
+        ['pointerup', 'pointercancel'].forEach((n) => box.addEventListener(n, (e) => { if (dragged && e.pointerType !== 'mouse') hold(false); from = null; }));
+        box.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+        // Filter buttons hide cards, so the loop is made again without them.
+        new MutationObserver((l) => { if (l.some((m) => !m.target.dataset.copy)) build(box); }).observe(box, { subtree: true, attributeFilter: ['hidden'] });
       });
-      box.style.setProperty('--loop', `${width}px`);
-      box.style.setProperty('--time', `${Math.round(width / 45)}s`);
-      box.classList.add('moving');
+
+      const glide = (n) => {
+        const { box, shift, first } = runs[0];
+        const far = n * (first[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(box.querySelector('.run')).columnGap) || 0));
+        const began = performance.now();
+        let done = 0;
+        const step = (now) => { const p = Math.min(1, (now - began) / 550), to = far * (1 - (1 - p) ** 3); shift(to - done); done = to; if (p < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      };
       const bar = document.createElement('div');
-      bar.className = 'rail-bar';
-      bar.append(pauser('the moving logos', (v) => box.classList.toggle('stopped', v)));
-      box.append(bar);
+      bar.className = 'pill';
+      const pause = pauser(group.dataset.loops, (v) => { stopped = v; apply(); });
+      if (group.hasAttribute('data-arrows')) {
+        const back = round('Previous', svg('M15 6l-6 6 6 6')), next = round('Next', svg('M9 6l6 6-6 6'));
+        back.addEventListener('click', () => glide(-1)); next.addEventListener('click', () => glide(1));
+        bar.append(back, pause, next);
+      } else bar.append(pause);
+      group.append(bar);
     });
   }
 
@@ -253,8 +304,8 @@
     const out = [];
     all('.shell', section).forEach((shell) => {
       [...shell.children].forEach((c) => {
-        const list = [c, ...c.children, ...all(':scope > * > dl, :scope > * > ul', c)].find((x) => x.matches('.grid,ul,ol,dl') && !x.matches('.track,[role="tabpanel"]') && x.children.length > 1);
-        if (!list || c.matches('[role="tabpanel"],[data-strip],[data-tabs]')) { if (!c.hidden) out.push(c); return; }
+        const list = [c, ...c.children, ...all(':scope > * > dl, :scope > * > ul', c)].find((x) => x.matches('.grid,ul,ol,dl') && !x.matches('.track,.run,[role="tabpanel"]') && x.children.length > 1);
+        if (!list || c.matches('[role="tabpanel"],[data-loops],[data-tabs]')) { if (!c.hidden) out.push(c); return; }
         if (list !== c) [...c.children].filter((x) => x !== list && !x.contains(list)).forEach((x) => out.push(x));
         out.push(...list.children);
       });
@@ -340,7 +391,7 @@
     set();
   }
 
-  const start = () => { timers.forEach(clearInterval); timers = []; menu(); tabs(); filters(); forms(); carousels(); strips(); slides(); };
+  const start = () => { timers.forEach(clearInterval); timers = []; menu(); tabs(); filters(); forms(); carousels(); loops(); slides(); };
   start();
   parallax();
   stickyShadow();

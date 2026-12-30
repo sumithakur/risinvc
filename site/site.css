@@ -78,10 +78,11 @@
 .track > * { flex: 0 0 min(86%, 420px); scroll-snap-align: start; min-width: 0; }
 @media (min-width: 768px) { .track > * { flex-basis: calc((100% - var(--gap)) / 2); } }
 @media (min-width: 1280px) { .track > * { flex-basis: calc((100% - var(--gap) * (var(--per, 3) - 1)) / var(--per, 3)); } }
-.rail-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-.rail-line { flex: 1; height: 2px; margin-right: 16px; background: rgb(var(--highlight) / 0.2); overflow: hidden; }
-.rail-line span { display: block; height: 100%; width: 100%; transform-origin: left; background: rgb(var(--accent)); transition: transform 300ms ease-out; }
-.on-dark .rail-line span { background: rgb(var(--highlight-soft)); }
+/* Small floating controls under a carousel or loop */
+.pill { display: flex; width: max-content; align-items: center; gap: 2px; margin: 18px auto 0; padding: 3px; border-radius: 999px; background: rgb(var(--tint-strong)); position: relative; z-index: 20; }
+.on-dark .pill { background: rgb(255 255 255 / 0.1); }
+.pill .round { border: 0; border-radius: 999px; }
+.pill .round svg { width: 18px; height: 18px; }
 .round { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid currentColor; border-radius: var(--r-btn); color: rgb(var(--primary)); background: transparent; transition: background-color 150ms, opacity 150ms; }
 .on-dark .round, .round.over-photo { color: #fff; }
 .round:hover:not(:disabled) { background: rgb(var(--highlight) / 0.14); }
@@ -95,15 +96,25 @@
 .block > a.btn, .block > div > a.btn { max-width: 100%; }
 .empty-block { border: 1px dashed currentColor; border-radius: var(--r-md); padding: 24px; min-height: 84px; display: flex; align-items: center; justify-content: center; text-align: center; font: 500 14px/1.4 var(--font-body); opacity: 0.6; }
 
-/* Moving strip of logos */
-.strip { overflow-x: auto; scrollbar-width: none; }
-.strip::-webkit-scrollbar { display: none; }
-.strip ul { display: flex; width: max-content; gap: 16px; }
-.strip li { flex: none; width: clamp(150px, 14vw, 220px); }
-.strip.moving { overflow: hidden; }
-.strip.moving ul { animation: strip var(--time, 40s) linear infinite; }
-.strip.moving:hover ul, .strip.moving:focus-within ul, .strip.stopped ul { animation-play-state: paused; }
-@keyframes strip { to { transform: translateX(calc(-1 * var(--loop, 50%))); } }
+/* Endless loops. Without the script, or with less motion, they are plain rows. */
+.loop { overflow-x: auto; scrollbar-width: none; touch-action: pan-y; }
+.loop::-webkit-scrollbar { display: none; }
+.loop.on { overflow: hidden; cursor: grab; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.loop.on:active { cursor: grabbing; }
+.run { display: flex; width: max-content; gap: 16px; }
+.loop.on .run { will-change: transform; user-select: none; }
+.loop.cards { padding-block: 10px; margin-block: -10px; }
+.loop.cards .run > * { flex: none; width: min(78vw, calc(288px * (0.5 + 0.5 * var(--k, 1)))); }
+.loop.logos .run { gap: clamp(28px, 3.2vw, 52px); }
+.loop.logos:not(.on) { overflow: visible; }
+.loop.logos:not(.on) .run { flex-wrap: wrap; width: auto; }
+.loops { display: flex; flex-direction: column; gap: clamp(14px, 1.6vw, 22px); }
+.logo-cell { flex: none; width: clamp(92px, 8vw, 124px); height: clamp(38px, 3.4vw, 48px); display: flex; align-items: center; justify-content: center; }
+.logo-cell a { display: contents; }
+/* Blended as a whole row: a moving row is its own layer, so its pictures cannot blend one by one. */
+.grey .logo-cell img { filter: grayscale(1) contrast(1.05); }
+.grey:not(.on-dark) .loop { mix-blend-mode: multiply; }
+.on-dark .logo-cell { background: #fff; border-radius: var(--r-md); padding: 6px 10px; }
 
 /* Pictures that change behind the page opening */
 .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1600ms ease-in-out; }
@@ -111,7 +122,7 @@
 
 /* Parts below the screen wait for the visitor to reach them. Only the script adds this. */
 .wait { opacity: 0; }
-@media print { .wait { opacity: 1; } .track, .strip { flex-wrap: wrap; overflow: visible; } }
+@media print { .wait { opacity: 1; }   .track, .run { flex-wrap: wrap; overflow: visible; } }
 
 /* Page opening */
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
@@ -137,6 +148,6 @@
   html { scroll-behavior: auto; }
   .lift, .lift:hover, .lift:hover .zoom, .btn svg, .more svg, [data-parallax] { transform: none !important; transition: none !important; }
   .slide { transition: none; }
-  .enter > *, .strip ul { animation: none !important; }
+    .enter > * { animation: none !important; }
   .loader { display: none !important; }
 }

@@ -145,7 +145,9 @@ const backdrop = (s, k, opacity = 'opacity-75') =>
 
 /** A grid of cards, or a carousel when the editor asks for one. The script adds its buttons. */
 const deck = (s, t, grid, html, { tag = 'div', per = 3, attrs = '', style = '' } = {}) =>
-  s.layout === 'carousel'
+  s.layout === 'moving'
+    ? `<div class="loops${t.dark ? ' on-dark' : ''}" data-loops="the cards" data-arrows><div class="loop cards" data-loop="32"><${tag} class="run items-stretch"${style ? ` style="${style}"` : ''}${attrs}>${html}</${tag}></div></div>`
+  : s.layout === 'carousel'
     ? `<div data-carousel${s.autoplay ? ' data-auto' : ''}${t.dark ? ' class="on-dark"' : ''}><${tag} class="track items-stretch" style="--per:${per}${style ? `;${style}` : ''}"${attrs}>${html}</${tag}></div>`
     : `<${tag} class="${grid}"${style ? ` style="${style}"` : ''}${attrs}>${html}</${tag}>`;
 
@@ -248,22 +250,44 @@ const sections = {
   },
 
   logos(s, k, p, t) {
-    const gi = k.ctx.groups.findIndex((g) => g.key === s.group);
-    const all = gi < 0 ? [] : k.ctx.groups[gi].items || [];
-    const list = all.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
+    // The main group first, then any extra groups. A partner in two groups shows once.
+    const seen = new Set();
+    const list = [s.group, ...(s.layout === 'moving' ? s.more || [] : [])].flatMap((key) => {
+      const gi = k.ctx.groups.findIndex((g) => g.key === key);
+      return gi < 0 ? [] : (k.ctx.groups[gi].items || []).map((x, i) => ({ ...x, i, gi }));
+    }).filter((x) => {
+      if (x.hidden) return false;
+      const names = [x.name, x.name.match(/\(([A-Z]{3,})\)/)?.[1]].filter(Boolean);
+      const again = names.some((n) => seen.has(n));
+      names.forEach((n) => seen.add(n));
+      return !again;
+    });
+    const at = (x) => k.ed(`groups.${x.gi}.items.${x.i}.name`, 'content/partners.json');
     const compact = s.size === 'compact';
+    const picture = (x, cls) => (x.logo
+      ? `<img src="${k.src(x.logo)}" alt="${esc(x.name)}" class="${cls}" loading="lazy" decoding="async">`
+      : `<span class="font-body text-title-md text-light-on-surface text-center">${esc(x.name)}</span>`);
+    if (s.layout === 'moving') {
+      const n = Math.min(3, Math.max(1, Number(s.rows) || 1), Math.max(1, Math.floor(list.length / 5)));
+      const whole = s.whole && safeUrl(s.link?.url);
+      const cell = (x) => { const pic = picture(x, 'max-h-full max-w-full w-auto object-contain'); return `<li class="logo-cell"${at(x)}>${x.url && !whole ? `<a ${k.attrs(x.url)}>${pic}</a>` : pic}</li>`; };
+      const rows = Array.from({ length: n }, (_, r) => `<div class="loop logos" data-loop="24"${r % 2 ? ' data-back' : ''}><ul class="run">${list.filter((x, i) => i % n === r).map(cell).join('')}</ul></div>`).join('');
+      // One link over the whole section. The editor leaves it out, so everything stays clickable there.
+      const cover = whole && !k.ctx.edit ? `<a ${k.attrs(s.link.url)} class="absolute inset-0 z-10"${s.link.label ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="${esc(plain(s.heading) || 'Partners')}"`}></a>` : '';
+      return `<section${s._attrs} class="${s._band} ${compact ? 'band-sm' : 'band'} relative" data-hold>${cover}${stack(
+        header(s, t, k, p),
+        `<div class="loops${s.grey ? ' grey' : ''}${t.dark ? ' on-dark' : ''}" data-loops="the logos">${rows}</div>`
+      )}</section>`;
+    }
     const cols = list.length === 6 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' : list.length <= 5 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6';
     const tile = (x) => {
-      const inner = x.logo
-        ? `<img src="${k.src(x.logo)}" alt="${esc(x.name)}" class="max-h-14 md:max-h-16 w-auto max-w-full" loading="lazy" decoding="async">`
-        : `<span class="font-body text-title-md text-light-on-surface text-center">${esc(x.name)}</span>`;
-      const at = k.ed(`groups.${gi}.items.${x.i}.name`, 'content/partners.json');
+      const inner = picture(x, 'max-h-14 md:max-h-16 w-auto max-w-full');
       const cls = `tile ${compact ? 'h-24' : 'h-28 md:h-32'} p-gutter-md`;
-      return x.url ? `<li><a ${k.attrs(x.url)} class="${cls} hover:border-light-primary"${at}>${inner}</a></li>` : `<li class="${cls}"${at}>${inner}</li>`;
+      return x.url ? `<li><a ${k.attrs(x.url)} class="${cls} hover:border-light-primary"${at(x)}>${inner}</a></li>` : `<li class="${cls}"${at(x)}>${inner}</li>`;
     };
     return `<section${s._attrs} class="${s._band} ${compact ? 'band-sm' : 'band'}">${stack(
       header(s, t, k, p),
-      s.layout === 'moving' ? `<div class="strip${t.dark ? ' on-dark' : ''}" data-strip><ul>${list.map(tile).join('')}</ul></div>` : deck(s, t, `grid ${cols} gap-gutter-sm md:gap-gutter-md`, list.map(tile).join(''), { tag: 'ul', per: 5 })
+      deck(s, t, `grid ${cols} gap-gutter-sm md:gap-gutter-md`, list.map(tile).join(''), { tag: 'ul', per: 5 })
     )}</section>`;
   },
 
