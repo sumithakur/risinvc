@@ -19,6 +19,8 @@ process.env.EDITOR_LOCAL_STORE ||= path.join(root, '.editor-data');
 
 const { default: api } = await import('../netlify/functions/editor.mjs');
 const { default: submit } = await import('../netlify/functions/submit.mjs');
+const { default: apply } = await import('../netlify/functions/apply.mjs');
+const forms = { '/forms/article': submit, '/forms/application': apply };
 const dist = path.join(root, 'dist');
 const port = Number(process.env.PORT || 8888);
 const host = process.env.HOST || '127.0.0.1';
@@ -76,7 +78,7 @@ const server = http.createServer(async (req, res) => {
     const scheme = proxy ? String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() : 'http';
     const ip = proxy ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress : req.socket.remoteAddress;
     const url = new URL(req.url, `${scheme}://${req.headers.host || 'localhost'}`);
-    if (url.pathname.startsWith('/api/') || url.pathname === '/forms/article') {
+    if (url.pathname.startsWith('/api/') || forms[url.pathname]) {
       const chunks = [];
       let size = 0;
       for await (const c of req) {
@@ -85,7 +87,7 @@ const server = http.createServer(async (req, res) => {
         chunks.push(c);
       }
       const body = ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks);
-      const answer = await (url.pathname === '/forms/article' ? submit : api)(new Request(url, { method: req.method, headers: req.headers, body }), { ip });
+      const answer = await (forms[url.pathname] || api)(new Request(url, { method: req.method, headers: req.headers, body }), { ip });
       res.writeHead(answer.status, { ...common, ...Object.fromEntries(answer.headers) });
       res.end(Buffer.from(await answer.arrayBuffer()));
       if (live && answer.ok && req.method === 'POST' && (url.pathname === '/api/publish' || answer.headers.get('x-published'))) rebuild();

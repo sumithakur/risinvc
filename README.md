@@ -38,6 +38,15 @@ Open `/admin` on the website and sign in.
 - Limits against spam are in `netlify/lib/submissions.mjs`: 5 articles a day from one visitor, 40 a day in total, 100 waiting. Netlify also stops more than 10 tries a minute from one visitor.
 - Nobody is told by email when an article arrives. The number beside **Submitted articles** in the editor shows how many are waiting.
 
+## Applications from founders
+
+- The page `/build-with-us` has two tabs, **Overview** and **Application**. `/build-with-us#application` opens the form directly. Both are edited like any other section: the parts of the overview, the names of the tabs, and every question, including which type of application sees it.
+- Applications arrive under **Lists → Applications**, with any PDF. They can be read, archived, deleted, answered by email and downloaded as a spreadsheet.
+- They are kept in the private store (Netlify Blobs, or `.editor-data` on our own server), never in this repository. A preview has its own list, which does not move to the live site.
+- Limits are in `netlify/lib/applications.mjs`: 5 a day from one visitor, 60 a day in total, 4 MB of PDF files each.
+- Nobody is told by email. The number beside **Applications** shows how many are new.
+- Any form can send its answers there: open the form section and set **Answers go to**. It needs a question for the name and one for the email.
+
 ## Setting up the editor
 
 Set these environment variables. On Netlify they are under **Project configuration → Environment variables**; deploy once afterwards. On our own server, put them in a `.env` file.
@@ -58,12 +67,12 @@ Never put passwords or tokens in this repository.
 
 ## Forms
 
-Forms are ready and waiting for a backend. In the editor, open **Whole site → Forms** and enter the address of the form service. Until then, forms open the visitor's email app with the answers filled in.
+This is about the forms that do not send their answers to the editor, such as the one on the Contact page. They are ready and waiting for a backend. In the editor, open **Whole site → Forms** and enter the address of the form service. Until then, forms open the visitor's email app with the answers filled in.
 
 Each form sends one `POST` request with JSON, for example:
 
 ```json
-{ "form": "application", "page": "/build-with-us", "role": "Founder Pitch", "name": "…", "email": "…", "company": "…", "link": "…", "summary": "…" }
+{ "form": "contact", "page": "/contact", "name": "…", "email": "…", "phone": "…", "company": "…", "reason": "…", "message": "…" }
 ```
 
 - Answer with any `2xx` status when the message is stored. The visitor then sees the thank-you message.

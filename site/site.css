@@ -37,6 +37,17 @@
   .more { @apply inline-flex items-center gap-gutter-sm min-h-[44px] font-body text-label-lg; }
   .eyebrow { @apply font-mono text-mono-label uppercase; }
   .field { @apply form-input w-full min-h-[48px] px-gutter-md py-3 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-[16px] leading-6 focus:border-light-primary focus:ring-1 focus:ring-light-primary; }
+  /* Answers to pick, shown as buttons. The real inputs stay reachable by keyboard and screen reader. */
+  .choice { @apply relative inline-flex; }
+  .choice input { @apply absolute inset-0 w-full h-full m-0 opacity-0 cursor-pointer; }
+  .choice span { @apply inline-flex items-center min-h-[44px] px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface font-body text-body-md text-light-on-surface transition-colors duration-150; }
+  .choice:hover span { @apply border-light-primary; }
+  .choice input:checked + span { @apply bg-light-primary border-light-primary text-light-on-primary; }
+  .choice input:focus-visible + span { @apply ring-2 ring-light-primary ring-offset-2; }
+  .upload { @apply w-full p-gutter-md rounded border border-dashed border-light-outline-variant bg-light-surface-dim font-body text-body-md text-light-on-surface-variant cursor-pointer hover:border-light-primary; }
+  .upload::file-selector-button { @apply min-h-[44px] mr-gutter-md px-gutter-md rounded border border-solid border-light-primary bg-light-surface text-light-primary font-body text-label-lg cursor-pointer; }
+  .line-tab { @apply min-h-[48px] -mb-px border-b-2 border-transparent font-body text-title-md transition-colors duration-150 opacity-70 hover:opacity-100; }
+  .line-tab[aria-selected="true"] { @apply border-brand-oxblood opacity-100; }
   .card { @apply rounded-md border transition-colors duration-150; }
   /* Small cards. --k is the card size chosen in the editor. */
   .compact { padding: calc(20px * var(--k, 1)); gap: calc(12px * var(--k, 1)); }

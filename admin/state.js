@@ -2,7 +2,7 @@
 import { clone, getAt, setAt, toast } from './dom.js';
 
 export const state = {
-  submitted: 0, user: null, weak: false, branch: '', production: true,
+  submitted: 0, applied: 0, user: null, weak: false, branch: '', production: true,
   commit: '', live: {}, work: {}, revs: {}, drafted: new Set(), media: [], draftMedia: {}, words: [], imports: null,
   saving: 'saved', undo: [], redo: [],
 };
@@ -25,6 +25,7 @@ export async function load() {
   state.words = d.words;
   state.imports = d.imports || null;
   state.submitted = d.submitted || 0;
+  state.applied = d.applied || 0;
   state.media = d.media;
   state.draftMedia = d.draft.media || {};
   state.work = {}; state.revs = {}; state.drafted = new Set(); state.bases = {}; state.undo = []; state.redo = [];

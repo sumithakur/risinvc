@@ -7,6 +7,7 @@ import { branchName, content, withNewPosts, IMPORTS, NEWS } from '../lib/content
 import { importPosts } from '../lib/importer.mjs';
 import { readSource } from '../lib/feeds.mjs';
 import * as submissions from '../lib/submissions.mjs';
+import * as applications from '../lib/applications.mjs';
 
 export const config = { path: '/api/*' };
 
@@ -40,10 +41,10 @@ async function health(store, branch) {
 
 const routes = {
   async 'GET content'({ store, branch }) {
-    const [live, draft, words, imports, submitted] = await Promise.all([content(store, branch), store.getJSON('draft'), store.getJSON('words'), store.getJSON('imports'), submissions.waiting(store).catch(() => 0)]);
+    const [live, draft, words, imports, submitted, applied] = await Promise.all([content(store, branch), store.getJSON('draft'), store.getJSON('words'), store.getJSON('imports'), submissions.waiting(store).catch(() => 0), applications.waiting(store).catch(() => 0)]);
     const d = draft.value || emptyDraft();
     if (d.files[NEWS]) d.files[NEWS] = await withNewPosts(d.files[NEWS], live.files[NEWS]);
-    return json({ ...live, files: editable(live.files), draft: d, words: words.value?.list || [], imports: imports.value, submitted });
+    return json({ ...live, files: editable(live.files), draft: d, words: words.value?.list || [], imports: imports.value, submitted, applied });
   },
 
   /** Saves edits to the shared draft. Nothing here touches the website. */
@@ -172,6 +173,16 @@ const routes = {
   async 'POST reject'({ request, store }) { await submissions.reject(store, (await request.json()).id); return json({ ok: true }); },
   async 'POST restore'({ request, store }) { await submissions.bringBack(store, (await request.json()).id); return json({ ok: true }); },
   async 'POST approve'({ request, store, branch, user }) { return json(await submissions.publishOne(store, branch, await request.json(), user), 200, { 'X-Published': '1' }); },
+
+  // Applications sent in through the “Build with us” page.
+  async 'GET applications'({ store }) { return json(await applications.listAll(store)); },
+  async 'POST application'({ request, store }) { const { id, to } = await request.json(); return json(await applications.move(store, id, to)); },
+  async 'DELETE application'({ store, url }) { await applications.erase(store, url.searchParams.get('id')); return json({ ok: true }); },
+  /** Always a download, never opened inside the editor's own address. */
+  async 'GET application-file'({ store, url }) {
+    const { name, bytes } = await applications.file(store, url.searchParams.get('id'), Number(url.searchParams.get('n')));
+    return new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+  },
 
   async 'PUT words'({ request, store }) {
     const { list } = await request.json();

@@ -580,28 +580,42 @@ const sections = {
     const c = k.ctx.settings.contact || {};
     const id = `form-${s.name || s._index}`;
     // Articles go to the private list in the editor. Everything else goes to the address set for all forms.
-    const inbox = s.send === 'articles';
-    const live = inbox ? '/forms/article' : safeUrl(f.endpoint);
+    const inbox = { articles: 'article', applications: 'application' }[s.send] || '';
+    const live = inbox ? `/forms/${inbox}` : safeUrl(f.endpoint);
     const input = (x, i) => {
+      if (x.hidden) return '';
+      const only = x.roles?.length ? ` data-roles="${esc(x.roles.join('|'))}"` : '';
+      if (x.kind === 'title') return `<div class="sm:col-span-2 flex flex-col gap-1 pt-gutter-lg mt-gutter-sm border-t border-light-outline-variant first:border-t-0 first:pt-0 first:mt-0 [[data-role-tabs]+&]:border-t-0 [[data-role-tabs]+&]:pt-0 [[data-role-tabs]+&]:mt-0"${only}><h3 class="font-headline text-headline-sm text-light-on-surface"${k.ed(`${p}.fields.${i}.label`)}>${esc(x.label)}</h3>${x.help ? `<p class="font-body text-body-sm text-light-on-surface-variant"${k.ed(`${p}.fields.${i}.help`)}>${esc(x.help)}</p>` : ''}</div>`;
       const fid = `${id}-${x.name}`;
       const at = k.ed(`${p}.fields.${i}.label`);
       const base = `id="${fid}" name="${esc(x.name)}"${x.required ? ' required' : ''}${x.help ? ` aria-describedby="${fid}-help"` : ''}${x.placeholder ? ` placeholder="${esc(x.placeholder)}"` : ''}${{ name: ' autocomplete="name"', email: ' autocomplete="email"', phone: ' autocomplete="tel"', company: ' autocomplete="organization"' }[x.name] || ''}`;
-      if (x.kind === 'checkbox') return `<div class="sm:col-span-2 flex items-start gap-3"><input type="checkbox" id="${fid}" name="${esc(x.name)}" value="Yes"${x.required ? ' required' : ''} class="form-checkbox mt-1 h-5 w-5 shrink-0 rounded border-light-outline-variant text-light-primary focus:ring-light-primary"><label for="${fid}" class="font-body text-body-md text-light-on-surface-variant"${at}>${esc(x.label)}</label></div>`;
-      const long = x.kind === 'textarea' || x.kind === 'article';
+      if (x.kind === 'checkbox') return `<div class="sm:col-span-2 flex items-start gap-3"${only}><input type="checkbox" id="${fid}" name="${esc(x.name)}" value="Yes"${x.required ? ' required' : ''} class="form-checkbox mt-1 h-5 w-5 shrink-0 rounded border-light-outline-variant text-light-primary focus:ring-light-primary"><label for="${fid}" class="font-body text-body-md text-light-on-surface-variant"${at}>${esc(x.label)}</label></div>`;
+      const optional = x.required ? '' : ' <span class="font-normal text-light-on-surface-variant">(optional)</span>';
+      const hint = x.help ? `<p id="${fid}-help" class="font-body text-body-sm text-light-on-surface-variant"${k.ed(`${p}.fields.${i}.help`)}>${esc(x.help)}</p>` : '';
+      if (x.kind === 'pick' || x.kind === 'picks') {
+        const one = x.kind === 'pick';
+        return `<fieldset class="flex flex-col min-w-0 ${x.half ? '' : 'sm:col-span-2'}"${only}${!one && x.required ? ' data-need' : ''}${x.help ? ` aria-describedby="${fid}-help"` : ''}>
+          <legend class="font-body text-label-lg text-light-on-surface mb-gutter-sm"${at}>${esc(x.label)}${optional}</legend>
+          <div class="flex flex-wrap gap-gutter-sm">${(x.options || []).map((o) => `<label class="choice"><input type="${one ? 'radio' : 'checkbox'}" name="${esc(x.name)}" value="${esc(o)}"${one && x.required ? ' required' : ''}><span>${esc(o)}</span></label>`).join('')}</div>${hint ? `<div class="mt-gutter-sm">${hint}</div>` : ''}
+        </fieldset>`;
+      }
+      const long = ['textarea', 'article', 'file'].includes(x.kind);
       const control = x.kind === 'article'
         ? `<textarea ${base} data-compose rows="14" class="field form-textarea"></textarea>`
+        : x.kind === 'file'
+        ? `<input type="file" ${base} accept="application/pdf,.pdf" class="upload">`
         : x.kind === 'textarea'
         ? `<textarea ${base} rows="${x.rows || 6}" class="field form-textarea"></textarea>`
         : x.kind === 'select'
           ? `<select ${base} class="field form-select"><option value="">Choose one</option>${(x.options || []).map((o) => `<option>${esc(o)}</option>`).join('')}</select>`
           : `<input type="${['email', 'tel', 'url'].includes(x.kind) ? x.kind : 'text'}" ${base} class="field">`;
-      return `<div class="flex flex-col gap-gutter-sm ${long || x.wide ? 'sm:col-span-2' : ''}"${x.roles?.length ? ` data-roles="${esc(x.roles.join('|'))}"` : ''}>
-          <label for="${fid}" id="${fid}-label" class="font-body text-label-lg text-light-on-surface"${at}>${esc(x.label)}${x.required ? '' : ' <span class="font-normal text-light-on-surface-variant">(optional)</span>'}</label>
-          ${control}${x.help ? `<p id="${fid}-help" class="font-body text-body-sm text-light-on-surface-variant">${esc(x.help)}</p>` : ''}
+      return `<div class="flex flex-col gap-gutter-sm ${(long && !x.half) || x.wide ? 'sm:col-span-2' : ''}"${only}>
+          <label for="${fid}" id="${fid}-label" class="font-body text-label-lg text-light-on-surface"${at}>${esc(x.label)}${optional}</label>
+          ${control}${hint}
         </div>`;
     };
     const roles = s.roles?.length ? `<div class="sm:col-span-2 flex flex-wrap gap-gutter-sm pb-gutter-lg border-b border-light-outline-variant" data-role-tabs role="group" aria-label="Type of application">${s.roles.map((r, i) => `<button type="button" data-role="${esc(r)}" aria-pressed="${i === 0}" class="w-full sm:w-auto min-h-[44px] px-gutter-md xl:px-gutter-lg rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(r)}</button>`).join('')}<input type="hidden" name="role" value="${esc(s.roles[0])}"></div>` : '';
-    const form = `<form action="${live ? esc(live) : '#'}" method="post" data-form data-name="${esc(s.name)}" data-endpoint="${esc(live)}" data-email="${esc(c.email)}" data-subject="${esc(plain(s.heading))}" data-thanks="${esc(s.thanks || f.thanks)}"${inbox ? ' data-inbox' : ''} class="p-gutter-lg md:p-gutter-xl xl:p-gutter-2xl card bg-light-surface border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+    const form = `<form action="${live ? esc(live) : '#'}" method="post" data-form data-name="${esc(s.name)}" data-endpoint="${esc(live)}" data-email="${esc(c.email)}" data-subject="${esc(plain(s.heading))}" data-thanks="${esc(s.thanks || f.thanks)}"${inbox ? ` data-inbox="${inbox}"` : ''} class="p-gutter-lg md:p-gutter-xl xl:p-gutter-2xl card bg-light-surface border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
           ${roles}${(s.fields || []).map(input).join('')}
           ${inbox ? `<div class="trap" aria-hidden="true"><label>Leave this empty <input name="leave_empty" tabindex="-1" autocomplete="off"></label></div>` : ''}
           <div class="sm:col-span-2 flex flex-col gap-gutter-sm items-start">
@@ -609,9 +623,25 @@ const sections = {
             <p class="font-body text-body-sm text-light-on-surface-variant" data-form-note role="status">${live ? '' : 'This opens your email app with your answers filled in.'}</p>
           </div>
         </form>${!k.ctx.edit && (s.fields || []).some((x) => x.kind === 'article') ? '<script type="module" src="/assets/compose.js"></script>' : ''}`;
+    // With an overview, the form sits in a second tab.
+    const parts = (s.overview || []).map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
+    const names = [s.overviewTab || 'Overview', s.formTab || 'Application'];
+    const body = !parts.length ? form : `<div class="flex flex-col gap-gutter-lg">
+        <div class="flex gap-gutter-lg border-b border-light-outline-variant" role="tablist" aria-label="${esc(plain(s.heading))}">${['overview', 'application'].map((x, i) => `<button type="button" role="tab" id="${id}-tab-${x}" aria-controls="${id}-${x}" data-hash="${x}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" class="line-tab ${t.heading}"${k.ed(`${p}.${i ? 'formTab' : 'overviewTab'}`)}>${esc(names[i])}</button>`).join('')}</div>
+        <div role="tabpanel" id="${id}-overview" aria-labelledby="${id}-tab-overview" class="flex flex-col gap-gutter-xl">
+          ${parts.map((x) => `<div class="flex flex-col gap-gutter-sm"${k.ed(`${p}.overview.${x.i}.@box`)}>
+            ${x.title ? `<h2 class="font-headline text-headline-sm ${t.heading}"${k.ed(`${p}.overview.${x.i}.title`)}>${k.head(x.title, t)}</h2>` : ''}
+            ${x.text ? `<div class="flex flex-col gap-gutter-sm max-w-3xl font-body text-body-lg ${t.text}"${k.ed(`${p}.overview.${x.i}.text`)}>${paragraphs(x.text).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div>` : ''}
+            ${x.points?.length ? `<ul class="flex flex-col gap-gutter-sm max-w-3xl font-body text-body-lg ${t.text}">${x.points.map((y, j) => `<li class="flex gap-gutter-sm"${k.ed(`${p}.overview.${x.i}.points.${j}`)}>${icons.check(`w-5 h-5 mt-1 shrink-0 ${t.dark ? 'text-dark-tertiary' : 'text-brand-oxblood'}`)}<span>${k.text(y, t)}</span></li>`).join('')}</ul>` : ''}
+          </div>`).join('')}
+          <div><button type="button" class="btn btn-primary w-full sm:w-auto" data-open-tab="${id}-tab-application"${k.ed(`${p}.start`)}>${esc(s.start || 'Start application')}</button></div>
+        </div>
+        <div role="tabpanel" id="${id}-application" aria-labelledby="${id}-tab-application" hidden>${form}</div>
+        <noscript><style>#${id}-application{display:block!important}</style></noscript>
+      </div>`;
     const side = s.layout === 'side';
     const words = header(s, t, k, p, { tag: s.layout === 'side' && s._index === 0 ? 'h1' : 'h2' });
-    if (!side) return `<section${s._attrs} class="${s._band} band"><div class="shell"><div class="narrow flex flex-col gap-gutter-xl">${words}${form}</div></div></section>`;
+    if (!side) return `<section${s._attrs} class="${s._band} band"><div class="shell"><div class="narrow flex flex-col gap-gutter-xl">${words}${body}</div></div></section>`;
     const at = (x) => k.ed(`contact.${x}`, 'content/settings.json');
     const line = (title, body, attr) => `<div class="py-gutter-md border-t border-light-outline-variant first:border-t-0 first:pt-0 last:pb-0 flex flex-col"${attr}><dt class="font-body text-title-md text-light-on-surface">${esc(title)}</dt><dd class="font-body text-body-sm text-light-on-surface-variant">${body}</dd></div>`;
     const details = s.contact ? `<div class="p-gutter-lg xl:p-gutter-xl card ${t.dark ? t.card : 'bg-surface-lavender border-light-outline-variant'} flex flex-col gap-gutter-md">
@@ -621,8 +651,8 @@ const sections = {
           ${(s.offices || []).map((o, i) => line(o.title, esc(o.text), k.ed(`${p}.offices.${i}.title`))).join('')}
         </dl></div>` : '';
     return `<section${s._attrs} class="${s._band} band"><div class="shell grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl xl:gap-gutter-2xl items-start">
-        <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-gutter-xl">${words}<div class="hidden lg:block">${details}</div></div>
-        <div class="lg:col-span-7 xl:col-span-8">${form}</div>
+        <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-gutter-xl${parts.length ? ' lg:sticky lg:top-28' : ''}">${words}<div class="hidden lg:block">${details}</div></div>
+        <div class="lg:col-span-7 xl:col-span-8">${body}</div>
         <div class="lg:hidden">${details}</div>
       </div></section>`;
   },

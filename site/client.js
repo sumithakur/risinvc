@@ -32,7 +32,19 @@
           document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
         });
         if (focus) b.focus();
+        // Tabs with an address of their own can be linked to, such as /build-with-us#application.
+        if (b.dataset.hash && !editing && started) history.replaceState(null, '', `#${b.dataset.hash}`);
       };
+      let started = false;
+      const linked = () => buttons.find((x) => x.dataset.hash && `#${x.dataset.hash}` === location.hash);
+      if (linked()) pick(linked());
+      started = true;
+      if (buttons.some((x) => x.dataset.hash)) window.addEventListener('hashchange', () => { if (linked()) pick(linked()); });
+      buttons.forEach((b) => all(`[data-open-tab="${b.id}"]`).forEach((x) => x.addEventListener('click', () => {
+        if (editing) return; // there, a click edits the button
+        pick(b, true);
+        list.scrollIntoView({ block: 'start', behavior: calm.matches ? 'instant' : 'smooth' });
+      })));
       buttons.forEach((b, i) => {
         b.addEventListener('click', () => pick(b));
         b.addEventListener('keydown', (e) => {
@@ -77,7 +89,19 @@
         const match = [...select.options].find((o) => o.value.toLowerCase().includes(reason.toLowerCase()));
         if (match) { select.value = match.value; }
       }
-      const answers = () => all('input,select,textarea', form).filter((f) => !f.disabled && f.name && f.value.trim() && (f.type !== 'checkbox' || f.checked));
+      const answers = () => all('input,select,textarea', form).filter((f) => !f.disabled && f.name && f.value.trim() && (!['checkbox', 'radio'].includes(f.type) || f.checked));
+      const words = (el) => (el?.firstChild?.textContent || '').trim();
+      /** The question an answer belongs to, in the words the visitor saw. */
+      const question = (f) => words((f.id && form.querySelector(`label[for="${f.id}"]`)) || f.closest('fieldset')?.querySelector('legend')) || 'Type';
+      const packed = (data, files) => {
+        const seen = new Set();
+        const list = answers().filter((f) => f.type !== 'file' && f.name !== 'role' && f.name !== 'leave_empty' && !seen.has(f.name) && seen.add(f.name))
+          .map((f) => ({ name: f.name, label: question(f), value: data[f.name], kind: f.closest('fieldset') ? 'choice' : f.type }));
+        const body = new FormData();
+        body.append('data', JSON.stringify({ role: data.role, leave_empty: data.leave_empty, elapsed: Date.now() - opened, answers: list }));
+        files.forEach(([label, x]) => body.append(`file:${label}`, x));
+        return body;
+      };
       const opened = Date.now();
       const note = form.querySelector('[data-form-note]');
       const button = form.querySelector('[type="submit"]');
@@ -86,13 +110,21 @@
       // With a form address set, answers go to our server as JSON. Without one, the visitor's email app opens.
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        // The browser checks single questions; a group of boxes needs at least one tick.
+        const empty = all('[data-need]', form).find((g) => !g.hidden && !g.querySelector(':checked'));
+        if (empty) { say(`Please choose at least one: ${words(empty.querySelector('legend'))}`, true); empty.querySelector('input').focus(); return; }
+        const files = answers().filter((f) => f.type === 'file').flatMap((f) => [...f.files].map((x) => [question(f), x]));
+        if (files.some(([, x]) => !/\.pdf$/i.test(x.name))) { say('Please attach PDF files only.', true); return; }
+        if (files.reduce((n, [, x]) => n + x.size, 0) > 4e6) { say('Your file is larger than 4 MB. Please attach a smaller one, or add a link to it instead.', true); return; }
         if (form.dataset.endpoint) {
           let told = '';
-          const data = Object.fromEntries(answers().map((f) => [f.name, f.value.trim()]));
+          const data = {};
+          answers().filter((f) => f.type !== 'file').forEach((f) => { data[f.name] = data[f.name] ? `${data[f.name]}, ${f.value.trim()}` : f.value.trim(); });
+          const applying = form.dataset.inbox === 'application';
           button.disabled = true;
           say('Sending…');
           try {
-            const res = await fetch(form.dataset.endpoint, {
+            const res = await fetch(form.dataset.endpoint, applying ? { method: 'POST', headers: { Accept: 'application/json' }, body: packed(data, files) } : {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
               body: JSON.stringify({ form: form.dataset.name, page: location.pathname, ...data, ...('inbox' in form.dataset ? { elapsed: Date.now() - opened } : {}) }),
@@ -101,6 +133,14 @@
               // Our own form says what is wrong, for example that the article is too short.
               if ('inbox' in form.dataset) told = (await res.json().catch(() => ({}))).error || (res.status === 429 ? 'Too many tries in a short time. Please wait a minute and try again.' : '');
               throw new Error(String(res.status));
+            }
+            if (applying) {
+              const done = Object.assign(document.createElement('div'), { className: 'sm:col-span-2 flex flex-col gap-gutter-sm py-gutter-lg', tabIndex: -1 });
+              done.append(Object.assign(document.createElement('p'), { className: 'font-headline text-headline-sm text-light-on-surface', textContent: form.dataset.thanks }));
+              form.replaceChildren(done);
+              done.focus({ preventScroll: true });
+              form.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
+              return;
             }
             form.reset();
             if (tabs) setRole(tabs.querySelector('[data-role]').dataset.role);
@@ -111,10 +151,7 @@
           button.disabled = false;
           return;
         }
-        const lines = answers().map((f) => {
-          const label = f.id && form.querySelector(`label[for="${f.id}"]`);
-          return `${label ? label.firstChild.textContent.trim() : 'Type'}: ${f.value.trim()}`;
-        });
+        const lines = answers().filter((f) => f.type !== 'file').map((f) => `${question(f)}: ${f.value.trim()}`);
         const role = tabs ? ` (${tabs.querySelector('input[name="role"]').value})` : '';
         const subject = `Website: ${form.dataset.subject}${role}`;
         location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n\n'))}`;

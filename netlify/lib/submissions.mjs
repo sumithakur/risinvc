@@ -1,24 +1,18 @@
 // Articles sent in by visitors. They stay in the private store, never in the repository, until someone publishes one.
-import { createHash, randomBytes } from 'node:crypto';
 import { slugify } from '../../site/text.js';
 import { content, NEWS } from './content.mjs';
 import { mentions } from './feeds.mjs';
 import * as github from './github.mjs';
 import { update } from './store.mjs';
+import { DAY, count, fail, isEmail, newId, oneLine, remember, sha, tidy } from './limits.mjs';
 
-const fail = (status, message, extra) => Object.assign(new Error(message), { status, extra });
 const NEW = 'sub/new/', REJECTED = 'sub/no/';
 const ID = /^[a-z0-9]{6,12}-[a-f0-9]{16}$/;
-const DAY = 86_400_000;
 const KEEP_REJECTED = 30 * DAY;
 // Limits for strangers. One office often shares one address, so the limit for each visitor is not too low.
 const EACH = 5, ALL = 40, WAITING = 100;
 
 const checkId = (id) => { if (!ID.test(id || '')) throw fail(400, 'Unknown article.'); return id; };
-const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 24);
-// Control and invisible direction characters could hide what a text really says.
-const tidy = (v) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, (c) => (c === '\t' ? ' ' : '')).trim();
-const oneLine = (v, max) => tidy(v).replace(/\s+/g, ' ').slice(0, max).trim();
 const words = (body) => (body.match(/\S+/g) || []).length;
 const plainBody = (body) => body.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^(#+|>|-|\d+[.)])\s+/gm, '').replace(/\*+|^---$/gm, '').replace(/\s+/g, ' ').trim();
 const shorten = (t, max) => (t.length > max ? `${t.slice(0, max - 2).replace(/\s\S*$/, '')}…` : t);
@@ -35,38 +29,24 @@ export async function receive(store, data, ip) {
   if (!(Number(data.elapsed) >= 3000)) throw fail(400, 'That was very quick. Please wait a few seconds and press the button again.');
   const name = oneLine(data.name, 100), email = oneLine(data.email, 200), title = oneLine(data.title, 160).replace(/\*/g, ''), body = cleanBody(data.article);
   if (!name) throw fail(400, 'Please add your name.');
-  if (!/^[^\s@<>"',;:]+@[^\s@<>"',;:]+\.[^\s@<>"',;:]+$/.test(email)) throw fail(400, 'Please check your email address.');
+  if (!isEmail(email)) throw fail(400, 'Please check your email address.');
   if (!title) throw fail(400, 'Please give your article a title.');
   if (body.length > 60_000) throw fail(400, 'This article is too long for the form. The limit is about 9,000 words.');
   if (words(body) < 50) throw fail(400, 'Please add the text of your article. It needs at least 50 words.');
   const known = new Set(['name', 'email', 'title', 'article', 'summary', 'leave_empty', 'elapsed', 'form', 'page']);
   const answers = Object.entries(data).filter(([k, v]) => !known.has(k) && /^[\w-]{1,60}$/.test(k) && typeof v === 'string' && v.trim()).slice(0, 10).map(([k, v]) => [k, tidy(v).slice(0, 1000)]);
 
-  const now = Date.now();
-  // Only the network part of an IPv6 address counts: one visitor has billions of the full ones.
-  const place = String(ip || 'unknown').includes('.') ? String(ip) : String(ip || 'unknown').split(':').slice(0, 4).join(':');
   const print = sha(`${title}\n${body}`);
-  let stop = '', again = false;
   if ((await store.list(NEW)).length >= WAITING) throw fail(503, 'We have many articles to read at the moment. Please try again in a few days.');
-  await update(store, 'sub-limits', (v) => {
-    const old = v || { salt: randomBytes(16).toString('hex'), hits: [], prints: [] };
-    const hits = old.hits.filter((h) => h.at > now - DAY), who = sha(`${old.salt}${place}`);
-    stop = ''; again = old.prints.includes(print);
-    if (again) return undefined;
-    if (hits.filter((h) => h.who === who).length >= EACH) stop = 'You have sent several articles today. Please send the next one tomorrow.';
-    else if (hits.length >= ALL) stop = 'We have received many articles today. Please try again tomorrow.';
-    return stop ? undefined : { ...old, hits: [...hits, { who, at: now }] };
-  });
-  if (again) return null; // the same article, sent twice
-  if (stop) throw fail(429, stop);
+  if (await count(store, 'sub-limits', { ip, print, each: EACH, all: ALL, tooMany: 'You have sent several articles today. Please send the next one tomorrow.', full: 'We have received many articles today. Please try again tomorrow.' })) return null; // the same article, sent twice
 
-  const id = `${now.toString(36)}-${randomBytes(8).toString('hex')}`;
+  const now = Date.now(), id = newId(now);
   const record = {
     id, at: new Date(now).toISOString(), rev: 1, from: { name, email, answers },
     article: { slug: slugify(title) || 'article', title, author: name, category: 'Guest article', date: '', image: '', imageAlt: '', summary: oneLine(data.summary, 300) || shorten(plainBody(body), 200), body },
   };
   if (!(await store.setJSON(NEW + id, record, null))) throw fail(500, 'This could not be saved. Please try again.');
-  await update(store, 'sub-limits', (v) => (v ? { ...v, prints: [...v.prints, print].slice(-60) } : undefined));
+  await remember(store, 'sub-limits', print);
   return record;
 }
 
