@@ -36,7 +36,7 @@ Open `/admin` on the website and sign in.
 - A preview has its own list. Articles sent on a preview do not move to the live site.
 - **Author** on an article may be empty. A post from a linked source then shows the name of the source, and any other article shows Risin Ventures.
 - Limits against spam are in `netlify/lib/submissions.mjs`: 5 articles a day from one visitor, 40 a day in total, 100 waiting. Netlify also stops more than 10 tries a minute from one visitor.
-- Email notices use Netlify Forms. In Netlify, open **Forms** and press **Enable form detection**, deploy again, then add the email address under **Forms → Submission notifications**. The notice has the title, the writer’s name and a link to the editor, not the article. Our own server does not send notices yet.
+- Nobody is told by email when an article arrives. The number beside **Submitted articles** in the editor shows how many are waiting.
 
 ## Setting up the editor
 

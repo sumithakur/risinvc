@@ -24,7 +24,6 @@ export async function drawSubmitted(place, go) {
       h('button', { type: 'button', class: 'danger small', onclick: async () => { if (await ask('Delete for good?', `“${x.title}” cannot be brought back after this.`, 'Delete', true)) { try { await api('DELETE', `submission?id=${x.id}`); again(); } catch (e) { toast(e.message, { bad: true }); } } } }, 'Delete')));
   list.replaceChildren(...[
     d.items.length ? h('div', { class: 'versions' }, d.items.map(row)) : h('p', { class: 'allgood' }, icon('check', 18), 'Nothing is waiting for you.'),
-    d.notice?.problem && h('p', { class: 'hiddennote' }, icon('warn', 16), `The last email notice could not be sent (${d.notice.problem}). Check that form detection is on under Forms in Netlify.`),
     d.rejected.length > 0 && h('details', { class: 'advanced' }, h('summary', {}, `Rejected (${d.rejected.length})`), h('p', { class: 'help' }, 'Deleted by themselves after 30 days.'), h('div', { class: 'versions' }, d.rejected.map(old))),
   ].filter(Boolean));
 }

@@ -70,23 +70,6 @@ export async function receive(store, data, ip) {
   return record;
 }
 
-/**
- * Sends a short notice through Netlify Forms, which emails whoever is set there. The article itself is not sent.
- * Our own server has no Netlify Forms, so nothing happens there.
- */
-export async function announce(store, record, origin) {
-  if (process.env.EDITOR_LOCAL_STORE) return;
-  let problem = '';
-  try {
-    const res = await fetch(`${origin}/__forms.html`, {
-      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(6000), headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ 'form-name': 'new-article', subject: `New article to review: ${record.article.title}`, title: record.article.title, author: record.from.name, review: `${origin}/admin/#submitted` }).toString(),
-    });
-    if (res.status >= 400) problem = `Netlify answered ${res.status}`;
-  } catch (e) { problem = e.name === 'TimeoutError' ? 'Netlify took too long to answer' : 'Netlify could not be reached'; }
-  await store.setJSON('sub-notice', { at: new Date().toISOString(), problem });
-}
-
 // ---------------------------------------------------------- for the editor
 
 export const waiting = async (store) => (await store.list(NEW)).length;
@@ -100,11 +83,11 @@ const flagged = (a, list) => [a.title, a.summary, plainBody(a.body), linksIn(a.b
 const linksIn = (body) => [...new Set([...body.matchAll(/\[[^\]]+\]\(([^)\s]+)\)/g)].map((m) => m[1]))];
 
 export async function listAll(store) {
-  const [fresh, rejected, list, notice] = await Promise.all([all(store, NEW), all(store, REJECTED), allWords(store), store.getJSON('sub-notice')]);
+  const [fresh, rejected, list] = await Promise.all([all(store, NEW), all(store, REJECTED), allWords(store)]);
   const old = rejected.filter((x) => Date.now() - new Date(x.rejectedAt) > KEEP_REJECTED);
   await Promise.all(old.map((x) => store.remove(REJECTED + x.id)));
   const row = (x) => ({ id: x.id, at: x.at, title: x.article.title, author: x.article.author, email: x.from.email, summary: x.article.summary, words: words(x.article.body), mentions: flagged(x.article, list).length, rejectedAt: x.rejectedAt });
-  return { items: fresh.map(row), rejected: rejected.filter((x) => !old.includes(x)).map(row), notice: notice.value };
+  return { items: fresh.map(row), rejected: rejected.filter((x) => !old.includes(x)).map(row) };
 }
 
 async function read(store, id, prefix = NEW) {

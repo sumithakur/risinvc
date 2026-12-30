@@ -1,7 +1,7 @@
 // Receives articles from the public “Write for us” page. Nothing sent here is public until someone publishes it in the editor.
 import { openStore } from '../lib/store.mjs';
 import { branchName } from '../lib/content.mjs';
-import { announce, receive } from '../lib/submissions.mjs';
+import { receive } from '../lib/submissions.mjs';
 
 // Netlify stops floods before this code runs, so they cost nothing.
 export const config = { path: '/forms/article', rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
@@ -20,8 +20,7 @@ export default async function handler(request, context = {}) {
     let data;
     try { data = JSON.parse(text); } catch { return answer({ error: 'This could not be read. Please try again.' }, 400); }
     const store = openStore(branch);
-    const record = await receive(store, data, context.ip);
-    if (record) await announce(store, record, new URL(request.url).origin).catch((e) => console.error(e));
+    await receive(store, data, context.ip);
     return answer({ ok: true });
   } catch (error) {
     if (!error.status) console.error(error);
