@@ -14,5 +14,5 @@
 /venture-studio/acceleration /programs/acceleration  301
 /venture-studio/venture-fund /  301
 /insights /news  301
-/case-studies /news  301
+/case-studies /news#case-studies  301
 /case-studies/* /news  301

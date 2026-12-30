@@ -3,7 +3,7 @@ import { plain, safeUrl, isExternal } from './text.js';
 import { isHex, contrast } from './design.js';
 
 const IMAGE_KEYS = new Set(['image', 'photo', 'logo', 'icon', 'light', 'dark', 'shareImage']);
-const URL_KEYS = new Set(['url', 'moreUrl', 'linkedin', 'facebook', 'youtube', 'instagram']);
+const URL_KEYS = new Set(['url', 'link', 'moreUrl', 'linkedin', 'facebook', 'youtube', 'instagram']);
 
 export function walk(value, visit, path = '') {
   if (Array.isArray(value)) value.forEach((v, i) => walk(v, visit, path ? `${path}.${i}` : String(i)));
@@ -19,7 +19,8 @@ export function addresses(files) {
     if (!data) continue;
     if (file.startsWith('content/pages/'))
       known.set(data.slug ? `/${data.slug}` : '/', new Set((data.sections || []).filter((s) => !s.hidden).map((s) => s.anchor).filter(Boolean)));
-    if (file === 'content/news.json') (data.items || []).filter((x) => !x.hidden).forEach((x) => known.set(`/news/${x.slug}`, new Set()));
+    const stories = { 'content/news.json': '/news', 'content/cases.json': '/case-studies' }[file];
+    if (stories) (data.items || []).filter((x) => !x.hidden && !x.link).forEach((x) => known.set(`${stories}/${x.slug}`, new Set()));
   }
   return known;
 }
@@ -30,7 +31,7 @@ export function checkContent(files, { media, words = [] } = {}) {
   const add = (file, path, level, message) => found.push({ file, path, level, message });
   const slugs = new Map();
   for (const [file, data] of Object.entries(files)) {
-    if (!data) continue;
+    if (!data || file === 'content/imports.json') continue;
     const main = file === 'content/settings.json' && data.design?.primary;
     if (main && isHex(main) && contrast(main, '#FFFFFF') < 4.5) add(file, 'design.primary', 'warning', 'The main colour is too light: white text on it, and headings in it, will be hard to read. Choose a darker one');
     const page = file.startsWith('content/pages/') ? data : null;

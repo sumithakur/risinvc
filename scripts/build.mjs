@@ -5,7 +5,7 @@ import { execSync } from 'node:child_process';
 import path from 'node:path';
 import postcss from 'postcss';
 import tailwind from 'tailwindcss';
-import { makeContext, renderMessage, renderPage, renderStory, pageUrl, visible } from '../site/render.js';
+import { makeContext, renderMessage, renderPage, renderStory, storyUrl, pageUrl, visible } from '../site/render.js';
 import { checkContent } from '../site/checks.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -80,11 +80,14 @@ for (const { path: file, page: p } of ctx.pages) {
   await page(pageUrl(p), renderPage(p, ctx, file));
   if (!p.noindex) urls.push(pageUrl(p));
 }
-for (const story of visible(ctx.news)) {
-  if (!story.slug) continue;
-  await page(`/news/${story.slug}`, renderStory(story, ctx));
-  urls.push(`/news/${story.slug}`);
-}
+for (const [kind, stories] of [['news', ctx.news], ['cases', ctx.cases]])
+  for (const story of visible(stories)) {
+    const url = storyUrl(story, kind === 'cases' ? '/case-studies' : '/news');
+    // Stories that open on another website have no page here.
+    if (!story.slug || !url.startsWith('/')) continue;
+    await page(url, renderStory(story, ctx, kind));
+    if (!story.source?.url) urls.push(url);
+  }
 await writeFile(path.join(out, '404.html'), renderMessage(ctx, { url: '/404', title: 'Page not found', heading: 'We could not find *that page*.', text: 'The address may have changed. Try the menu above, or go back to the home page.', button: { label: 'Go to the home page', url: '/' } }));
 
 const site = String(ctx.settings.siteUrl || '').replace(/\/$/, '');

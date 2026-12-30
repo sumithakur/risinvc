@@ -3,7 +3,7 @@ import { clone, getAt, setAt, toast } from './dom.js';
 
 export const state = {
   user: null, weak: false, branch: '', production: true,
-  commit: '', live: {}, work: {}, revs: {}, drafted: new Set(), media: [], draftMedia: {}, words: [],
+  commit: '', live: {}, work: {}, revs: {}, drafted: new Set(), media: [], draftMedia: {}, words: [], imports: null,
   saving: 'saved', undo: [], redo: [],
 };
 const listeners = new Set();
@@ -23,6 +23,7 @@ export async function load() {
   state.commit = d.commit;
   state.live = d.files;
   state.words = d.words;
+  state.imports = d.imports || null;
   state.media = d.media;
   state.draftMedia = d.draft.media || {};
   state.work = {}; state.revs = {}; state.drafted = new Set(); state.bases = {}; state.undo = []; state.redo = [];
@@ -135,6 +136,6 @@ export const pages = () => Object.entries(state.work).filter(([p]) => p.startsWi
 export const address = (page) => (page.slug ? `/${page.slug}` : '/');
 export const fileName = (p) => {
   if (p.startsWith('content/pages/')) return (state.work[p] || state.live[p]?.data)?.navTitle || p.slice(14, -5);
-  return { settings: 'Site settings', ventures: 'Ventures', team: 'Team', testimonials: 'Quotes', events: 'Events', jobs: 'Careers', news: 'News', partners: 'Partners' }[p.slice(8, -5)] || p;
+  return { settings: 'Site settings', ventures: 'Ventures', team: 'Team', testimonials: 'Quotes', events: 'Events', jobs: 'Careers', news: 'Articles', cases: 'Case studies', partners: 'Partners' }[p.slice(8, -5)] || p;
 };
 export { getAt };

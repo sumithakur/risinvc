@@ -3,10 +3,13 @@ import { openStore, update } from '../lib/store.mjs';
 import { cookie, logIn, people, whoIs } from '../lib/auth.mjs';
 import * as github from '../lib/github.mjs';
 import info from '../lib/build-info.mjs';
+import { branchName, content, withNewPosts, IMPORTS, NEWS } from '../lib/content.mjs';
+import { importPosts } from '../lib/importer.mjs';
+import { readSource } from '../lib/feeds.mjs';
 
 export const config = { path: '/api/*' };
 
-const FILE = /^content\/(?:(?:settings|ventures|team|testimonials|events|jobs|news|partners)|pages\/[a-z0-9-]{1,120})\.json$/;
+const FILE = /^content\/(?:(?:settings|ventures|team|testimonials|events|jobs|news|cases|partners)|pages\/[a-z0-9-]{1,120})\.json$/;
 const UPLOAD = /^\/media\/(?:uploads|files)\/[a-z0-9][a-z0-9-]{0,90}\.(?:png|jpg|webp|gif|pdf)$/;
 const MEDIA = /^\/media\/[a-zA-Z0-9/_-]+\.[a-z0-9]{2,5}$/;
 const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf' };
@@ -16,16 +19,8 @@ const emptyDraft = () => ({ counter: 0, files: {}, media: {} });
 const fail = (status, message, extra) => Object.assign(new Error(message), { status, extra });
 const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } });
 
-const branchName = () => (info.production ? process.env.GITHUB_BRANCH : '') || info.branch;
-
-async function content(store, branch) {
-  const commit = await github.head(branch);
-  const { value } = await store.getJSON('content-cache');
-  if (value?.commit === commit) return value;
-  const fresh = await github.readContent(commit);
-  await store.setJSON('content-cache', fresh);
-  return fresh;
-}
+/** What the editor may see: everything except the importer's own notes. */
+const editable = (files) => Object.fromEntries(Object.entries(files).filter(([p]) => p !== IMPORTS));
 
 /** Says whether drafts can be kept and GitHub can be reached. Checked at most every five minutes. */
 async function health(store, branch) {
@@ -44,8 +39,10 @@ async function health(store, branch) {
 
 const routes = {
   async 'GET content'({ store, branch }) {
-    const [live, draft, words] = await Promise.all([content(store, branch), store.getJSON('draft'), store.getJSON('words')]);
-    return json({ ...live, draft: draft.value || emptyDraft(), words: words.value?.list || [] });
+    const [live, draft, words, imports] = await Promise.all([content(store, branch), store.getJSON('draft'), store.getJSON('words'), store.getJSON('imports')]);
+    const d = draft.value || emptyDraft();
+    if (d.files[NEWS]) d.files[NEWS] = await withNewPosts(d.files[NEWS], live.files[NEWS]);
+    return json({ ...live, files: editable(live.files), draft: d, words: words.value?.list || [], imports: imports.value });
   },
 
   /** Saves edits to the shared draft. Nothing here touches the website. */
@@ -119,6 +116,7 @@ const routes = {
   async 'POST publish'({ request, store, branch, user }) {
     const { note, force } = await request.json();
     const { value: draft } = await store.getJSON('draft');
+    if (draft?.files[NEWS]) draft.files[NEWS] = await withNewPosts(draft.files[NEWS], (await content(store, branch)).files[NEWS]);
     const files = Object.entries(draft?.files || {});
     const media = Object.entries(draft?.media || {});
     if (!files.length && !media.length) throw fail(400, 'There is nothing new to publish.');
@@ -150,7 +148,19 @@ const routes = {
     const commit = url.searchParams.get('commit') || '';
     if (!/^[0-9a-f]{40}$/.test(commit)) throw fail(400, 'Unknown version.');
     const { files } = await github.readContent(commit);
-    return json({ commit, files: Object.fromEntries(Object.entries(files).map(([p, f]) => [p, f.data])) });
+    return json({ commit, files: Object.fromEntries(Object.entries(editable(files)).map(([p, f]) => [p, f.data])) });
+  },
+
+  /** Tries a Substack or blog address before it is saved. Changes nothing. */
+  async 'POST source'({ request }) {
+    const { title, feed, posts } = await readSource((await request.json()).url);
+    return json({ title, feed, count: posts.length, latest: posts.slice(0, 3).map((p) => ({ title: p.title, date: p.date })) });
+  },
+
+  /** Looks for new posts now instead of waiting for the hourly run. */
+  async 'POST import'({ store, branch }) {
+    const result = await importPosts(store, branch);
+    return json(result, 200, result.commit ? { 'X-Published': '1' } : {});
   },
 
   async 'PUT words'({ request, store }) {
