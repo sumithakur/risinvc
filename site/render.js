@@ -434,17 +434,24 @@ const sections = {
     const list = k.ctx.team.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
     const at = (x, f) => k.ed(`items.${x.i}.${f}`, 'content/team.json');
     const size = compact(s, 3);
-    const tall = s.style === 'photo';
-    const li = (x) => (x.linkedin ? `<a ${k.attrs(x.linkedin)} class="w-11 h-11 -mt-1.5 -mr-1.5 shrink-0 inline-flex items-center justify-center rounded text-[#0A66C2] hover:bg-light-surface-container" aria-label="${esc(x.name)} on LinkedIn">${icons.linkedin('w-5 h-5')}</a>` : '');
-    const who = (x) => `<div class="flex items-start justify-between gap-gutter-sm flex-1"><div class="flex flex-col gap-1"><h3 class="card-title ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span></div>${li(x)}</div>`;
-    const photo = (x, cls) => (x.photo ? `<div class="shrink-0"${at(x, 'photo')}>${k.img(x.photo, x.name, `${cls} object-cover object-[50%_15%] grayscale`)}</div>` : '');
-    const more = (x) => (s.detail && x.bio ? `<details class="mt-auto group/bio"><summary class="more ${t.link}">Full biography ${icons.down('w-4 h-4 group-open/bio:rotate-180')}</summary><div class="flex flex-col gap-gutter-sm card-text ${t.text} pt-gutter-xs"${at(x, 'bio')}>${paragraphs(x.bio).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div></details>` : '');
+    const small = s.style === 'small';
+    // With full biographies each person gets a wide card, unless cards per row or a carousel is chosen.
+    const wide = !small && s.detail && !s.columns && s.layout !== 'carousel';
+    const li = (x) => (x.linkedin ? `<a ${k.attrs(x.linkedin)} class="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded border ${t.line} text-[#0A66C2] hover:border-light-primary" aria-label="${esc(x.name)} on LinkedIn">${icons.linkedin('w-5 h-5')}</a>` : '');
+    const photo = (x, cls) => (x.photo ? `<div class="shrink-0"${at(x, 'photo')}>${k.img(x.photo, x.name, `${cls} object-cover grayscale`)}</div>` : '');
+    const role = (x) => `<span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span>`;
+    const name = (x, cls) => `<h3 class="${cls} ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3>`;
+    const who = (x) => `<div class="flex items-start justify-between gap-gutter-md flex-1"><div class="flex flex-col gap-1">${small ? name(x, 'card-title') + role(x) : role(x) + name(x, 'font-headline text-headline-sm')}</div>${li(x)}</div>`;
+    const words = (x, f) => `<div class="flex flex-col gap-gutter-sm card-text ${t.text}"${at(x, f)}>${paragraphs(x[f]).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div>`;
+    const text = (x) => words(x, s.detail && !small && x.bio ? 'bio' : 'short');
+    const more = (x) => (small && s.detail && x.bio ? `<details class="mt-auto group/bio"><summary class="more ${t.link}">Full biography ${icons.down('w-4 h-4 group-open/bio:rotate-180')}</summary>${words(x, 'bio')}</details>` : '');
     const tags = (x) => (s.detail && x.tags?.length ? `<ul class="flex flex-wrap gap-1.5">${x.tags.map((g, j) => `<li class="px-2.5 py-1 rounded bg-surface-lavender border border-light-outline-variant font-body text-[12.5px] leading-4 text-light-primary"${at(x, `tags.${j}`)}>${esc(g)}</li>`).join('')}</ul>` : '');
-    const text = (x) => `<p class="card-text ${t.text}"${at(x, 'short')}>${k.text(x.short, t)}</p>`;
-    const cards = list.map((x) => (tall
-      ? `<article class="card compact bare ${t.card} overflow-hidden flex flex-col"${at(x, '@box')}>${photo(x, 'w-full aspect-[5/4]')}<div class="inner flex flex-col">${who(x)}${text(x)}${tags(x)}${more(x)}</div></article>`
-      : `<article class="card compact ${t.card} flex flex-col"${at(x, '@box')}><div class="flex items-center gap-gutter-md">${photo(x, 'face')}${who(x)}</div>${text(x)}${tags(x)}${more(x)}</article>`)).join('');
-    return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), deck(s, t, size.grid, cards, { per: size.per, style: size.size }))}</section>`;
+    const card = (x) => {
+      if (small) return `<article class="card compact ${t.card} flex flex-col"${at(x, '@box')}><div class="flex items-center gap-gutter-md">${photo(x, 'face object-[50%_15%]')}${who(x)}</div>${text(x)}${tags(x)}${more(x)}</article>`;
+      if (wide) return `<article class="card compact person ${t.card}"${at(x, '@box')}>${photo(x, 'w-full aspect-[4/3] sm:aspect-square object-[50%_20%] rounded-md')}<div class="flex flex-col gap-gutter-sm md:gap-3">${who(x)}<div class="max-w-4xl">${text(x)}</div>${tags(x)}</div></article>`;
+      return `<article class="card compact bare ${t.card} overflow-hidden flex flex-col"${at(x, '@box')}>${photo(x, 'w-full aspect-[3/2] object-[50%_8%]')}<div class="inner flex flex-col">${who(x)}${text(x)}${tags(x)}</div></article>`;
+    };
+    return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), deck(s, t, wide ? 'flex flex-col gap-gutter-md' : size.grid, list.map(card).join(''), { per: size.per, style: size.size }))}</section>`;
   },
 
   news(s, k, p, t) {

@@ -56,6 +56,8 @@
   .card-text { font-family: var(--font-body); font-size: calc(14.5px * (0.7 + 0.3 * var(--k, 1))); line-height: 1.55; }
   .compact .eyebrow { font-size: 11px; letter-spacing: 0.08em; }
   .face { width: calc(72px * var(--k, 1)); height: calc(72px * var(--k, 1)); border-radius: var(--r-lg); }
+  .person { display: grid; gap: calc(20px * var(--k, 1)); align-items: start; }
+  @media (min-width: 640px) { .person { grid-template-columns: calc(200px * var(--k, 1)) minmax(0, 1fr); column-gap: calc(28px * var(--k, 1)); } }
   .tile-logo { height: calc(36px * var(--k, 1)); display: flex; align-items: center; }
   .corner { width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: rgb(var(--accent-text)); background: rgb(var(--tint-strong)); transition: background-color 200ms, color 200ms; }
   .group:hover .corner { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
