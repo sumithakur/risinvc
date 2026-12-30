@@ -273,7 +273,7 @@
           "required": true
         }
       ],
-      "send": "applications",
+      "send": "server",
       "overviewTab": "Overview",
       "formTab": "Application",
       "start": "Start application",

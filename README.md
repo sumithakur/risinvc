@@ -38,14 +38,11 @@ Open `/admin` on the website and sign in.
 - Limits against spam are in `netlify/lib/submissions.mjs`: 5 articles a day from one visitor, 40 a day in total, 100 waiting. Netlify also stops more than 10 tries a minute from one visitor.
 - Nobody is told by email when an article arrives. The number beside **Submitted articles** in the editor shows how many are waiting.
 
-## Applications from founders
+## The application form
 
-- The page `/build-with-us` has two tabs, **Overview** and **Application**. `/build-with-us#application` opens the form directly. Both are edited like any other section: the parts of the overview, the names of the tabs, and every question, including which type of application sees it.
-- Applications arrive under **Lists → Applications**, with any PDF. They can be read, archived, deleted, answered by email and downloaded as a spreadsheet.
-- They are kept in the private store (Netlify Blobs, or `.editor-data` on our own server), never in this repository. A preview has its own list, which does not move to the live site.
-- Limits are in `netlify/lib/applications.mjs`: 5 a day from one visitor, 60 a day in total, 4 MB of PDF files each.
-- Nobody is told by email. The number beside **Applications** shows how many are new.
-- Any form can send its answers there: open the form section and set **Answers go to**. It needs a question for the name and one for the email.
+- The page `/build-with-us` has two tabs, **Overview** and **Application**. `/build-with-us#application` opens the form directly.
+- The parts of the overview, the names of the tabs and every question are edited like any other section, including which type of application sees a question.
+- It is the front end only. Nothing is stored or emailed. Until a server is connected, pressing **Submit** checks the answers and then says that nothing was sent. To connect it, see **Forms** below.
 
 ## Setting up the editor
 
@@ -67,13 +64,23 @@ Never put passwords or tokens in this repository.
 
 ## Forms
 
-This is about the forms that do not send their answers to the editor, such as the one on the Contact page. They are ready and waiting for a backend. In the editor, open **Whole site → Forms** and enter the address of the form service. Until then, forms open the visitor's email app with the answers filled in.
+The application form and the Contact form are ready and waiting for a backend. In the editor, open **Whole site → Forms** and enter the address of the form service; both use it. Until then, the application form sends nothing, and the Contact form opens the visitor's email app with the answers filled in.
 
 Each form sends one `POST` request with JSON, for example:
 
 ```json
 { "form": "contact", "page": "/contact", "name": "…", "email": "…", "phone": "…", "company": "…", "reason": "…", "message": "…" }
 ```
+
+The application form has a PDF question, so it is sent as `multipart/form-data` instead. Every answer is a field with the name of its question, and the PDF is a file:
+
+```
+form=application  page=/build-with-us  role=Founder Pitch
+name  email  phone  based  link  background  company  website  stage  sector  problem  progress  team
+role-wanted  idea  organization  position  mandate  need  consent=Yes  deck=<PDF file>
+```
+
+Only answered questions are sent, and which ones are asked depends on `role`. Several picks in one question arrive as one text, separated by commas. The names are in `content/pages/build-with-us.json`; a question added in the editor gets a name such as `question-…`. The browser allows PDF files up to 4 MB in total (`site/client.js`).
 
 - Answer with any `2xx` status when the message is stored. The visitor then sees the thank-you message.
 - Any other status keeps the visitor's answers on screen and shows the email address instead.

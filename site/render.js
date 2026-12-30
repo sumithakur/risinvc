@@ -580,8 +580,9 @@ const sections = {
     const c = k.ctx.settings.contact || {};
     const id = `form-${s.name || s._index}`;
     // Articles go to the private list in the editor. Everything else goes to the address set for all forms.
-    const inbox = { articles: 'article', applications: 'application' }[s.send] || '';
-    const live = inbox ? `/forms/${inbox}` : safeUrl(f.endpoint);
+    const inbox = s.send === 'articles';
+    const live = inbox ? '/forms/article' : safeUrl(f.endpoint);
+    const own = s.send === 'server'; // never falls back to the visitor's email app
     const input = (x, i) => {
       if (x.hidden) return '';
       const only = x.roles?.length ? ` data-roles="${esc(x.roles.join('|'))}"` : '';
@@ -615,12 +616,12 @@ const sections = {
         </div>`;
     };
     const roles = s.roles?.length ? `<div class="sm:col-span-2 flex flex-wrap gap-gutter-sm pb-gutter-lg border-b border-light-outline-variant" data-role-tabs role="group" aria-label="Type of application">${s.roles.map((r, i) => `<button type="button" data-role="${esc(r)}" aria-pressed="${i === 0}" class="w-full sm:w-auto min-h-[44px] px-gutter-md xl:px-gutter-lg rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(r)}</button>`).join('')}<input type="hidden" name="role" value="${esc(s.roles[0])}"></div>` : '';
-    const form = `<form action="${live ? esc(live) : '#'}" method="post" data-form data-name="${esc(s.name)}" data-endpoint="${esc(live)}" data-email="${esc(c.email)}" data-subject="${esc(plain(s.heading))}" data-thanks="${esc(s.thanks || f.thanks)}"${inbox ? ` data-inbox="${inbox}"` : ''} class="p-gutter-lg md:p-gutter-xl xl:p-gutter-2xl card bg-light-surface border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+    const form = `<form action="${live ? esc(live) : '#'}" method="post" data-form data-name="${esc(s.name)}" data-endpoint="${esc(live)}" data-email="${esc(c.email)}" data-subject="${esc(plain(s.heading))}" data-thanks="${esc(s.thanks || f.thanks)}"${inbox ? ' data-inbox' : ''}${own ? ' data-own' : ''}${(s.fields || []).some((x) => x.kind === 'file' && !x.hidden) ? ' enctype="multipart/form-data"' : ''} class="p-gutter-lg md:p-gutter-xl xl:p-gutter-2xl card bg-light-surface border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
           ${roles}${(s.fields || []).map(input).join('')}
           ${inbox ? `<div class="trap" aria-hidden="true"><label>Leave this empty <input name="leave_empty" tabindex="-1" autocomplete="off"></label></div>` : ''}
           <div class="sm:col-span-2 flex flex-col gap-gutter-sm items-start">
             <button type="submit" class="btn btn-primary w-full sm:w-auto"${k.ed(`${p}.submit`)}>${esc(s.submit || 'Send')}</button>
-            <p class="font-body text-body-sm text-light-on-surface-variant" data-form-note role="status">${live ? '' : 'This opens your email app with your answers filled in.'}</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-form-note role="status">${live || own ? '' : 'This opens your email app with your answers filled in.'}</p>
           </div>
         </form>${!k.ctx.edit && (s.fields || []).some((x) => x.kind === 'article') ? '<script type="module" src="/assets/compose.js"></script>' : ''}`;
     // With an overview, the form sits in a second tab.

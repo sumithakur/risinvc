@@ -93,13 +93,11 @@
       const words = (el) => (el?.firstChild?.textContent || '').trim();
       /** The question an answer belongs to, in the words the visitor saw. */
       const question = (f) => words((f.id && form.querySelector(`label[for="${f.id}"]`)) || f.closest('fieldset')?.querySelector('legend')) || 'Type';
-      const packed = (data, files) => {
-        const seen = new Set();
-        const list = answers().filter((f) => f.type !== 'file' && f.name !== 'role' && f.name !== 'leave_empty' && !seen.has(f.name) && seen.add(f.name))
-          .map((f) => ({ name: f.name, label: question(f), value: data[f.name], kind: f.closest('fieldset') ? 'choice' : f.type }));
+      /** A form with a PDF question is sent the way browsers send files; the others as JSON. */
+      const packed = (data) => {
         const body = new FormData();
-        body.append('data', JSON.stringify({ role: data.role, leave_empty: data.leave_empty, elapsed: Date.now() - opened, answers: list }));
-        files.forEach(([label, x]) => body.append(`file:${label}`, x));
+        Object.entries({ form: form.dataset.name, page: location.pathname, ...data }).forEach(([k, v]) => body.append(k, v));
+        answers().filter((f) => f.type === 'file').forEach((f) => [...f.files].forEach((x) => body.append(f.name, x)));
         return body;
       };
       const opened = Date.now();
@@ -120,11 +118,11 @@
           let told = '';
           const data = {};
           answers().filter((f) => f.type !== 'file').forEach((f) => { data[f.name] = data[f.name] ? `${data[f.name]}, ${f.value.trim()}` : f.value.trim(); });
-          const applying = form.dataset.inbox === 'application';
+          const own = 'own' in form.dataset;
           button.disabled = true;
           say('Sending…');
           try {
-            const res = await fetch(form.dataset.endpoint, applying ? { method: 'POST', headers: { Accept: 'application/json' }, body: packed(data, files) } : {
+            const res = await fetch(form.dataset.endpoint, form.enctype === 'multipart/form-data' ? { method: 'POST', headers: { Accept: 'application/json' }, body: packed(data) } : {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
               body: JSON.stringify({ form: form.dataset.name, page: location.pathname, ...data, ...('inbox' in form.dataset ? { elapsed: Date.now() - opened } : {}) }),
@@ -134,7 +132,7 @@
               if ('inbox' in form.dataset) told = (await res.json().catch(() => ({}))).error || (res.status === 429 ? 'Too many tries in a short time. Please wait a minute and try again.' : '');
               throw new Error(String(res.status));
             }
-            if (applying) {
+            if (own) {
               const done = Object.assign(document.createElement('div'), { className: 'sm:col-span-2 flex flex-col gap-gutter-sm py-gutter-lg', tabIndex: -1 });
               done.append(Object.assign(document.createElement('p'), { className: 'font-headline text-headline-sm text-light-on-surface', textContent: form.dataset.thanks }));
               form.replaceChildren(done);
@@ -146,11 +144,12 @@
             if (tabs) setRole(tabs.querySelector('[data-role]').dataset.role);
             say(form.dataset.thanks);
           } catch {
-            say(told || `We could not send this. Your answers are still here: please try again, or email ${form.dataset.email}.`, true);
+            say(told || ('own' in form.dataset ? 'We could not send this. Your answers are still here: please try again in a few minutes.' : '') || `We could not send this. Your answers are still here: please try again, or email ${form.dataset.email}.`, true);
           }
           button.disabled = false;
           return;
         }
+        if ('own' in form.dataset) { say('This form is not connected yet, so nothing was sent.', true); return; }
         const lines = answers().filter((f) => f.type !== 'file').map((f) => `${question(f)}: ${f.value.trim()}`);
         const role = tabs ? ` (${tabs.querySelector('input[name="role"]').value})` : '';
         const subject = `Website: ${form.dataset.subject}${role}`;
