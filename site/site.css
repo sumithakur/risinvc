@@ -113,7 +113,7 @@
 .logo-cell a { display: contents; }
 /* Blended as a whole row: a moving row is its own layer, so its pictures cannot blend one by one. */
 .grey .logo-cell img { filter: grayscale(1) contrast(1.05); }
-.grey:not(.on-dark) .loop { mix-blend-mode: multiply; }
+.loops:not(.on-dark) > .logos { mix-blend-mode: multiply; }
 .on-dark .logo-cell { background: #fff; border-radius: var(--r-md); padding: 6px 10px; }
 
 /* Pictures that change behind the page opening */

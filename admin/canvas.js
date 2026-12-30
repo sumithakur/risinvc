@@ -128,6 +128,6 @@ export function canvas(doc, act) {
   return {
     /** After the page was drawn again, the elements under the tools are new ones. */
     refresh() { section = section && doc.querySelector(`[data-section="${section.dataset.section}"]`); item = null; place(); },
-    choose(file, path) { doc.querySelectorAll('.chosen').forEach((x) => x.classList.remove('chosen')); if (path) doc.querySelector(`[data-edit="${file}|${path}"]`)?.classList.add('chosen'); },
+    choose(file, path) { doc.querySelectorAll('.chosen').forEach((x) => x.classList.remove('chosen')); if (path) doc.querySelectorAll(`[data-edit="${file}|${path}"]`).forEach((x) => x.classList.add('chosen')); },
   };
 }

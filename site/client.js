@@ -146,10 +146,11 @@
   const PAUSE = svg('M9 5v14M15 5v14'), PLAY = svg('M8 5l11 7-11 7z');
   const round = (label, picture) => Object.assign(document.createElement('button'), { type: 'button', className: 'round', innerHTML: `<span class="sr-only">${label}</span>${picture}` });
   /** A button that stops and restarts something that moves by itself. */
-  const pauser = (what, set) => {
+  const pauser = (what, set, still) => {
     const b = round(`Pause ${what}`, PAUSE);
     let stopped = false;
     b.addEventListener('click', () => { stopped = !stopped; b.innerHTML = `<span class="sr-only">${stopped ? 'Play' : 'Pause'} ${what}</span>${stopped ? PLAY : PAUSE}`; set(stopped); });
+    if (still) b.click();
     return b;
   };
   let timers = [];
@@ -194,9 +195,13 @@
   }
 
   /** Rows that glide past slowly and never end. They rest under the mouse, and can be dragged. */
+  // In the editor the rows stand still until Play is pressed, and stay in place while something is changed.
+  let places = [];
   function loops() {
     if (calm.matches) return;
-    all('[data-loops]').forEach((group) => {
+    const were = places.map((run) => run());
+    places = [];
+    all('[data-loops]').forEach((group, nth) => {
       const runs = [];
       let held = false, stopped = false;
       const apply = () => runs.forEach((r) => (held || stopped ? r.move.pause() : r.move.play()));
@@ -230,6 +235,10 @@
       const rows = all('[data-loop]', group);
       rows.forEach(build);
       if (!runs.length) return;
+      if (editing) {
+        (were[nth]?.at || []).forEach((t, i) => { if (runs[i]) runs[i].move.currentTime = t; });
+        places[nth] = () => ({ at: runs.map((x) => x.move.currentTime), stopped });
+      }
       const area = group.closest('[data-hold]') || group;
       area.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(true); });
       area.addEventListener('pointerleave', () => hold(false));
@@ -263,7 +272,7 @@
       };
       const bar = document.createElement('div');
       bar.className = 'pill';
-      const pause = pauser(group.dataset.loops, (v) => { stopped = v; apply(); });
+      const pause = pauser(group.dataset.loops, (v) => { stopped = v; apply(); }, editing && (were[nth]?.stopped ?? true));
       if (group.hasAttribute('data-arrows')) {
         const back = round('Previous', svg('M15 6l-6 6 6 6')), next = round('Next', svg('M9 6l6 6-6 6'));
         back.addEventListener('click', () => glide(-1)); next.addEventListener('click', () => glide(1));
