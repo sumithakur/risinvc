@@ -229,7 +229,7 @@
       "theme": "dim",
       "eyebrow": "News",
       "heading": "Latest from *Risin*.",
-      "limit": 3,
+      "limit": 4,
       "link": {
         "label": "All insights",
         "url": "/news"

@@ -2,6 +2,7 @@
 import { esc, inline, plain, fill, safeUrl, isExternal, paragraphs, article, monthYear, dayMonthYear } from './text.js';
 import { icons } from './icons.js';
 import { designCss, sectionStyle, isHex, isDark } from './design.js';
+import { lookCss, lookAt, groupName } from './looks.js';
 
 const LIGHT = {
   dark: false,
@@ -56,6 +57,7 @@ export function makeContext(files, options = {}) {
     .map(([path, page]) => ({ path, page }));
   const ventures = items('ventures');
   return {
+    files,
     settings: get('settings'),
     ventures,
     team: items('team'),
@@ -75,7 +77,24 @@ export function makeContext(files, options = {}) {
 }
 
 function tools(ctx, file) {
-  const ed = (path, f = file) => (ctx.edit && f ? ` data-edit="${esc(f)}|${esc(path)}"` : '');
+  const css = [[], [], [], []]; // boxes before the words inside them, and shared styles before single ones
+  const known = new Map();
+  /** Marks an element: the editor can find it, and its own style from "looks" applies to it. */
+  const ed = (path, f = file) => {
+    if (!f) return '';
+    const ids = [];
+    const use = (key, look, rank) => {
+      if (!look || typeof look !== 'object') return;
+      if (!known.has(key)) { const id = `e${known.size}`; known.set(key, id); css[rank].push(lookCss(id, look, ctx.edit)); }
+      ids.push(known.get(key));
+    };
+    const { owner, name } = lookAt(ctx.files[f], path);
+    const box = name.endsWith('@box') ? 0 : 2;
+    const shared = k.section && groupName(path);
+    if (shared) use(`${k.section._index}|${shared}`, k.section.looks?.[shared], box);
+    use(`${f}|${path.replace(/\.\d+$/, '')}`, owner?.looks?.[name], box + 1);
+    return `${ids.length ? ` data-el="${ids.join(' ')}"` : ''}${ctx.edit ? ` data-edit="${esc(f)}|${esc(path)}"` : ''}`;
+  };
   const src = (p) => esc(ctx.media(safeUrl(p)));
   const img = (path, alt, cls, extra = '') =>
     path ? `<img src="${src(path)}" alt="${esc(plain(fill(alt, ctx.vars)))}" class="${cls}" loading="lazy" decoding="async"${extra}>` : '';
@@ -95,9 +114,10 @@ function tools(ctx, file) {
   };
   const buttons = (list, t, path) =>
     list?.length ? `<div class="flex flex-col sm:flex-row flex-wrap gap-gutter-md pt-gutter-sm">${list.map((b, i) => button(b, t, `${path}.${i}.label`)).join('')}</div>` : '';
-  const more = (link, t, path) =>
-    link?.label ? `<a ${attrs(link.url)} class="more ${t.link}"${ed(`${path}.label`)}><span>${esc(fill(link.label, ctx.vars))}</span>${arrow(link.url)}</a>` : '';
-  return { ctx, ed, src, img, text, head, attrs, button, buttons, more, arrow };
+  const more = (link, t, path, field) =>
+    link?.label ? `<a ${attrs(link.url)} class="more ${t.link}"${field === null ? '' : ed(field || `${path}.label`)}><span>${esc(fill(link.label, ctx.vars))}</span>${arrow(link.url)}</a>` : '';
+  const k = { ctx, ed, css, src, img, text, head, attrs, button, buttons, more, arrow, section: null };
+  return k;
 }
 
 function header(s, t, k, p, { tag = 'h2', wide = false } = {}) {
@@ -123,12 +143,42 @@ const backdrop = (s, k, opacity = 'opacity-75') =>
     : '';
 
 /** A grid of cards, or a carousel when the editor asks for one. The script adds its buttons. */
-const deck = (s, t, grid, html, { tag = 'div', per = 3, attrs = '' } = {}) =>
+const deck = (s, t, grid, html, { tag = 'div', per = 3, attrs = '', style = '' } = {}) =>
   s.layout === 'carousel'
-    ? `<div data-carousel${s.autoplay ? ' data-auto' : ''}${t.dark ? ' class="on-dark"' : ''}><${tag} class="track items-stretch" style="--per:${per}"${attrs}>${html}</${tag}></div>`
-    : `<${tag} class="${grid}"${attrs}>${html}</${tag}>`;
+    ? `<div data-carousel${s.autoplay ? ' data-auto' : ''}${t.dark ? ' class="on-dark"' : ''}><${tag} class="track items-stretch" style="--per:${per}${style ? `;${style}` : ''}"${attrs}>${html}</${tag}></div>`
+    : `<${tag} class="${grid}"${style ? ` style="${style}"` : ''}${attrs}>${html}</${tag}>`;
+
+/** Card size and cards per row, chosen for each section. */
+const CARD = { '': 1, medium: 1.2, large: 1.45 };
+const PER = {
+  2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4', 5: 'sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5', 6: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6',
+};
+const compact = (s, usual) => ({ per: PER[s.columns] ? s.columns : usual, grid: `grid ${PER[s.columns] || PER[usual]} gap-gutter-md items-stretch`, size: `--k:${CARD[s.cardSize] || 1}` });
 
 const stack = (...parts) => `<div class="shell flex flex-col gap-gutter-xl md:gap-gutter-2xl">${parts.filter(Boolean).join('')}</div>`;
+
+/** One small card for a news story, article or case study. item.i is its place in the list in `file`. */
+function storyCard(x, k, t, { base, file, big = false }) {
+  const at = (f) => k.ed(`items.${x.i}.${f}`, file);
+  const cls = big ? 'w-full h-full aspect-[16/9] md:aspect-auto md:max-h-[280px] md:min-h-[220px]' : 'w-full h-full sm:h-auto sm:aspect-[16/9]';
+  const picture = x.image
+    ? `<div class="overflow-hidden relative"${at('image')}>${k.img(x.image, x.imageAlt || '', `${cls} ${big ? '' : 'absolute inset-0 sm:static'} object-cover zoom`)}</div>`
+    : `<div class="${cls} bg-brand-plum flex items-center justify-center p-gutter-sm" aria-hidden="true"${at('image')}><span class="font-display text-title-lg text-dark-tertiary italic">${esc(x.category || 'News')}</span></div>`;
+  return `<a ${k.attrs(storyUrl(x, base))} class="lift card compact bare ${t.card} hover:border-light-primary overflow-hidden ${big ? 'grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'grid grid-cols-[104px_minmax(0,1fr)] sm:flex sm:flex-col'}"${at('@box')}>
+      ${picture}<div class="inner flex flex-col ${big ? 'justify-center' : 'flex-1'}"><span class="eyebrow ${t.eyebrow}"${at('date')}>${esc([x.category, monthYear(x.date)].filter(Boolean).join(' • '))}</span><h3 class="${big ? 'font-headline text-headline-sm' : 'card-title line-clamp-3'} ${t.heading}"${at('title')}>${esc(x.title)}</h3><p class="card-text ${big ? '' : 'line-clamp-2'} ${t.text}"${at('summary')}>${esc(x.summary)}</p></div>
+    </a>`;
+}
+
+/** A section of story cards: the first one large if asked, the rest in a grid or carousel. */
+function storySection(s, k, p, t, list, from) {
+  if (!list.length) return '';
+  const [first, ...rest] = s.featured ? list : [null, ...list];
+  const size = compact(s, 4);
+  return `<section${s._attrs} class="${s._band} band">${stack(
+    header(s, t, k, p),
+    `<div class="flex flex-col gap-gutter-md" style="${size.size}">${first ? storyCard(first, k, t, { ...from, big: true }) : ''}${rest.length ? deck(s, t, size.grid, rest.map((x) => storyCard(x, k, t, from)).join(''), { per: size.per, style: size.size }) : ''}</div>`
+  )}</section>`;
+}
 
 // ---------------------------------------------------------------- sections
 
@@ -218,16 +268,19 @@ const sections = {
 
   sticky(s, k, p) {
     const t = DARK;
+    const beside = s.layout === 'side' || s.layout === 'stack';
+    const list = (s.items || []).map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
+    const cols = beside ? (s.layout === 'stack' ? 'flex flex-col' : 'grid sm:grid-cols-2') : `grid ${PER[s.columns] || PER[[2, 3, 4].includes(list.length) ? list.length : 3]}`;
+    const cards = `<div class="${cols} gap-gutter-md items-stretch" style="--k:${CARD[s.cardSize] || 1}">${list
+      .map((x) => `<article class="card compact bg-dark-surface-dim/80 border-dark-outline-variant flex flex-col"${k.ed(`${p}.items.${x.i}.@box`)}>
+          ${x.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.items.${x.i}.label`)}>${esc(x.label)}</span>` : ''}
+          <h3 class="font-headline text-headline-sm ${t.heading}"${k.ed(`${p}.items.${x.i}.title`)}>${k.head(x.title, t)}</h3>
+          <p class="card-text ${t.text}"${k.ed(`${p}.items.${x.i}.text`)}>${k.text(x.text, t)}</p>
+        </article>`).join('')}</div>`;
     return `<section${s._attrs} class="relative bg-brand-plum text-dark-on-surface">
       ${backdrop(s, k, 'opacity-[0.72]')}
-      <div class="relative z-10 shell band grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-start">
-        <div class="lg:col-span-5 lg:sticky lg:top-28">${header(s, t, k, p)}</div>
-        <div class="lg:col-span-7 flex flex-col gap-gutter-md md:gap-gutter-lg">${(s.items || [])
-          .map((x, i) => `<article class="p-gutter-lg md:p-gutter-xl card bg-dark-surface-dim/90 border-dark-outline-variant flex flex-col gap-gutter-sm md:gap-gutter-md">
-            ${x.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.items.${i}.label`)}>${esc(x.label)}</span>` : ''}
-            <h3 class="font-headline text-headline-md ${t.heading}"${k.ed(`${p}.items.${i}.title`)}>${k.head(x.title, t)}</h3>
-            <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.text`)}>${k.text(x.text, t)}</p>
-          </article>`).join('')}</div>
+      <div class="relative z-10 shell band ${beside ? 'grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-gutter-2xl items-center' : 'flex flex-col gap-gutter-xl lg:gap-gutter-2xl'}">
+        ${beside ? `<div class="lg:col-span-5 ${s.layout === 'stack' ? 'self-start lg:sticky lg:top-28' : ''}">${header(s, t, k, p)}</div><div class="lg:col-span-7">${cards}</div>` : `${header(s, t, k, p)}${cards}`}
       </div>
     </section>`;
   },
@@ -243,7 +296,7 @@ const sections = {
           .join('')}</div>
       </div>`,
       list.map((x, i) => `<div role="tabpanel" id="${id}-${i}" aria-labelledby="${id}-tab-${i}"${i ? ' hidden' : ''} class="grid ${GRID[Math.min(5, Math.max(2, x.items?.length || 1))]} gap-gutter-md">${(x.items || [])
-        .map((c, j) => `<div class="p-gutter-lg card ${t.card} flex flex-col gap-gutter-sm">
+        .map((c, j) => `<div${k.ed(`${p}.tabs.${i}.items.${j}.@box`)} class="p-gutter-lg card ${t.card} flex flex-col gap-gutter-sm">
           ${c.label ? `<span class="eyebrow ${j === 0 ? 'text-brand-oxblood' : t.eyebrow}"${k.ed(`${p}.tabs.${i}.items.${j}.label`)}>${esc(c.label)}</span>` : ''}
           <h3 class="font-body text-title-lg ${t.heading}"${k.ed(`${p}.tabs.${i}.items.${j}.title`)}>${k.head(c.title, t)}</h3>
           <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.tabs.${i}.items.${j}.text`)}>${k.text(c.text, t)}</p>
@@ -256,31 +309,31 @@ const sections = {
     const list = s.show === 'featured' ? all.filter((v) => v.featured) : all;
     const sectors = [...new Set(all.map((v) => v.sector).filter(Boolean))];
     const rows = s.layout === 'rows';
+    const size = compact(s, 4);
     // Without a logo file, the initials stand in for one.
     const initials = (n) => (n.match(/[A-Z]/g) || [n[0]]).slice(0, 2).join('');
     const mark = (v) => (v.logo
-      ? `<img src="${k.src(v.logo)}" alt="" class="max-h-[44px] max-w-[190px] w-auto h-auto object-contain" loading="lazy" decoding="async">`
-      : `<span class="w-14 h-14 rounded-md bg-brand-plum text-white font-display text-[26px] font-semibold tracking-tight flex items-center justify-center" aria-hidden="true">${esc(initials(v.name))}</span>`);
+      ? `<img src="${k.src(v.logo)}" alt="" class="${rows ? 'max-h-[44px] max-w-[190px]' : 'max-h-full max-w-[150px]'} w-auto h-auto object-contain" loading="lazy" decoding="async">`
+      : `<span class="w-10 h-10 rounded bg-brand-plum text-white font-display text-[18px] font-semibold tracking-tight flex items-center justify-center" aria-hidden="true">${esc(initials(v.name))}</span>`);
     const card = (v) => {
       const at = (f) => k.ed(`items.${v.i}.${f}`, 'content/ventures.json');
-      const name = `<h3 class="font-headline text-headline-sm text-light-on-surface"${at('name')}>${esc(v.name)}</h3>`;
+      const name = `<h3 class="${rows ? 'font-headline text-headline-sm' : 'card-title'} text-light-on-surface"${at('name')}>${esc(v.name)}</h3>`;
       const label = `<span class="eyebrow text-light-tertiary"${at('label')}>${esc(v.label)}</span>`;
-      const text = `<p class="font-body text-body-md text-light-on-surface-variant"${at('text')}>${k.text(v.text, LIGHT)}</p>`;
+      const text = `<p class="${rows ? 'font-body text-body-md' : 'card-text'} text-light-on-surface-variant"${at('text')}>${k.text(v.text, LIGHT)}</p>`;
       const body = rows
         ? `<div class="h-16 flex items-center"${at('logo')}>${mark(v)}</div>
            <div class="flex flex-col gap-gutter-xs">${name}${label}</div>
            ${text}
            <span class="${v.url ? 'text-brand-oxblood' : 'invisible'} hidden lg:inline-flex w-11 h-11 items-center justify-center rounded border border-light-outline-variant group-hover:border-brand-oxblood">${icons.out('w-5 h-5')}</span>`
-        : `<div class="h-36 xl:h-40 flex items-center justify-center bg-white border-b border-light-outline-variant px-gutter-xl"${at('logo')}>${mark(v)}</div>
-           <div class="p-gutter-lg xl:p-gutter-xl flex flex-col gap-gutter-sm flex-1">${label}${name}${text}
-             ${v.url ? `<span class="more text-brand-oxblood mt-auto pt-gutter-sm"><span>Visit website</span>${icons.out()}</span>` : ''}
-           </div>`;
+        : `<div class="flex items-start justify-between gap-gutter-md"><div class="tile-logo"${at('logo')}>${mark(v)}</div>${v.url ? `<span class="corner">${icons.out('w-4 h-4')}</span>` : ''}</div>
+           <div class="flex flex-col gap-1">${name}${label}</div>
+           ${text}`;
       const cls = rows
         ? 'group grid grid-cols-1 md:grid-cols-[220px_minmax(200px,1fr)_minmax(0,1.6fr)] lg:grid-cols-[240px_minmax(220px,1fr)_minmax(0,1.6fr)_44px] gap-gutter-md md:gap-gutter-xl md:items-center py-gutter-lg xl:py-gutter-xl border-b border-light-outline-variant'
-        : 'h-full card bg-light-surface border-light-outline-variant overflow-hidden flex flex-col';
+        : 'group h-full card compact bg-light-surface border-light-outline-variant flex flex-col';
       return `<li data-sector="${esc(v.sector)}">${v.url
-        ? `<a ${k.attrs(v.url)} class="${rows ? '' : 'lift hover:border-light-primary '}${cls}" aria-label="${esc(v.name)} website">${body}</a>`
-        : `<div class="${cls}">${body}</div>`}</li>`;
+        ? `<a ${k.attrs(v.url)} class="${rows ? '' : 'lift hover:border-light-primary '}${cls}" aria-label="${esc(v.name)} website"${at('@box')}>${body}</a>`
+        : `<div class="${cls}"${at('@box')}>${body}</div>`}</li>`;
     };
     const filter = (label, value, on) =>
       `<button type="button" data-filter="${esc(value)}" aria-pressed="${on}" class="min-h-[44px] px-gutter-md rounded border font-body text-label-lg transition-colors duration-150 border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:border-light-primary aria-pressed:bg-light-primary aria-pressed:text-light-on-primary aria-pressed:border-light-primary">${esc(label)}</button>`;
@@ -288,7 +341,7 @@ const sections = {
       header(s, t, k, p),
       `<div class="flex flex-col ${rows ? '' : 'gap-gutter-xl'}">
         ${s.filters ? `<div class="flex flex-wrap gap-gutter-sm ${rows ? 'pb-gutter-xl border-b border-light-outline-variant' : ''}" data-filters role="group" aria-label="Filter ventures">${filter(`All (${list.length})`, '', true)}${sectors.map((x) => filter(x, x, false)).join('')}</div>` : ''}
-        ${deck(s, t, rows ? 'flex flex-col' : `grid ${GRID[3]} gap-gutter-md xl:gap-gutter-lg items-stretch`, list.map(card).join(''), { tag: 'ul', attrs: ' data-filterable' })}
+        ${deck(s, t, rows ? 'flex flex-col' : size.grid, list.map(card).join(''), { tag: 'ul', attrs: ' data-filterable', per: size.per, style: rows ? '' : size.size })}
       </div>`
     )}</section>`;
   },
@@ -298,8 +351,8 @@ const sections = {
     const list = items.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
     const at = (i, f) => k.ed(`${p}.items.${i}.${f}`);
     const links = (x) => {
-      const a = x.url && x.linkLabel ? k.more({ label: x.linkLabel, url: x.url }, t, `${p}.items.${x.i}.x`).replace('.x.label', '.linkLabel') : '';
-      const b = x.moreUrl && x.moreLabel ? k.more({ label: x.moreLabel, url: x.moreUrl }, t, `${p}.items.${x.i}.x`).replace('.x.label', '.moreLabel') : '';
+      const a = x.url && x.linkLabel ? k.more({ label: x.linkLabel, url: x.url }, t, '', `${p}.items.${x.i}.linkLabel`) : '';
+      const b = x.moreUrl && x.moreLabel ? k.more({ label: x.moreLabel, url: x.moreUrl }, t, '', `${p}.items.${x.i}.moreLabel`) : '';
       return a || b ? `<div class="flex flex-wrap gap-x-gutter-lg mt-auto">${b}${a}</div>` : '';
     };
     const inner = (x) => `
@@ -310,13 +363,13 @@ const sections = {
       ${x.points?.length && s.layout !== 'lines' ? `<ul class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}">${x.points.map((y, j) => `<li class="flex gap-gutter-sm"${k.ed(`${p}.items.${x.i}.points.${j}`)}>${icons.check(`w-5 h-5 mt-0.5 ${t.dark ? 'text-dark-tertiary' : 'text-brand-oxblood'}`)}<span>${k.text(y, t)}</span></li>`).join('')}</ul>` : ''}
       ${links(x)}`;
     const body = s.layout === 'rows'
-      ? `<div class="flex flex-col border-t ${t.line}">${list.map((x) => `<article class="grid grid-cols-1 ${x.image ? 'md:grid-cols-[260px_1fr] lg:grid-cols-[340px_1fr]' : ''} gap-gutter-lg md:gap-gutter-2xl py-gutter-lg md:py-gutter-xl border-b ${t.line} items-center">
+      ? `<div class="flex flex-col border-t ${t.line}">${list.map((x) => `<article${at(x.i, '@box')} class="grid grid-cols-1 ${x.image ? 'md:grid-cols-[260px_1fr] lg:grid-cols-[340px_1fr]' : ''} gap-gutter-lg md:gap-gutter-2xl py-gutter-lg md:py-gutter-xl border-b ${t.line} items-center">
           ${x.image ? `<div${at(x.i, 'image')}>${k.img(x.image, x.alt || x.title, 'w-full aspect-[16/9] object-cover rounded-md')}</div>` : ''}
           <div class="flex flex-col gap-gutter-sm max-w-2xl">${inner(x)}</div>
         </article>`).join('')}</div>`
       : s.layout === 'lines'
-        ? `<div class="grid ${GRID[s.columns] || GRID[3]} gap-x-gutter-xl xl:gap-x-gutter-2xl gap-y-gutter-2xl">${list.map((x, n) => `<article class="border-t-2 ${s.columns === 2 && n % 2 ? 'border-brand-oxblood' : 'border-light-primary'} pt-gutter-lg flex flex-col gap-gutter-sm md:gap-gutter-md">${inner(x)}</article>`).join('')}</div>`
-      : deck(s, t, `grid ${GRID[s.columns] || GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch`, list.map((x) => `<article class="card ${t.card} overflow-hidden flex flex-col ${s.columns === 2 && x.image ? 'xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''}">
+        ? `<div class="grid ${GRID[s.columns] || GRID[3]} gap-x-gutter-xl xl:gap-x-gutter-2xl gap-y-gutter-2xl">${list.map((x, n) => `<article${at(x.i, '@box')} class="border-t-2 ${s.columns === 2 && n % 2 ? 'border-brand-oxblood' : 'border-light-primary'} pt-gutter-lg flex flex-col gap-gutter-sm md:gap-gutter-md">${inner(x)}</article>`).join('')}</div>`
+      : deck(s, t, `grid ${GRID[s.columns] || GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch`, list.map((x) => `<article${at(x.i, '@box')} class="card ${t.card} overflow-hidden flex flex-col ${s.columns === 2 && x.image ? 'xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''}">
           ${x.image ? `<div class="${s.columns === 2 ? 'xl:relative' : ''}"${at(x.i, 'image')}>${k.img(x.image, x.alt || x.title, `w-full aspect-[16/10] object-cover ${s.columns === 2 ? 'xl:absolute xl:inset-0 xl:h-full xl:aspect-auto' : ''}`)}</div>` : ''}
           <div class="p-gutter-lg ${(s.columns || 3) < 4 ? 'md:p-gutter-xl' : ''} flex flex-col gap-gutter-sm md:gap-gutter-md flex-1">${inner(x)}</div>
         </article>`).join(''), { per: s.columns || 3 });
@@ -330,7 +383,7 @@ const sections = {
     const cols = n >= 5 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5' : n === 4 ? GRID[4] : n === 2 ? GRID[2] : GRID[3];
     return `<section${s._attrs} class="${s._band} band">${stack(
       header(s, t, k, p),
-      `<ol class="grid ${cols} gap-gutter-lg">${(s.items || []).map((x, i) => `<li class="flex flex-col gap-gutter-sm border-t-2 ${i === 0 ? 'border-brand-oxblood' : t.dark ? 'border-dark-outline-variant' : 'border-light-primary/20'} pt-gutter-md">
+      `<ol class="grid ${cols} gap-gutter-lg">${(s.items || []).map((x, i) => `<li${k.ed(`${p}.items.${i}.@box`)} class="flex flex-col gap-gutter-sm border-t-2 ${i === 0 ? 'border-brand-oxblood' : t.dark ? 'border-dark-outline-variant' : 'border-light-primary/20'} pt-gutter-md">
           <span class="eyebrow ${t.eyebrow}">${String(i + 1).padStart(2, '0')}</span>
           <h3 class="font-body text-title-lg ${t.heading}"${k.ed(`${p}.items.${i}.title`)}>${k.head(x.title, t)}</h3>
           <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.text`)}>${k.text(x.text, t)}</p>
@@ -348,7 +401,7 @@ const sections = {
   results(s, k, p, t) {
     return `<section${s._attrs} class="${s._band} band">${stack(
       header(s, t, k, p),
-      `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg">${(s.items || []).map((x, i) => `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col gap-gutter-sm">
+      `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg">${(s.items || []).map((x, i) => `<article${k.ed(`${p}.items.${i}.@box`)} class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col gap-gutter-sm">
           ${x.figure ? `<span class="font-body text-figure ${t.dark ? 'text-dark-on-surface' : 'text-light-primary'}" data-count${k.ed(`${p}.items.${i}.figure`)}>${esc(x.figure)}</span>` : ''}
           <h3 class="font-body text-title-lg ${t.heading}"${k.ed(`${p}.items.${i}.name`)}>${esc(x.name)}</h3>
           <p class="font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.result`)}>${k.text(x.result, t)}</p>
@@ -365,7 +418,7 @@ const sections = {
       deck(s, t, `grid ${GRID[list.length % 2 === 0 ? 2 : 3]} gap-gutter-md md:gap-gutter-lg`, list.map((x) => {
         const at = (f) => k.ed(`items.${x.i}.${f}`, 'content/testimonials.json');
         const initials = x.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('');
-        return `<figure class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col justify-between gap-gutter-lg">
+        return `<figure${at('@box')} class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col justify-between gap-gutter-lg">
           <blockquote class="font-body text-body-md ${t.heading}"${at('quote')}>“${k.text(x.quote, t)}”</blockquote>
           <figcaption class="flex items-center gap-gutter-md">
             ${x.photo ? k.img(x.photo, '', 'w-11 h-11 rounded-full object-cover') : `<span class="w-11 h-11 rounded-full bg-light-surface-container text-light-primary font-body text-label-lg flex items-center justify-center shrink-0" aria-hidden="true">${esc(initials)}</span>`}
@@ -379,50 +432,25 @@ const sections = {
   team(s, k, p, t) {
     const list = k.ctx.team.map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
     const at = (x, f) => k.ed(`items.${x.i}.${f}`, 'content/team.json');
-    const li = (x) => (x.linkedin ? `<a ${k.attrs(x.linkedin)} class="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded border ${t.line} text-[#0A66C2] hover:border-light-primary" aria-label="${esc(x.name)} on LinkedIn">${icons.linkedin('w-5 h-5')}</a>` : '');
-    const photo = (x, cls) => (x.photo ? `<div${at(x, 'photo')}>${k.img(x.photo, x.name, `${cls} object-cover object-top grayscale rounded-md`)}</div>` : '');
-    const body = s.detail
-      ? `<div class="flex flex-col gap-gutter-lg">${list.map((x) => `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} grid grid-cols-1 md:grid-cols-[minmax(240px,1fr)_minmax(0,3fr)] gap-gutter-lg md:gap-gutter-xl xl:gap-gutter-2xl items-start">
-          ${photo(x, 'w-full aspect-square')}
-          <div class="flex flex-col gap-gutter-md">
-            <div class="flex items-start justify-between gap-gutter-md"><div class="flex flex-col gap-gutter-xs"><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span><h3 class="font-headline text-headline-md ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3></div>${li(x)}</div>
-            <div class="max-w-4xl flex flex-col gap-gutter-md font-body text-body-md ${t.text}"${at(x, 'bio')}>${paragraphs(x.bio || x.short).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div>
-            ${x.tags?.length ? `<ul class="flex flex-wrap gap-gutter-sm">${x.tags.map((g) => `<li class="px-3 py-1.5 rounded bg-surface-lavender border border-light-outline-variant font-body text-body-sm text-light-primary">${esc(g)}</li>`).join('')}</ul>` : ''}
-          </div>
-        </article>`).join('')}</div>`
-      : deck(s, t, 'grid grid-cols-1 md:grid-cols-3 gap-gutter-md md:gap-gutter-lg', list.map((x) => `<article class="card ${t.card} overflow-hidden flex flex-col">
-          ${x.photo ? `<div${at(x, 'photo')}>${k.img(x.photo, x.name, 'w-full aspect-[4/3] object-cover object-[50%_20%] grayscale')}</div>` : ''}
-          <div class="p-gutter-lg xl:p-gutter-xl flex flex-col gap-gutter-md">
-            <div class="flex items-start justify-between gap-gutter-md"><div class="flex flex-col gap-gutter-xs"><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span><h3 class="font-headline text-headline-sm ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3></div>${li(x)}</div>
-            <p class="font-body text-body-md ${t.text}"${at(x, 'short')}>${k.text(x.short, t)}</p>
-          </div>
-        </article>`).join(''));
-    return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), body)}</section>`;
+    const size = compact(s, 3);
+    const tall = s.style === 'photo';
+    const li = (x) => (x.linkedin ? `<a ${k.attrs(x.linkedin)} class="w-11 h-11 -mt-1.5 -mr-1.5 shrink-0 inline-flex items-center justify-center rounded text-[#0A66C2] hover:bg-light-surface-container" aria-label="${esc(x.name)} on LinkedIn">${icons.linkedin('w-5 h-5')}</a>` : '');
+    const who = (x) => `<div class="flex items-start justify-between gap-gutter-sm flex-1"><div class="flex flex-col gap-1"><h3 class="card-title ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3><span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span></div>${li(x)}</div>`;
+    const photo = (x, cls) => (x.photo ? `<div class="shrink-0"${at(x, 'photo')}>${k.img(x.photo, x.name, `${cls} object-cover object-[50%_15%] grayscale`)}</div>` : '');
+    const more = (x) => (s.detail && x.bio ? `<details class="mt-auto group/bio"><summary class="more ${t.link}">Full biography ${icons.down('w-4 h-4 group-open/bio:rotate-180')}</summary><div class="flex flex-col gap-gutter-sm card-text ${t.text} pt-gutter-xs"${at(x, 'bio')}>${paragraphs(x.bio).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div></details>` : '');
+    const tags = (x) => (s.detail && x.tags?.length ? `<ul class="flex flex-wrap gap-1.5">${x.tags.map((g, j) => `<li class="px-2.5 py-1 rounded bg-surface-lavender border border-light-outline-variant font-body text-[12.5px] leading-4 text-light-primary"${at(x, `tags.${j}`)}>${esc(g)}</li>`).join('')}</ul>` : '');
+    const text = (x) => `<p class="card-text ${t.text}"${at(x, 'short')}>${k.text(x.short, t)}</p>`;
+    const cards = list.map((x) => (tall
+      ? `<article class="card compact bare ${t.card} overflow-hidden flex flex-col"${at(x, '@box')}>${photo(x, 'w-full aspect-[5/4]')}<div class="inner flex flex-col">${who(x)}${text(x)}${tags(x)}${more(x)}</div></article>`
+      : `<article class="card compact ${t.card} flex flex-col"${at(x, '@box')}><div class="flex items-center gap-gutter-md">${photo(x, 'face')}${who(x)}</div>${text(x)}${tags(x)}${more(x)}</article>`)).join('');
+    return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), deck(s, t, size.grid, cards, { per: size.per, style: size.size }))}</section>`;
   },
 
   news(s, k, p, t) {
     const all = sortedNews(k.ctx);
-    const list = s.limit ? all.slice(0, s.limit) : all;
-    if (!list.length) return '';
-    const at = (x, f) => k.ed(`items.${x.i}.${f}`, 'content/news.json');
-    const pic = (x, cls) => (x.image
-      ? `<div class="overflow-hidden"${at(x, 'image')}>${k.img(x.image, x.imageAlt || '', `${cls} object-cover zoom`)}</div>`
-      : `<div class="${cls} bg-brand-plum flex items-center justify-center p-gutter-lg" aria-hidden="true"${at(x, 'image')}><span class="font-display text-headline-md text-dark-tertiary italic">${esc(x.category || 'News')}</span></div>`);
-    const meta = (x) => `<span class="eyebrow ${t.eyebrow}"${at(x, 'date')}>${esc([x.category, monthYear(x.date)].filter(Boolean).join(' • '))}</span>`;
-    const [first, ...rest] = s.featured ? list : [null, ...list];
-    const lead = first ? `<a href="/news/${esc(first.slug)}" class="lift card ${t.card} hover:border-light-primary overflow-hidden grid grid-cols-1 lg:grid-cols-2">
-        ${pic(first, 'w-full h-full aspect-[16/10] lg:aspect-auto lg:min-h-[340px]')}
-        <div class="p-gutter-lg md:p-gutter-2xl flex flex-col justify-center gap-gutter-md">${meta(first)}<h3 class="font-headline text-headline-md ${t.heading}"${at(first, 'title')}>${esc(first.title)}</h3><p class="font-body text-body-md ${t.text}"${at(first, 'summary')}>${esc(first.summary)}</p><span class="more ${t.link}">Read the story ${icons.arrow()}</span></div>
-      </a>` : '';
-    return `<section${s._attrs} class="${s._band} band">${stack(
-      header(s, t, k, p),
-      lead,
-      rest.length ? deck(s, t, `grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg items-stretch`, rest.map((x) => `<a href="/news/${esc(x.slug)}" class="lift card ${t.card} hover:border-light-primary overflow-hidden flex flex-col">
-          ${pic(x, 'w-full aspect-[16/10]')}
-          <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">${meta(x)}<h3 class="font-headline text-headline-sm ${t.heading}"${at(x, 'title')}>${esc(x.title)}</h3><p class="font-body text-body-md ${t.text}"${at(x, 'summary')}>${esc(x.summary)}</p></div>
-        </a>`).join('')) : ''
-    )}</section>`;
+    return storySection(s, k, p, t, s.limit ? all.slice(0, s.limit) : all, { base: '/news', file: 'content/news.json' });
   },
+
 
   events(s, k, p, t) {
     const now = k.ctx.today;
@@ -435,10 +463,10 @@ const sections = {
       header(s, t, k, p),
       `<div class="grid ${GRID[3]} gap-gutter-md md:gap-gutter-lg">${list.map((x) => {
         const at = (f) => k.ed(`items.${x.i}.${f}`, 'content/events.json');
-        return `<article class="card ${t.card} overflow-hidden flex flex-col">${x.image ? k.img(x.image, x.title, 'w-full aspect-[16/10] object-cover') : ''}
+        return `<article${at('@box')} class="card ${t.card} overflow-hidden flex flex-col">${x.image ? k.img(x.image, x.title, 'w-full aspect-[16/10] object-cover') : ''}
           <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1"><span class="eyebrow ${t.eyebrow}">${state(x)}</span><h3 class="font-headline text-headline-sm ${t.heading}"${at('title')}>${esc(x.title)}</h3>
           <p class="font-body text-label-lg ${t.heading}"${at('start')}>${esc([x.end && x.end !== x.start ? `${dayMonthYear(x.start)} to ${dayMonthYear(x.end)}` : dayMonthYear(x.start), x.place].filter(Boolean).join(' • '))}</p>
-          ${x.text ? `<p class="font-body text-body-md ${t.text}"${at('text')}>${k.text(x.text, t)}</p>` : ''}${x.url ? `<div class="mt-auto">${k.more({ label: x.linkLabel || 'Event details', url: x.url }, t, 'x')}</div>` : ''}</div></article>`;
+          ${x.text ? `<p class="font-body text-body-md ${t.text}"${at('text')}>${k.text(x.text, t)}</p>` : ''}${x.url ? `<div class="mt-auto">${k.more({ label: x.linkLabel || 'Event details', url: x.url }, t, '', null)}</div>` : ''}</div></article>`;
       }).join('')}</div>`
     )}</section>`;
   },
@@ -451,7 +479,7 @@ const sections = {
         ? `<div class="flex flex-col gap-gutter-md">${list.map((x) => {
             const at = (f) => k.ed(`items.${x.i}.${f}`, 'content/jobs.json');
             const apply = x.url || `mailto:${k.ctx.settings.contact?.email}?subject=${encodeURIComponent(`Application: ${x.title}`)}`;
-            return `<article class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg"><div class="flex flex-col gap-gutter-sm max-w-3xl"><span class="eyebrow ${t.eyebrow}"${at('place')}>${esc([x.place, x.kind].filter(Boolean).join(' • '))}</span><h3 class="font-headline text-headline-sm ${t.heading}"${at('title')}>${esc(x.title)}</h3><div class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}"${at('text')}>${paragraphs(x.text).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div></div><a ${k.attrs(apply)} class="btn btn-primary shrink-0">Apply ${icons.arrow()}</a></article>`;
+            return `<article${at('@box')} class="p-gutter-lg md:p-gutter-xl card ${t.card} flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg"><div class="flex flex-col gap-gutter-sm max-w-3xl"><span class="eyebrow ${t.eyebrow}"${at('place')}>${esc([x.place, x.kind].filter(Boolean).join(' • '))}</span><h3 class="font-headline text-headline-sm ${t.heading}"${at('title')}>${esc(x.title)}</h3><div class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}"${at('text')}>${paragraphs(x.text).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div></div><a ${k.attrs(apply)} class="btn btn-primary shrink-0">Apply ${icons.arrow()}</a></article>`;
           }).join('')}</div>`
         : `<div class="p-gutter-lg md:p-gutter-xl card ${t.card}"><p class="font-body text-body-lg ${t.text}"${k.ed(`${p}.emptyText`)}>${k.text(s.emptyText, t)}</p></div>`
     )}</section>`;
@@ -576,7 +604,7 @@ function siteHeader(k, current) {
   const menu = settings.menu || [];
   const b = settings.menuButton || {};
   return `<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-gutter-md focus:p-gutter-md bg-light-surface text-light-primary">Skip to content</a>
-  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant" data-header>
+  <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant" data-header${ed('header.@box')}>
     <div class="shell h-[72px] lg:h-[84px] flex items-center justify-between gap-gutter-md">
       <a href="/" class="flex items-center shrink-0 min-h-[44px]"${ed('logo.light')}><img src="${k.src(settings.logo?.light)}" alt="${esc(settings.siteName)}" class="h-10 lg:h-12 w-auto" width="179" height="48"></a>
       <nav aria-label="Main" class="hidden lg:flex items-center gap-gutter-lg xl:gap-gutter-2xl">${menu.map((m, i) => `<div class="relative group">
@@ -606,7 +634,7 @@ function siteFooter(k) {
   const ed = (path) => k.ed(path, 'content/settings.json');
   const link = 'font-body text-body-sm text-light-on-surface-variant hover:text-light-primary min-h-[44px] lg:min-h-0 lg:py-1 flex items-center';
   const title = 'eyebrow text-light-tertiary mb-gutter-xs';
-  return `<footer class="bg-light-surface-dim text-light-on-surface border-t border-light-outline-variant">
+  return `<footer class="bg-light-surface-dim text-light-on-surface border-t border-light-outline-variant"${ed('footer.@box')}>
     <div class="shell py-gutter-2xl grid grid-cols-2 lg:grid-cols-12 gap-gutter-xl">
       <div class="col-span-2 lg:col-span-5 flex flex-col gap-gutter-md">
         <img src="${k.src(settings.logo?.light)}" alt="${esc(settings.siteName)}" class="h-10 w-auto self-start" loading="lazy" width="149" height="40">
@@ -641,6 +669,8 @@ function shell(k, { url, title, description, image, main, noindex, type = 'websi
   const motion = settings.motion || {};
   const loader = motion.loader || 'none';
   const abs = (p) => (/^https?:/.test(p) ? p : site + p);
+  k.section = null;
+  const top = siteHeader(k, url), bottom = siteFooter(k); // drawn first, so their styles are known in <head>
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -659,16 +689,16 @@ ${share ? `<meta property="og:image" content="${esc(abs(share))}">
 <link rel="icon" type="image/png" href="${k.src(settings.logo?.icon)}">
 <meta name="theme-color" content="${isHex(settings.design?.primary) ? settings.design.primary : '#2B204C'}">
 <link rel="stylesheet" href="${esc(k.ctx.cssUrl)}">
-<style id="design">${designCss(settings)}</style>
+<style id="design">${designCss(settings)}${k.css.flat().join('')}</style>
 <script src="${esc(k.ctx.jsUrl)}" defer></script>
 ${k.ctx.edit ? '' : `<script>${firstScript(loader)}</script>\n`}</head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
 ${loader === 'none' ? '' : `<div class="loader${loader === 'line' ? ' line' : ''}" data-loader aria-hidden="true">${loader === 'line' ? '' : `<img src="${k.src(settings.logo?.dark)}" alt=""><i></i>`}</div>`}
-${siteHeader(k, url)}
+${top}
 <main id="main" class="flex-1" data-scroll="${esc(motion.scroll || 'none')}" data-speed="${esc(motion.speed || '')}"${motion.count ? ' data-counting' : ''}>
 ${main}
 </main>
-${siteFooter(k)}
+${bottom}
 </body>
 </html>`;
 }
@@ -680,12 +710,14 @@ export function renderPage(page, ctx, file) {
       if (raw.hidden && !ctx.edit) return '';
       const draw = sections[raw.type];
       if (!draw) return '';
+      k.section = null;
       const s = {
         ...raw,
         _index: i,
         _band: band(raw),
-        _attrs: `${raw.anchor ? ` id="${esc(raw.anchor)}"` : ''}${ctx.edit ? ` data-section="${i}"${raw.hidden ? ' data-hidden-section' : ''}` : ''}${raw.motion ? ` data-motion="${esc(raw.motion)}"` : ''}${sectionStyle(raw)}`,
+        _attrs: `${raw.anchor ? ` id="${esc(raw.anchor)}"` : ''}${ctx.edit ? ` data-section="${i}"${raw.hidden ? ' data-hidden-section' : ''}` : ''}${raw.motion ? ` data-motion="${esc(raw.motion)}"` : ''}${sectionStyle(raw)}${raw.looks?.['@section'] ? k.ed(`sections.${i}.@section`).replace(/ data-edit="[^"]*"/, '') : ''}`,
       };
+      k.section = s;
       return draw(s, k, `sections.${i}`, tone(raw));
     })
     .filter(Boolean)

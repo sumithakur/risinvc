@@ -38,6 +38,17 @@
   .eyebrow { @apply font-mono text-mono-label uppercase; }
   .field { @apply form-input w-full min-h-[48px] px-gutter-md py-3 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-[16px] leading-6 focus:border-light-primary focus:ring-1 focus:ring-light-primary; }
   .card { @apply rounded-md border transition-colors duration-150; }
+  /* Small cards. --k is the card size chosen in the editor. */
+  .compact { padding: calc(20px * var(--k, 1)); gap: calc(12px * var(--k, 1)); }
+  .compact.bare { padding: 0; gap: 0; }
+  .compact > .inner { padding: calc(18px * var(--k, 1)); gap: calc(8px * var(--k, 1)); }
+  .card-title { font-family: var(--font-body); font-weight: 700; font-size: calc(16.5px * (0.6 + 0.4 * var(--k, 1))); line-height: 1.35; letter-spacing: -0.01em; }
+  .card-text { font-family: var(--font-body); font-size: calc(14.5px * (0.7 + 0.3 * var(--k, 1))); line-height: 1.55; }
+  .compact .eyebrow { font-size: 11px; letter-spacing: 0.08em; }
+  .face { width: calc(72px * var(--k, 1)); height: calc(72px * var(--k, 1)); border-radius: var(--r-lg); }
+  .tile-logo { height: calc(36px * var(--k, 1)); display: flex; align-items: center; }
+  .corner { width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: rgb(var(--accent-text)); background: rgb(var(--tint-strong)); transition: background-color 200ms, color 200ms; }
+  .group:hover .corner { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
   .lift { transition: transform 420ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease-out, box-shadow 420ms; }
   .lift:hover { transform: translateY(var(--lift)); box-shadow: var(--lift-shadow); }
   .zoom { transition: transform 700ms cubic-bezier(0.2, 0, 0, 1); }

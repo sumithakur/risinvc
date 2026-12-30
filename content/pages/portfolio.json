@@ -23,8 +23,7 @@
     {
       "type": "ventures",
       "show": "all",
-      "filters": true,
-      "layout": "rows"
+      "filters": true
     },
     {
       "type": "cta",
