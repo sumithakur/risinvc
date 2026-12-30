@@ -100,7 +100,7 @@ function drawNav() {
   const f = view.form;
   const item = (label, on, run, sign, extra = '') => h('button', { type: 'button', class: `nav ${extra}${on ? ' on' : ''}`, 'aria-current': on ? 'true' : null, onclick: run }, h('span', {}, label), sign);
   const list = pages();
-  const order = ['', 'about', 'portfolio', 'venture-studio', 'programs', 'team', 'partners', 'news', 'careers', 'contact', 'build-with-us'];
+  const order = ['', 'about', 'portfolio', 'venture-studio', 'fund', 'programs', 'team', 'partners', 'news', 'careers', 'contact', 'build-with-us'];
   const rank = (s) => { const i = order.indexOf(s.split('/')[0]); return i < 0 ? 99 : i; };
   list.sort((a, b) => rank(a.page.slug) - rank(b.page.slug) || a.page.slug.localeCompare(b.page.slug));
   const tool = (key, label, ic) => h('button', { type: 'button', class: `nav tool${view.screen === key ? ' on' : ''}`, onclick: () => screen(key) }, icon(ic, 17), h('span', {}, label), key === 'checks' && notes().length ? h('span', { class: 'num' }, String(notes().length)) : null);
