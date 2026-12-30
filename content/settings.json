@@ -165,5 +165,12 @@
     "loader": "logo",
     "scroll": "rise",
     "count": true
-  }
+  },
+  "sources": [
+    {
+      "url": "https://sumitkthakur.substack.com",
+      "name": "",
+      "hidden": true
+    }
+  ]
 }
