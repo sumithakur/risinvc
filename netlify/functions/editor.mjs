@@ -1,4 +1,5 @@
 // The editor's API. Everything except sign-in needs a valid session.
+import { withWebsite } from '../lib/merge.mjs';
 import { openStore, update } from '../lib/store.mjs';
 import { cookie, logIn, people, whoIs } from '../lib/auth.mjs';
 import * as github from '../lib/github.mjs';
@@ -43,6 +44,7 @@ const routes = {
     const [live, draft, words, imports, submitted] = await Promise.all([content(store, branch), store.getJSON('draft'), store.getJSON('words'), store.getJSON('imports'), submissions.waiting(store).catch(() => 0)]);
     const d = draft.value || emptyDraft();
     if (d.files[NEWS]) d.files[NEWS] = await withNewPosts(d.files[NEWS], live.files[NEWS]);
+    await Promise.all(Object.keys(d.files).map(async (p) => { d.files[p] = (await withWebsite(p, d.files[p], live.files[p])).file; }));
     return json({ ...live, files: editable(live.files), draft: d, words: words.value?.list || [], imports: imports.value, submitted });
   },
 
@@ -115,9 +117,19 @@ const routes = {
   },
 
   async 'POST publish'({ request, store, branch, user }) {
-    const { note, force } = await request.json();
+    const { note, force, prefer } = await request.json();
+    // An editor left open since an older version sends force. It gets the same care as everyone else.
+    const side = prefer === 'site' ? 'site' : prefer === 'mine' || force ? 'mine' : '';
     const { value: draft } = await store.getJSON('draft');
-    if (draft?.files[NEWS]) draft.files[NEWS] = await withNewPosts(draft.files[NEWS], (await content(store, branch)).files[NEWS]);
+    const live = Object.keys(draft?.files || {}).length ? (await content(store, branch)).files : {};
+    if (draft?.files[NEWS]) draft.files[NEWS] = await withNewPosts(draft.files[NEWS], live[NEWS]);
+    const clashes = [];
+    for (const p of Object.keys(draft?.files || {})) {
+      const r = await withWebsite(p, draft.files[p], live[p], side);
+      draft.files[p] = r.file;
+      if (!side) clashes.push(...r.clashes.map((c) => ({ file: p, ...c })));
+    }
+    if (clashes.length) throw fail(409, 'Some of your changes are in places that were also changed on the website after you started.', { clashes });
     const files = Object.entries(draft?.files || {});
     const media = Object.entries(draft?.media || {});
     if (!files.length && !media.length) throw fail(400, 'There is nothing new to publish.');
@@ -128,7 +140,7 @@ const routes = {
     }
     const names = files.map(([p]) => p.replace(/^content\/(pages\/)?|\.json$/g, '').replace(/--/g, '/'));
     const title = String(note || '').replace(/\s+/g, ' ').trim().slice(0, 120) || `Update ${names.slice(0, 4).join(', ') || 'pictures'}${names.length > 4 ? ` and ${names.length - 4} more` : ''}`;
-    const result = await github.publish(branch, changes, `${title}\n\nPublished from the editor by ${user}`, { force: !!force });
+    const result = await github.publish(branch, changes, `${title}\n\nPublished from the editor by ${user}`);
     // Keep anything a colleague saved while this was publishing.
     await update(store, 'draft', (v) => {
       const d = v || emptyDraft();

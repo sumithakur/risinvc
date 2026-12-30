@@ -18,8 +18,8 @@ export async function api(method, path, body, raw) {
   throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: res.status, data });
 }
 
-export async function load() {
-  const d = await api('GET', 'content');
+export async function load(d) {
+  d ||= await api('GET', 'content');
   state.commit = d.commit;
   state.live = d.files;
   state.words = d.words;
@@ -39,6 +39,15 @@ export async function load() {
   state.saving = 'saved';
 }
 state.bases = {};
+
+/** Takes in what others published since this window was opened. The server has already put the draft on top of it. */
+export async function catchUp() {
+  await saveNow();
+  const d = await api('GET', 'content');
+  if (d.commit === state.commit) return false;
+  await load(d);
+  return true;
+}
 
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 export const isChanged = (p) => !same(state.work[p], state.live[p]?.data);

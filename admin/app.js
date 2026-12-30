@@ -1,5 +1,5 @@
 import { h, icon, iconButton, toast, dialog, ask, clone, getAt } from './dom.js';
-import { state, api, load, save, saveNow, unsaved, edit, undo, redo, onChange, emit, pages, address, fileName, changedFiles, changedMedia, isChanged, mediaSet, mediaUrl, recent } from './state.js';
+import { state, api, load, catchUp, save, saveNow, unsaved, edit, undo, redo, onChange, emit, pages, address, fileName, changedFiles, changedMedia, isChanged, mediaSet, mediaUrl, recent } from './state.js';
 import { SECTIONS, LAYOUTS, sectionDesign, ANCHOR, PAGE, LISTS, PARTNERS, SETTINGS } from './schema.js';
 import { drawFields, list, open as unfold, drag, styling, styleKey, showStyleButtons, sectionLook } from './fields.js';
 import { canvas } from './canvas.js';
@@ -572,6 +572,13 @@ function differences(a, b, path = '', out = []) {
 const short = (v) => (v === undefined || v === '' ? 'empty' : typeof v === 'string' ? `“${plain(v).slice(0, 90)}${plain(v).length > 90 ? '…' : ''}”` : typeof v === 'boolean' ? (v ? 'on' : 'off') : typeof v === 'object' ? 'changed' : String(v));
 
 async function publishDialog() {
+  try {
+    if (await catchUp()) {
+      if (!state.work[view.page]) view.page = pages()[0].file;
+      drawNav(); drawForm(); drawPreview(false); status();
+    }
+  } catch (e) { return toast(e.message, { bad: true }); }
+  if (!changedFiles().length && !changedMedia().length) return toast('Everything you changed is already on the website.');
   const files = changedFiles(), media = changedMedia(), found = notes().filter((n) => n.level === 'error');
   const note = h('input', { placeholder: 'What changed? (optional)', 'aria-label': 'What changed', maxlength: 120 });
   const rows = files.map((p) => {
@@ -599,7 +606,7 @@ async function waitForSite(el, commit) {
   return false;
 }
 
-async function send(el, note, force = false) {
+async function send(el, note, prefer = '') {
   const body = el.querySelector('.dbody'), foot = el.querySelector('.dfoot');
   const step = (title, text) => body.replaceChildren(h('div', { class: 'progress' }, h('span', { class: 'spin' }), h('strong', {}, title), h('p', { class: 'help' }, text)));
   foot.hidden = true;
@@ -608,7 +615,7 @@ async function send(el, note, force = false) {
     await saveNow();
     const sent = Object.fromEntries(changedFiles().map((p) => [p, true]));
     Object.entries(state.draftMedia).forEach(([p, m]) => { if (!m.remove) recent.add(p); });
-    let { commit } = await api('POST', 'publish', { note, force });
+    let { commit } = await api('POST', 'publish', { note, prefer });
     await load(); // everything published is now the live version
     if (waiting()) { step('Bringing in posts…', 'Reading the sources you linked.'); commit = (await lookQuietly())?.commit || commit; }
     drawNav(); drawForm(); drawPreview(false); status();
@@ -617,9 +624,12 @@ async function send(el, note, force = false) {
     if (el.open) step('Still building', 'This is taking longer than usual. If the site has not changed in a few minutes, check Deploys in Netlify, or the server log.');
   } catch (e) {
     foot.hidden = false;
-    const clash = e.data?.clash;
-    body.replaceChildren(h('div', { class: 'stack' }, h('p', { class: 'error' }, e.message), clash && h('p', {}, `Changed elsewhere: ${clash.map((c) => fileName(c.path)).join(', ')}.`), clash && h('p', { class: 'help' }, 'Publishing anyway replaces those changes with yours.')));
-    foot.replaceChildren(h('button', { type: 'button', class: 'plain', onclick: () => el.close() }, 'Close'), clash ? h('button', { type: 'button', class: 'danger', onclick: () => send(el, note, true) }, 'Publish mine anyway') : h('button', { type: 'button', class: 'main', onclick: () => send(el, note) }, 'Try again'));
+    const both = e.data?.clashes;
+    const place = (c) => `${fileName(c.file)}${c.path ? `, ${c.path.split('.').pop().replace(/^@/, '')}` : ''}`;
+    body.replaceChildren(h('div', { class: 'stack' }, h('p', { class: 'error' }, e.message),
+      both && h('ul', { class: 'changes' }, both.slice(0, 12).map((c) => h('li', {}, h('strong', {}, place(c)), h('br'), `On the website: ${short(c.site)}`, h('br'), `Yours: ${short(c.mine)}`)), both.length > 12 && h('li', {}, `and ${both.length - 12} more`)),
+      both && h('p', { class: 'help' }, 'Choose which to keep in these places. Everything else you changed is published either way, and nothing else on the website is replaced.')));
+    foot.replaceChildren(h('button', { type: 'button', class: 'plain', onclick: () => el.close() }, 'Close'), ...(both ? [h('button', { type: 'button', class: 'plain', onclick: () => send(el, note, 'mine') }, 'Use mine'), h('button', { type: 'button', class: 'main', onclick: () => send(el, note, 'site') }, 'Keep the website’s')] : [h('button', { type: 'button', class: 'main', onclick: () => send(el, note) }, 'Try again')]));
   }
 }
 

@@ -54,11 +54,11 @@ export async function readContent(commit) {
  * One commit for the whole publish, so the site is rebuilt once.
  * changes: [{ path, bytes | null, base }] where null deletes the file.
  */
-export async function publish(branch, changes, message, { force = false } = {}) {
+export async function publish(branch, changes, message) {
   for (let attempt = 0; ; attempt++) {
     const parent = await head(branch);
     const now = new Map((await tree(parent)).map((x) => [x.path, x.sha]));
-    const clash = force ? [] : changes.filter((c) => 'base' in c && (now.get(c.path) || null) !== (c.base || null)).map((c) => c.path);
+    const clash = changes.filter((c) => 'base' in c && (now.get(c.path) || null) !== (c.base || null)).map((c) => c.path);
     if (clash.length) throw Object.assign(new Error('Some of these were changed on the website after you started editing.'), { status: 409, clash });
     const shas = {};
     const entries = (await pool(changes, 6, async (c) => {
