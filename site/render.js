@@ -464,6 +464,13 @@ const sections = {
     const wide = !small && !flip && s.detail && !s.columns && s.layout !== 'carousel';
     const li = (x) => (x.linkedin ? `<a ${k.attrs(x.linkedin)} class="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded border ${t.line} text-[#0A66C2] hover:border-light-primary" aria-label="${esc(x.name)} on LinkedIn">${icons.linkedin('w-5 h-5')}</a>` : '');
     const photo = (x, cls) => (x.photo ? `<div class="shrink-0"${at(x, 'photo')}>${k.img(x.photo, x.name, `${cls} object-cover grayscale`)}</div>` : '');
+    // Every large photo has the same shape. How close a face is and where it sits is set for each person.
+    const within = (v, low, high, usual) => (Number.isFinite(+v) && v !== '' && v != null ? Math.min(high, Math.max(low, +v)) : usual);
+    const portrait = (x, cls = '') => {
+      if (!x.photo) return '';
+      const at2 = `${within(x.photoX, 0, 100, 50)}% ${within(x.photoY, 0, 100, 10)}%`, near = within(x.photoZoom, 100, 250, 100) / 100;
+      return `<div class="portrait"${at(x, 'photo')}>${k.img(x.photo, x.name, `${cls} object-cover grayscale`, ` style="object-position:${at2};transform-origin:${at2}${near > 1 ? `;scale:${near}` : ''}"`)}</div>`;
+    };
     const role = (x) => `<span class="eyebrow ${t.eyebrow}"${at(x, 'role')}>${esc(x.role)}</span>`;
     const name = (x, cls) => `<h3 class="${cls} ${t.heading}"${at(x, 'name')}>${esc(x.name)}</h3>`;
     const who = (x) => `<div class="who flex items-start justify-between gap-gutter-md flex-1"><div class="flex flex-col gap-1">${small ? name(x, 'card-title') + role(x) : role(x) + name(x, 'font-headline text-headline-sm')}</div>${li(x)}</div>`;
@@ -474,10 +481,10 @@ const sections = {
     const card = (x) => {
       if (small) return `<article class="card compact ${t.card} flex flex-col"${at(x, '@box')}><div class="flex items-center gap-gutter-md">${photo(x, 'face object-[50%_15%]')}${who(x)}</div>${text(x)}${tags(x)}${more(x)}</article>`;
       if (flip && x.bio) return `<article class="card compact bare flip rise ${t.card}" data-flip="${x.i}"${at(x, '@box')}>
-          <div class="side flex flex-col">${photo(x, 'w-full h-full object-[50%_8%]')}<div class="inner flex flex-col">${who(x)}${words(x, 'short')}<button type="button" class="more ${t.link}" data-turn>Full biography<span class="sr-only"> of ${esc(x.name)}</span> ${icons.turn('w-4 h-4')}</button></div></div>
+          <div class="side flex flex-col">${portrait(x)}<div class="inner flex flex-col flex-1">${who(x)}${words(x, 'short')}<button type="button" class="more mt-auto ${t.link}" data-turn>Full biography<span class="sr-only"> of ${esc(x.name)}</span> ${icons.turn('w-4 h-4')}</button></div></div>
           <div class="side back inner flex flex-col">${who(x)}${words(x, 'bio')}${tags(x)}<button type="button" class="more mt-auto ${t.link}" data-turn>${icons.turn('w-4 h-4')} Back<span class="sr-only"> to the photo of ${esc(x.name)}</span></button></div></article>`;
       if (wide) return `<article class="card compact person ${t.card}"${at(x, '@box')}>${photo(x, 'w-full aspect-[4/3] sm:aspect-square object-[50%_20%] rounded-md')}<div class="flex flex-col gap-gutter-sm md:gap-3">${who(x)}<div class="max-w-4xl">${text(x)}</div>${tags(x)}</div></article>`;
-      return `<article class="card compact bare lift rise ${t.card} overflow-hidden flex flex-col"${at(x, '@box')}>${photo(x, 'zoom w-full aspect-[3/2] object-[50%_8%]')}<div class="inner flex flex-col">${who(x)}${text(x)}${tags(x)}</div></article>`;
+      return `<article class="card compact bare lift rise ${t.card} overflow-hidden flex flex-col"${at(x, '@box')}>${portrait(x, 'zoom')}<div class="inner flex flex-col">${who(x)}${text(x)}${tags(x)}</div></article>`;
     };
     return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), deck(s, t, wide ? 'flex flex-col gap-gutter-md' : size.grid, list.map(card).join(''), { per: size.per, style: size.size }))}</section>`;
   },

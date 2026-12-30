@@ -318,6 +318,7 @@
     const card = e.target.closest('[data-flip]'), button = e.target.closest('[data-turn]');
     if (!card || (!button && (editing || e.target.closest('a,button') || String(getSelection())))) return;
     const on = !card.classList.contains('turned');
+    if (on) all('.turned').forEach((x) => turn(x, false)); // one open card at a time
     turn(card, on);
     if (button) all('[data-turn]', card)[on ? 1 : 0].focus({ preventScroll: true });
   });
