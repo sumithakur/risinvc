@@ -12,7 +12,7 @@
       "anchor": "top",
       "size": "large",
       "eyebrow": "Venture Studio & VC Firm • Doha • Dubai • Bengaluru",
-      "heading": "We *originate*, **engineer**, and scale *category-defining* deep tech.",
+      "heading": "We *originate*, **engineer**, and scale *category-defining* Fintech, Deep tech and AI startups",
       "text": "Risin Ventures is a **hybrid venture studio and institutional VC firm** headquartered in Doha. We co-build and invest alongside technical founders across *Fintech, AI, and Deep Tech* from day-zero thesis validation through Series A.",
       "image": "/media/photos/hero-bg.jpg",
       "buttons": [
@@ -33,7 +33,12 @@
         {
           "image": "/media/photos/west-bay.jpg"
         }
-      ]
+      ],
+      "looks": {
+        "heading": {
+          "size": 43
+        }
+      }
     },
     {
       "type": "figures",
@@ -54,15 +59,7 @@
       "link": {
         "label": "See all partners",
         "url": "/partners"
-      },
-      "layout": "moving",
-      "more": [
-        "ecosystem",
-        "gtm"
-      ],
-      "rows": 3,
-      "grey": true,
-      "whole": true
+      }
     },
     {
       "type": "sticky",
@@ -92,7 +89,8 @@
           "title": "Introductions to *customers and partners*",
           "text": "Our partners, including **Qatar Development Bank** and **Qatar University**, help open doors in Qatar and the GCC."
         }
-      ]
+      ],
+      "columns": 2
     },
     {
       "type": "tabs",
@@ -158,9 +156,14 @@
       "anchor": "portfolio",
       "eyebrow": "Portfolio companies",
       "heading": "Built and backed for *institutional scale*.",
-      "show": "all",
+      "show": "featured",
+      "link": {
+        "label": "Explore all {ventures} ventures",
+        "url": "/portfolio"
+      },
       "filters": false,
-      "layout": "moving"
+      "layout": "carousel",
+      "autoplay": true
     },
     {
       "type": "cards",
@@ -208,7 +211,12 @@
           "url": "/programs/gtm",
           "linkLabel": "Learn more"
         }
-      ]
+      ],
+      "looks": {
+        "all-items-image": {
+          "height": 158
+        }
+      }
     },
     {
       "type": "events",
@@ -225,6 +233,12 @@
       "link": {
         "label": "Meet the full team",
         "url": "/team"
+      },
+      "looks": {
+        "all-items-@box": {
+          "radius": 10,
+          "shadow": "strong"
+        }
       }
     },
     {
@@ -232,7 +246,7 @@
       "theme": "dim",
       "eyebrow": "News",
       "heading": "Latest from *Risin*.",
-      "limit": 4,
+      "limit": 6,
       "link": {
         "label": "All insights",
         "url": "/news"
