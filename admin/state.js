@@ -7,7 +7,7 @@ export const state = {
   saving: 'saved', undo: [], redo: [],
 };
 const listeners = new Set();
-export const onChange = (fn) => listeners.add(fn);
+export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 export const emit = (what) => listeners.forEach((fn) => fn(what));
 
 export async function api(method, path, body, raw) {

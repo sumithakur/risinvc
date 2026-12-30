@@ -45,9 +45,11 @@ export function article(text, vars) {
     .map((block) => {
       if (/^#{2,3}\s/.test(block)) {
         const [first, ...rest] = block.split('\n');
-        const head = `<h2 class="font-headline text-headline-md text-light-on-surface pt-gutter-md">${withLinks(first.replace(/^#+\s*/, ''))}</h2>`;
+        const [tag, size] = first.startsWith('###') ? ['h3', 'text-headline-sm'] : ['h2', 'text-headline-md pt-gutter-md'];
+        const head = `<${tag} class="font-headline ${size} text-light-on-surface">${withLinks(first.replace(/^#+\s*/, ''))}</${tag}>`;
         return head + (rest.length ? `<p>${withLinks(rest.join('\n'))}</p>` : '');
       }
+      if (block === '---') return '<hr class="border-light-outline-variant my-gutter-md">';
       const picture = block.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
       if (picture) {
         const src = safeUrl(picture[2]);
@@ -56,6 +58,10 @@ export function article(text, vars) {
       const lines = block.split('\n');
       if (lines.every((l) => /^[-•]\s/.test(l)))
         return `<ul class="list-disc pl-6 flex flex-col gap-gutter-sm">${lines.map((l) => `<li>${withLinks(l.replace(/^[-•]\s*/, ''))}</li>`).join('')}</ul>`;
+      if (lines.every((l) => /^\d{1,2}[.)]\s/.test(l)))
+        return `<ol class="list-decimal pl-6 flex flex-col gap-gutter-sm" start="${parseInt(lines[0], 10)}">${lines.map((l) => `<li>${withLinks(l.replace(/^\d+[.)]\s*/, ''))}</li>`).join('')}</ol>`;
+      if (lines.every((l) => /^>\s?/.test(l)))
+        return `<blockquote class="border-l-2 border-brand-violet pl-gutter-md italic text-light-on-surface">${withLinks(lines.map((l) => l.replace(/^>\s?/, '')).join('\n'))}</blockquote>`;
       return `<p>${withLinks(block)}</p>`;
     })
     .join('\n');

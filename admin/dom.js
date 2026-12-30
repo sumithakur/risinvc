@@ -32,8 +32,10 @@ export function icon(name, size = 18) {
 export const iconButton = (name, label, onclick, more = {}) => h('button', { type: 'button', class: `ib ${more.class || ''}`, title: label, 'aria-label': label, onclick, disabled: more.disabled }, icon(name, more.size || 17));
 
 export function toast(message, { action, run, bad, stay } = {}) {
-  let box = document.querySelector('.toasts');
-  if (!box) document.body.append((box = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' })));
+  // The article page covers everything else, so messages appear inside it while it is open.
+  const place = document.querySelector('dialog.writer[open]') || document.body;
+  let box = place.querySelector(':scope > .toasts');
+  if (!box) place.append((box = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' })));
   const t = h('div', { class: `toast${bad ? ' bad' : ''}` }, h('span', {}, message), action && h('button', { type: 'button', onclick: () => { t.remove(); run(); } }, action), h('button', { type: 'button', class: 'x', 'aria-label': 'Dismiss', onclick: () => t.remove() }, icon('close', 14)));
   box.append(t);
   if (!stay) setTimeout(() => t.remove(), bad ? 9000 : 4500);

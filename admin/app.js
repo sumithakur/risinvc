@@ -4,6 +4,7 @@ import { SECTIONS, LAYOUTS, sectionDesign, ANCHOR, PAGE, LISTS, PARTNERS, SETTIN
 import { drawFields, list, open as unfold, drag, styling, styleKey, showStyleButtons, sectionLook } from './fields.js';
 import { canvas } from './canvas.js';
 import { library } from './media.js';
+import { write } from './writer.js';
 import { makeContext, renderPage, renderStory } from '/admin/site/render.js';
 import { checkContent } from '/admin/site/checks.js';
 import { plain, slugify } from '/admin/site/text.js';
@@ -26,6 +27,7 @@ async function start() {
   if (!state.work[view.page]) view.page = pages()[0]?.file;
   if (!view.page) return app.replaceChildren(h('div', { class: 'gate' }, h('h1', {}, 'No pages here yet'), h('p', {}, `The branch “${state.branch}” has no website content in it. Merge the new site first, then reload.`)));
   layout();
+  lookQuietly();
 }
 
 const setup = () => app.replaceChildren(h('div', { class: 'gate' }, h('h1', {}, 'One step left'), h('p', {}, 'The editor needs permission to publish. Add GITHUB_TOKEN to the site’s environment variables. On Netlify, these are under Project configuration. Then deploy again, or restart the server, and reload this page.'), h('p', {}, 'The README in the repository explains how to create the token.')));
@@ -135,6 +137,17 @@ const storyFile = (f = view.form) => `content/${f.list || 'news'}.json`;
 const storyBase = (f = view.form) => (f.list === 'cases' ? '/case-studies' : '/news');
 /** Articles that open elsewhere have no page of their own, so the Insights page is shown for them. */
 const storySlug = (f) => { const x = state.work[storyFile(f)]?.items?.[f.index]; return x && !x.link ? x.slug : null; };
+function openWriter(file, index) {
+  const x = state.work[file]?.items?.[index], key = file.slice(8, -5);
+  if (!x) return;
+  write(file, x.slug, { onPublish: publishDialog, onClose: (slug) => { const i = state.work[file].items.findIndex((y) => y.slug === slug); if (i < 0) openList(key); else openStory(i, key); } });
+}
+document.addEventListener('write', (e) => openWriter(e.detail.file, Number(e.detail.path.split('.')[1])));
+function newStory(key) {
+  const file = `content/${key}.json`;
+  edit(file, () => { state.work[file].items.unshift(LISTS[key].make()); });
+  openWriter(file, 0);
+}
 function openStory(i, key = 'news') { const form = { kind: 'story', list: key, index: i }; go(form, { page: pageAt('/news') || view.page, story: storySlug(form) }); }
 
 // ------------------------------------------------------------------- forms
@@ -161,7 +174,10 @@ function drawForm() {
   }
   if (f.kind === 'list') {
     const l = LISTS[f.key]; const file = `content/${f.key}.json`;
-    body = [title(l.name, l.note), list({ ...l, label: '' }, file, 'items', state.work[file]?.items || [], ['news', 'cases'].includes(f.key) ? { onOpen: (i) => openStory(i, f.key) } : {})];
+    const written = ['news', 'cases'].includes(f.key);
+    body = [title(l.name, l.note), written && h('button', { type: 'button', class: 'main write', onclick: () => newStory(f.key) }, icon('pencil', 16), `Write ${/^[aeiou]/.test(l.item) ? 'an' : 'a'} ${l.item}`),
+      list({ ...l, label: '', ...(written ? { make: null } : {}) }, file, 'items', state.work[file]?.items || [], written ? { onOpen: (i) => openStory(i, f.key) } : {}),
+      f.key === 'news' && h('button', { type: 'button', class: 'add', onclick: () => { edit(file, () => { state.work[file].items.unshift({ ...l.make(), title: 'LinkedIn article', link: 'https://www.linkedin.com/' }); }); openStory(0, 'news'); } }, icon('plus', 15), 'Add a link to an article elsewhere, such as LinkedIn')];
   }
   if (f.kind === 'story') {
     const file = storyFile(f), l = LISTS[f.list || 'news'], x = state.work[file]?.items?.[f.index];
@@ -185,6 +201,36 @@ function drawForm() {
   if (keep) ui.form.querySelector(`[data-file="${keep[0]}"][data-path="${keep[1]}"]`)?.focus({ preventScroll: true });
 }
 
+/** Brings in new posts and shows them here. Returns what happened. */
+async function bringIn() {
+  await saveNow();
+  const r = await api('POST', 'import');
+  state.imports = r;
+  if (!r.commit) return r;
+  // Someone may have started typing while this ran.
+  await saveNow();
+  const open = view.form.kind === 'story' ? state.work[storyFile()]?.items?.[view.form.index]?.slug : null;
+  await load();
+  if (open) view.form.index = state.work[storyFile()].items.findIndex((x) => x.slug === open);
+  // New pictures are not on the website until it is rebuilt, so the editor fetches them itself.
+  state.media.forEach((m) => /^\/media\/uploads\//.test(m.path) && recent.add(m.path));
+  drawNav(); drawForm(); drawPreview(false); status();
+  return r;
+}
+const brought = (r) => [r.added && `${r.added} new ${r.added === 1 ? 'article' : 'articles'} added. The website shows ${r.added === 1 ? 'it' : 'them'} in about a minute`, r.held && `${r.held} held back for you to look at under Articles`].filter(Boolean).join('. ');
+
+/** Linked sources that are published and switched on, but not read within the last hour. */
+const waiting = () => {
+  const on = (state.live['content/settings.json']?.data.sources || []).filter((s) => s.url && !s.hidden);
+  const last = state.imports;
+  return on.length > 0 && (!last || Date.now() - new Date(last.at) > 3_600_000 || on.some((s) => !last.sources.some((x) => x.url === s.url)));
+};
+/** Previews have no hourly run, so opening the editor looks for new posts too. */
+async function lookQuietly() {
+  if (!waiting()) return null;
+  try { const r = await bringIn(); if (r.commit) toast(`${brought(r)}.`); else if (view.form.key === 'sources') drawForm(); return r; } catch (e) { console.error(e); return null; }
+}
+
 /** Tests addresses, shows when posts were last brought in, and looks for new ones on request. */
 function sourcesPanel() {
   const settings = 'content/settings.json';
@@ -194,31 +240,27 @@ function sourcesPanel() {
   const when = (at) => new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   const rows = sources.map((s) => {
     const seen = last?.sources?.find((x) => x.url === s.url);
-    const out = h('p', { class: `help${seen?.problem ? ' error' : ''}`, role: 'status' }, s.hidden ? 'Paused' : seen ? seen.problem || `Working. Last checked ${when(last.at)}.` : 'Not checked yet');
+    const out = h('p', { class: `help${seen?.problem ? ' error' : ''}`, role: 'status' }, s.hidden ? 'Switched off. Press “Switch on”, then publish.' : seen ? seen.problem || `Working. Last checked ${when(last.at)}.` : 'Not checked yet');
     const test = h('button', { type: 'button', class: 'plain small', onclick: async () => {
       test.disabled = true; out.classList.remove('error'); out.textContent = 'Looking…';
       try { const r = await api('POST', 'source', { url: s.url }); out.textContent = `Found “${r.title}” with ${r.count} ${r.count === 1 ? 'post' : 'posts'}${r.latest[0] ? `. Newest: “${r.latest[0].title}”` : ''}.`; } catch (e) { out.textContent = e.message; out.classList.add('error'); }
       test.disabled = false;
     } }, 'Test');
-    return h('div', { class: 'version' }, h('div', {}, h('strong', {}, s.name || s.url), out), test);
+    const on = s.hidden && h('button', { type: 'button', class: 'plain small', onclick: () => edit(settings, () => { delete s.hidden; }) }, 'Switch on');
+    return h('div', { class: 'version' }, h('div', {}, h('strong', {}, s.name || s.url), out), on || test);
   });
   if (!rows.length) return null;
   const now = h('button', { type: 'button', class: 'main', disabled: !ready, onclick: async () => {
     now.disabled = true; now.textContent = 'Looking for new posts…';
     try {
-      await saveNow();
-      const r = await api('POST', 'import');
-      await load();
-      // New pictures are not on the website until it is rebuilt, so the editor fetches them itself.
-      if (r.commit) state.media.forEach((m) => /^\/media\/uploads\//.test(m.path) && recent.add(m.path));
-      drawNav(); drawForm(); drawPreview(false); status();
-      const bad = r.sources.filter((x) => x.problem);
-      const parts = [r.added && `${r.added} new ${r.added === 1 ? 'article' : 'articles'} added. The website shows them in about a minute`, r.held && `${r.held} held back for you to look at under Articles`].filter(Boolean);
-      toast(parts.length ? `${parts.join('. ')}.` : bad.length ? bad[0].problem : 'No new posts.', { bad: !parts.length && !!bad.length, stay: !!parts.length });
+      const r = await bringIn();
+      if (!r.commit) drawForm();
+      const bad = r.sources.filter((x) => x.problem), text = brought(r);
+      toast(text ? `${text}.` : bad.length ? bad[0].problem : 'No new posts.', { bad: !text && !!bad.length, stay: !!text });
     } catch (e) { toast(e.message, { bad: true }); now.disabled = false; now.textContent = 'Look for new posts now'; }
   } }, 'Look for new posts now');
   return h('div', { class: 'stack' }, h('h2', {}, 'Status'), h('div', { class: 'versions' }, rows), h('div', {}, now),
-    h('p', { class: 'help' }, !ready ? 'Publish your changes first. Then new posts can come in.' : state.production ? 'The website also looks by itself every hour.' : 'On this preview copy, posts come in only when you press the button. The live website looks by itself every hour.'));
+    h('p', { class: 'help' }, !ready ? 'Publish your changes first. Then new posts can come in.' : state.production ? 'The website also looks by itself every hour.' : 'On this preview copy, new posts come in when you open the editor, publish a new source or press the button. The live website looks by itself every hour.'));
 }
 
 const groupPage = (key) => (pages().find(({ page }) => page.sections?.some((s) => s.type === 'logos' && s.group === key && !s.hidden))?.file) || view.page;
@@ -455,8 +497,10 @@ function follow(spot) {
   styling.key = styleKey(file, lines ? [...parts.slice(0, -1), '0'].join('.') : path); styling.one = false;
   for (let i = 1; i < parts.length; i++) if (/^\d+$/.test(parts[i])) unfold(file, parts.slice(0, i + 1).join('.'));
   if (file.startsWith('content/pages/')) go({ kind: 'section', index: +parts[1] }, { page: file });
-  else if (file === 'content/news.json') openStory(+parts[1]);
-  else if (file === 'content/cases.json') openStory(+parts[1], 'cases');
+  else if (file === 'content/news.json' || file === 'content/cases.json') {
+    openStory(+parts[1], file.slice(8, -5));
+    if (parts[2] === 'body') return openWriter(file, +parts[1]);
+  }
   else if (file === 'content/partners.json') go({ kind: 'partners', group: state.work[file].groups[+parts[1]].key }, {});
   else if (file === 'content/settings.json') go({ kind: 'settings', key: { figures: 'figures', figuresNote: 'figures', design: 'design', motion: 'motion', header: 'menu', contact: 'contact', social: 'contact', menu: 'menu', menuButton: 'menu', footer: 'footer', forms: 'forms', logo: 'site' }[parts[0]] || 'site' }, {});
   else go({ kind: 'list', key: file.slice(8, -5) }, {});
@@ -550,8 +594,9 @@ async function send(el, note, force = false) {
     await saveNow();
     const sent = Object.fromEntries(changedFiles().map((p) => [p, true]));
     Object.entries(state.draftMedia).forEach(([p, m]) => { if (!m.remove) recent.add(p); });
-    const { commit } = await api('POST', 'publish', { note, force });
+    let { commit } = await api('POST', 'publish', { note, force });
     await load(); // everything published is now the live version
+    if (waiting()) { step('Bringing in posts…', 'Reading the sources you linked.'); commit = (await lookQuietly())?.commit || commit; }
     drawNav(); drawForm(); drawPreview(false); status();
     step('Building the website…', `${Object.keys(sent).length ? 'Your changes were sent. ' : ''}You can close this window; the site updates by itself.`);
     const began = Date.now();

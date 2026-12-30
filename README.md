@@ -20,10 +20,11 @@ Open `/admin` on the website and sign in.
 
 - **Lists → Articles** and **Lists → Case studies** hold everything on the Insights page. Nothing is written in the code.
 - **Lists → Article sources** links a Substack, or any blog with a public feed. Add the address, press **Test**, then **Publish**. The live site then looks for new posts every hour and adds them to Articles. A rebuild happens only when there is a new post.
-- Posts that mention a fund, LPs, or a word on the Checks list are added but hidden. Open one under Articles and press **Show on the website** to approve it. The built-in words are in `netlify/lib/feeds.mjs`.
+- **Hold back posts that mention a fund or LPs** can be switched on for each source. Those posts wait, hidden, under Articles until someone presses **Show on the website**. The words are in `netlify/lib/feeds.mjs`.
 - A post is copied once. Later edits on Substack are not copied, and a post deleted here does not come back. Posts for paying readers show only a card that opens Substack.
 - LinkedIn does not allow a website to show its posts from a feed. Add the article by hand and paste its link under **Opens on another website**.
-- Deploy previews do not look by themselves. Use **Look for new posts now** under Article sources.
+- Deploy previews have no hourly run. There, new posts come in when you open the editor, publish a new source or press **Look for new posts now**.
+- **Write an article** opens a full page to type in, or to paste a whole article from Word, Google Docs or a web page. Headings, lists, links, bold and italic are kept. Pictures are added with the **Picture** button.
 
 `netlify/functions/import.mjs` is the hourly run on Netlify. On our own server, `npm start` does the same by itself. `content/imports.json` remembers which posts were already added; do not edit it.
 

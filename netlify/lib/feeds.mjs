@@ -4,6 +4,7 @@ import { parse as parseHtml } from 'node-html-parser';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { slugify } from '../../site/text.js';
+import { fromHtml } from '../../site/blocks.js';
 
 const fail = (message) => Object.assign(new Error(message), { status: 400 });
 const LIMIT = 8_000_000;
@@ -112,58 +113,12 @@ export async function readSource(typed) {
 
 // ------------------------------------------------- posts into article text
 
-/** Turns a post into the simple text format the editor uses. Anything it does not know becomes plain text. */
+/** Turns a post into the simple text format the editor uses. */
 export function toArticle(html, base) {
   const root = parseHtml(String(html || ''), { comment: false });
-  root.querySelectorAll('script,style,form,button,svg,.subscription-widget-wrap,.subscription-widget-wrap-editor,.subscribe-widget,.button-wrapper,.header-anchor-parent').forEach((x) => x.remove());
-  const clean = (t) => t.replace(/\s+/g, ' ');
-  const words = (node) => {
-    if (node.nodeType === 3) return clean(node.text).replace(/\*/g, '').replace(/\{(\w+)\}/g, '($1)');
-    if (node.nodeType !== 1) return '';
-    const tag = node.rawTagName?.toLowerCase();
-    if (tag === 'br') return '\n';
-    if (tag === 'img') return '';
-    const inside = node.childNodes.map(words).join('');
-    const wrap = (mark) => { const [, a, b, c] = inside.match(/^(\s*)([\s\S]*?)(\s*)$/); return b && !b.includes('*') ? `${a}${mark}${b}${mark}${c}` : inside; };
-    if (tag === 'strong' || tag === 'b') return wrap('**');
-    if (tag === 'em' || tag === 'i') return wrap('*');
-    if (tag === 'a') {
-      const url = safe(node.getAttribute('href'), base).replace(/\(/g, '%28').replace(/\)/g, '%29');
-      const label = inside.replace(/[[\]\n]/g, ' ').trim();
-      return url && label ? `[${label}](${url})` : inside;
-    }
-    return inside;
-  };
-  const out = [];
-  const add = (t) => { const v = t.replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n').trim(); if (v) out.push(v); };
-  const picture = (node) => {
-    const img = node.rawTagName?.toLowerCase() === 'img' ? node : node.querySelector('img');
-    const src = img && safe(img.getAttribute('src'), base);
-    if (!src?.startsWith('https:')) return;
-    const caption = clean(node.querySelector?.('figcaption')?.textContent || '').trim();
-    const alt = (img.getAttribute('alt') || caption).replace(/[[\]\n*]/g, ' ').trim();
-    out.push(`![${alt}](${src.replace(/\(/g, '%28').replace(/\)/g, '%29')})`);
-    if (caption) add(`*${caption.replace(/\*/g, '')}*`);
-  };
-  const block = (node) => {
-    if (node.nodeType === 3) return add(clean(node.text).replace(/\*/g, ''));
-    if (node.nodeType !== 1) return;
-    const tag = node.rawTagName?.toLowerCase();
-    if (/^h[1-6]$/.test(tag)) return add(`## ${words(node).replace(/[*\n]/g, ' ').trim()}`);
-    if (tag === 'ul' || tag === 'ol') {
-      const items = node.querySelectorAll('li').map((li) => `- ${words(li).replace(/\s*\n\s*/g, ' ').trim()}`).filter((x) => x !== '- ');
-      return add(items.join('\n'));
-    }
-    if (tag === 'figure' || tag === 'img') return picture(node);
-    if (tag === 'hr' || tag === 'iframe') return;
-    if (['p', 'pre', 'a', 'span', 'strong', 'em', 'b', 'i'].includes(tag)) {
-      if (node.querySelector('img')) node.querySelectorAll('img').forEach(picture);
-      return add(words(node));
-    }
-    node.childNodes.forEach(block);
-  };
-  root.childNodes.forEach(block);
-  return out.join('\n\n');
+  root.querySelectorAll('.subscription-widget-wrap,.subscription-widget-wrap-editor,.subscribe-widget,.button-wrapper,.header-anchor-parent').forEach((x) => x.remove());
+  const secure = (u) => { const v = safe(u, base); return v.startsWith('https:') ? v : ''; };
+  return fromHtml(root, { link: (u) => safe(u, base), picture: (img) => secure(img.getAttribute('src')) });
 }
 
 /** Posts only for paying readers come cut off, ending in a "Read more" link. */
@@ -171,7 +126,7 @@ const cutOff = (html) => !html || /<a[^>]*>\s*Read more\s*<\/a>\s*(<\/p>)?\s*$/i
 
 // ----------------------------------------------------------- held for review
 
-// The website must not mention the fund or its investors until Risin's adviser approves it.
+// Words that hold a post back, for sources where that is switched on in the editor.
 const ALWAYS = [/\b(?:sub-?|feeder[ -]?)?funds?\b/i, /\bLPs?\b/, /\blimited partners?(?:hips?)?\b/i, /\bAUM\b/, /\bassets under management\b/i, /\bcapital calls?\b/i, /\bcapital commitments?\b/i, /\bcurrently raising\b/i];
 
 /** Finds the first word that needs a person to look at the post. */
@@ -192,7 +147,7 @@ export function toStory(post, source, { words, taken }) {
   taken.add(slug);
   const body = outside ? '' : toArticle(post.html, post.url);
   // Everything in the post is checked, also when only its card is shown here.
-  const word = wordToReview(`${post.title}\n${post.summary}\n${body}\n${plainText(post.html)}`, words);
+  const word = source.hold && wordToReview(`${post.title}\n${post.summary}\n${body}\n${plainText(post.html)}`, words);
   return {
     slug, title: post.title.replace(/\*/g, ''), category: source.category || 'Article', date: post.date || new Date().toISOString().slice(0, 10),
     image: post.image, imageAlt: '', summary: post.summary, body,

@@ -83,7 +83,7 @@ function field(f, file, path, value, parent) {
     case 'px': return wrap(f, px(f, at, value, set), id);
     case 'rich': return wrap(f, rich(at, value, set, false), id, null, file, path);
     case 'long': return wrap(f, rich(at, value, set, true), id, null, file, path);
-    case 'article': return wrap(f, article(at, value, set), id, h('p', { class: 'help' }, 'Leave an empty line between paragraphs.'), file, path);
+    case 'article': return wrap(f, article(at, value), id, null, file, path);
     case 'plain': return wrap(f, counted(f, grow(h('textarea', { ...at, rows: 2, value: value ?? '', oninput: (e) => set(e.target.value) }))), id, null, file, path);
     case 'number': return wrap(f, h('input', { ...at, type: 'number', min: 0, value: String(value ?? 0), oninput: (e) => set(Math.max(0, parseInt(e.target.value, 10) || 0)) }), id);
     case 'date': return wrap(f, h('input', { ...at, type: 'date', value: value ?? '', oninput: (e) => set(e.target.value) }), id, null, file, path);
@@ -203,19 +203,11 @@ function rich(at, value, set, multi) {
   return holder;
 }
 
-function article(at, value, set) {
-  const t = grow(h('textarea', { ...at, rows: 12, value: value ?? '', oninput: (e) => set(e.target.value) }));
-  const around = (a, b = a, sample = 'text') => {
-    const [s, e] = [t.selectionStart, t.selectionEnd];
-    const word = t.value.slice(s, e) || sample;
-    t.setRangeText(a + word + b, s, e, 'select'); t.focus(); t.dispatchEvent(new Event('input'));
-  };
-  const line = (mark) => {
-    const s = t.value.lastIndexOf('\n', t.selectionStart - 1) + 1;
-    t.setRangeText(mark, s, s, 'end'); t.focus(); t.dispatchEvent(new Event('input'));
-  };
-  const b = (label, run) => h('button', { type: 'button', onclick: run }, label);
-  return h('div', { class: 'richwrap' }, h('div', { class: 'tools' }, b(h('b', {}, 'B'), () => around('**')), b(h('i', {}, 'I'), () => around('*')), b('Heading', () => line('## ')), b('List', () => line('- ')), b('Link', () => around('[', '](https://)', 'link words'))), t);
+/** Long text is written on a full page of its own. */
+function article(at, value) {
+  const start = plain(String(value || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^(#+|>|-|---)\s*/gm, '')).slice(0, 150);
+  return h('button', { ...at, type: 'button', class: 'openwriter', onclick: () => document.dispatchEvent(new CustomEvent('write', { detail: { file: at['data-file'], path: at['data-path'] } })) },
+    h('strong', {}, icon('pencil', 16), value ? 'Open the article editor' : 'Write or paste the text'), start && h('span', {}, `${start}${start.length >= 150 ? '…' : ''}`));
 }
 
 // ------------------------------------------------ links and pictures
@@ -273,7 +265,7 @@ export function list(f, file, path, value, { onOpen } = {}) {
         h('button', { type: 'button', class: 'rowname', 'aria-expanded': String(isOpen), onclick: () => { if (onOpen) return onOpen(i); if (isOpen) opened.delete(key); else opened.add(key); document.dispatchEvent(new CustomEvent('redraw')); } }, name, f.sub && h('small', {}, f.sub(x))),
         h('span', { class: 'acts' }, iconButton('up', `Move ${name} up`, () => move(i, i - 1), { disabled: i === 0, size: 15 }),
         iconButton('down', `Move ${name} down`, () => move(i, i + 1), { disabled: i === value.length - 1, size: 15 }),
-        iconButton(x.hidden ? 'eyeoff' : 'eye', x.hidden ? `Show ${name}` : `Hide ${name}`, () => change((a) => { if (a[i].hidden) delete a[i].hidden; else a[i].hidden = true; }), { size: 15 }),
+        !f.noHide && iconButton(x.hidden ? 'eyeoff' : 'eye', x.hidden ? `Show ${name}` : `Hide ${name}`, () => change((a) => { if (a[i].hidden) delete a[i].hidden; else a[i].hidden = true; }), { size: 15 }),
         iconButton('copy', `Copy ${name}`, () => change((a) => { const c = clone(a[i]); if (c.slug) c.slug = `${c.slug}-copy`; if (c.key) c.key = `n${Date.now().toString(36)}`; a.splice(i + 1, 0, c); }), { size: 15, disabled: f.max && value.length >= f.max }),
         iconButton('trash', `Delete ${name}`, async () => { change((a) => a.splice(i, 1)); opened.delete(key); toast(`Deleted “${name}”. Use Undo to bring it back.`); }, { size: 15 }))),
       isOpen && h('div', { class: 'rowbody' }, h('div', { class: 'boxstyle' }, styleButton(file, `${path}.${i}.@box`, `Style of the ${f.item === 'element' ? 'space around it' : f.item === 'column' ? 'column' : 'card'}`), stylePanel(file, `${path}.${i}.@box`)), drawFields(f.fields, file, `${path}.${i}`)));
