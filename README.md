@@ -11,6 +11,8 @@ Open `/admin` on the website and sign in.
 - Publishing sends everything in the draft together. The site updates in about a minute.
 - **Undo** works on everything, and **Earlier versions** brings back any past version.
 - **Design → Colours and fonts** changes colours, fonts, corners and spacing on every page. **Design → Animation** sets the loading animation, scroll movement and counting numbers. **Play** above the preview shows them.
+- Click anything in the preview to change its words and its **Style**: size, colour, font, spacing, corners, shadow and where it shows. Pick the tablet or phone above the preview to style those apart. In a group of cards, choose **All like this here** or **Only this one**.
+- Point at a section or card in the preview to move, copy, hide, delete or drag it. **Add a section** has ready-made sections and free sections, whose columns take any elements.
 - Each section also has its own background, layout (such as a carousel) and, under **Spacing and animation**, its own spacing and movement.
 - **Checks** points out missing pictures, dead links and any words your team wants to avoid.
 
@@ -73,7 +75,7 @@ The server's copy of the repository must be able to run `git pull` without a pas
 | --- | --- |
 | `content/` | All words, lists and settings, as JSON. The editor changes these |
 | `public/media/` | Pictures and logos |
-| `site/` | Page templates, styles and browser script. `design.js` turns the Design settings into CSS variables |
+| `site/` | Page templates, styles and browser script. `design.js` turns the Design settings into CSS variables, and `looks.js` turns the style of single elements (`looks` in the content) into CSS |
 | `admin/` | The editor |
 | `netlify/` | The editor's API: sign-in, drafts, publishing. Also used by our own server |
 | `scripts/` | Build, server and redirects |

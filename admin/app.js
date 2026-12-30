@@ -1,7 +1,8 @@
 import { h, icon, iconButton, toast, dialog, ask, clone, getAt } from './dom.js';
 import { state, api, load, save, saveNow, unsaved, edit, undo, redo, onChange, emit, pages, address, fileName, changedFiles, changedMedia, isChanged, mediaSet, mediaUrl, recent } from './state.js';
-import { SECTIONS, sectionDesign, ANCHOR, PAGE, LISTS, PARTNERS, SETTINGS } from './schema.js';
-import { drawFields, list, open as unfold, drag } from './fields.js';
+import { SECTIONS, LAYOUTS, sectionDesign, ANCHOR, PAGE, LISTS, PARTNERS, SETTINGS } from './schema.js';
+import { drawFields, list, open as unfold, drag, styling, styleKey, showStyleButtons, sectionLook } from './fields.js';
+import { canvas } from './canvas.js';
 import { library } from './media.js';
 import { makeContext, renderPage, renderStory } from '/admin/site/render.js';
 import { checkContent } from '/admin/site/checks.js';
@@ -59,7 +60,7 @@ function layout() {
   ui.frame = h('iframe', { title: 'Page preview', class: 'frame' });
   ui.stage = h('div', { class: 'stage' }, ui.frame);
   ui.where = h('div', { class: 'where' });
-  ui.widths = h('div', { class: 'widths', role: 'group', 'aria-label': 'Preview size' }, [['desktop', 'Computer'], ['tablet', 'Tablet'], ['phone', 'Phone']].map(([k, l]) => iconButton(k, l, () => { view.width = k; sizes(); })));
+  ui.widths = h('div', { class: 'widths', role: 'group', 'aria-label': 'Preview size' }, [['desktop', 'Computer'], ['tablet', 'Tablet'], ['phone', 'Phone']].map(([k, l]) => iconButton(k, l, () => { view.width = k; styling.device = k; sizes(); drawForm(); })));
   ui.form = h('section', { class: 'form', 'aria-label': 'Edit' });
   ui.main = h('div', { class: 'main-area' }, h('div', { class: 'preview' }, h('div', { class: 'pbar' }, ui.where, h('button', { type: 'button', class: 'plain small play', title: 'Play the animations on this part of the page', onclick: () => play() }, icon('play', 14), 'Play'), ui.widths), ui.stage), ui.form);
   ui.full = h('div', { class: 'full', hidden: true });
@@ -152,7 +153,7 @@ function drawForm() {
     body = [back(state.work[view.page].navTitle || 'Page', () => openPage(view.page)), title(type?.name || s.type, type?.about),
       jump && h('button', { type: 'button', class: 'jump', onclick: jump[1] }, icon('list', 16), `Edit the ${jump[0]} list`),
       s.hidden && h('p', { class: 'hiddennote' }, icon('eyeoff', 16), 'This section is hidden on the website.'),
-      ...drawFields(type?.fields || [], view.page, base), h('details', { class: 'advanced', open: view.spacing, ontoggle: (e) => { view.spacing = e.target.open; } }, h('summary', {}, 'Spacing and animation'), drawFields(sectionDesign(s.type), view.page, base)), h('details', { class: 'advanced' }, h('summary', {}, 'More'), drawFields([ANCHOR], view.page, base))];
+      ...drawFields(type?.fields || [], view.page, base), h('details', { class: 'advanced', open: view.spacing, ontoggle: (e) => { view.spacing = e.target.open; } }, h('summary', {}, 'Spacing and animation'), drawFields(sectionDesign(s.type), view.page, base)), h('details', { class: 'advanced', open: view.looks, ontoggle: (e) => { view.looks = e.target.open; } }, h('summary', {}, 'Style of this section'), sectionLook(view.page, `${base}.@section`)), h('details', { class: 'advanced' }, h('summary', {}, 'More'), drawFields([ANCHOR], view.page, base), h('button', { type: 'button', class: 'plain small', onclick: () => { try { localStorage.setItem('risin-section', JSON.stringify(s)); toast('Copied. On any page, choose Add a section, then Paste.'); } catch { toast('This browser does not allow copying.', { bad: true }); } } }, 'Copy to another page'))];
   }
   if (f.kind === 'list') {
     const l = LISTS[f.key]; const file = `content/${f.key}.json`;
@@ -172,6 +173,7 @@ function drawForm() {
   }
   if (f.kind === 'settings') { const s = SETTINGS[f.key]; body = [title(s.name, s.note), ...drawFields(s.fields, 'content/settings.json', ''), s.reset && state.work['content/settings.json'].design && h('button', { type: 'button', class: 'plain small', onclick: () => { edit('content/settings.json', () => { delete state.work['content/settings.json'].design; }); toast('Back to the original design. Use Undo to return.'); } }, 'Back to the original design')]; }
   ui.form.replaceChildren(...body.flat(9).filter(Boolean));
+  showStyleButtons(ui.form); markChosen();
   ui.form.scrollTop = scroll;
   if (keep) ui.form.querySelector(`[data-file="${keep[0]}"][data-path="${keep[1]}"]`)?.focus({ preventScroll: true });
 }
@@ -201,11 +203,14 @@ function pageForm() {
 }
 
 function addSection(at) {
-  const el = dialog({ title: 'Add a section', wide: true, body: h('div', { class: 'gallery' }, Object.entries(SECTIONS).map(([type, s]) => h('button', { type: 'button', onclick: () => {
-    el.close();
-    edit(view.page, () => { (state.work[view.page].sections ||= []).splice(at, 0, { type, ...s.make() }); });
-    openSection(at);
-  } }, h('strong', {}, s.name), h('span', {}, s.about)))) });
+  const put = (made) => { el.close(); edit(view.page, () => { (state.work[view.page].sections ||= []).splice(at, 0, made); }); openSection(at); };
+  const choice = (name, about, make) => h('button', { type: 'button', onclick: () => put(make()) }, h('strong', {}, name), h('span', {}, about));
+  let copied = null;
+  try { copied = JSON.parse(localStorage.getItem('risin-section')); } catch { /* nothing copied */ }
+  const el = dialog({ title: 'Add a section', wide: true, body: h('div', { class: 'stack' },
+    copied && SECTIONS[copied.type] && h('div', { class: 'gallery' }, choice('Paste the copied section', plain(copied.heading) || SECTIONS[copied.type].name, () => { const c = clone(copied); delete c.anchor; return c; })),
+    h('h3', {}, 'Build your own'), h('div', { class: 'gallery' }, LAYOUTS.map(([name, about, make]) => choice(name, about, make))),
+    h('h3', {}, 'Ready-made'), h('div', { class: 'gallery' }, Object.entries(SECTIONS).filter(([, s]) => !s.free).map(([type, s]) => choice(s.name, s.about, () => ({ type, ...s.make() }))))) });
 }
 
 // ------------------------------------------------------------------- pages
@@ -312,7 +317,7 @@ function drawPreview(fresh) {
     ui.frame.srcdoc = text;
     return;
   }
-  if (text === drawn) return pick();
+  if (text === drawn) { showStyleButtons(ui.form); return pick(); }
   drawn = text;
   const next = new DOMParser().parseFromString(text, 'text/html');
   const style = doc.getElementById('design'), fresher = next.getElementById('design')?.textContent || '';
@@ -323,9 +328,47 @@ function drawPreview(fresh) {
   ui.frame.contentWindow.refreshSite?.();
   tabs.forEach((id) => doc.getElementById(id)?.click());
   ui.frame.contentWindow.scrollTo({ top: y, behavior: 'instant' });
+  tools?.refresh(); showStyleButtons(ui.form); markChosen();
   if (movement() !== moves) { const loader = loaderOn() !== lastLoader && loaderOn(); moves = movement(); lastLoader = loaderOn(); ui.frame.contentWindow.playMotion?.(!!loader); }
   pick(true);
 }
+
+// ------------------------------------------------ tools over the preview
+
+let tools = null;
+styling.page = () => view.page;
+styling.find = (file, path) => ui.frame?.contentDocument?.querySelector(`[data-edit="${file}|${path}"]${path.endsWith('@section') ? `,[data-section="${path.split('.')[1]}"]` : ''}`) || null;
+const markChosen = () => { const [file, path] = styling.key.split('|'); tools?.choose(file, path); };
+
+const act = {
+  work: () => state.work,
+  name: (i) => SECTIONS[state.work[view.page]?.sections?.[i]?.type]?.name || 'Section',
+  add: (i) => addSection(i),
+  section(what, i) {
+    const all = state.work[view.page].sections, label = plain(all[i].heading) || act.name(i);
+    const to = { up: i - 1, down: i + 1 }[what];
+    if (to !== undefined) { if (to < 0 || to >= all.length) return; edit(view.page, () => all.splice(to, 0, all.splice(i, 1)[0])); return openSection(to); }
+    if (what === 'copy') { edit(view.page, () => { const c = clone(all[i]); delete c.anchor; all.splice(i + 1, 0, c); }); return openSection(i + 1); }
+    if (what === 'hide') return edit(view.page, () => { if (all[i].hidden) delete all[i].hidden; else all[i].hidden = true; });
+    if (what === 'trash') { edit(view.page, () => all.splice(i, 1)); openPage(view.page); toast(`Deleted “${label}”. Use Undo to bring it back.`); }
+  },
+  item(what, file, path, i) {
+    const all = getAt(state.work[file], path);
+    if (what === 'up' || what === 'down') return act.move(file, path, i, path, what === 'up' ? i - 1 : i + 2);
+    if (what === 'copy') edit(file, () => all.splice(i + 1, 0, clone(all[i])));
+    if (what === 'hide') { edit(file, () => { all[i].hidden = true; }); toast('Hidden on the website. Show it again with the eye in the list, or use Undo.'); }
+    if (what === 'trash') { styling.key = ''; edit(file, () => all.splice(i, 1)); toast('Deleted. Use Undo to bring it back.'); }
+  },
+  move(file, from, i, to, at) {
+    if (from === to && (at === i || at === i + 1)) return;
+    styling.key = '';
+    edit(file, () => {
+      const target = getAt(state.work[file], to) || [];
+      const [x] = getAt(state.work[file], from).splice(i, 1);
+      target.splice(from === to && at > i ? at - 1 : at, 0, x);
+    });
+  },
+};
 
 function ready() {
   const doc = ui.frame.contentDocument;
@@ -334,7 +377,7 @@ function ready() {
   doc.head.append(Object.assign(doc.createElement('style'), { textContent: PREVIEW_CSS }));
   doc.addEventListener('submit', (e) => { e.preventDefault(); e.stopPropagation(); }, true);
   doc.addEventListener('click', (e) => {
-    if (!e.isTrusted) return;
+    if (!e.isTrusted || e.target.closest('.rt,.rt-add')) return;
     const link = e.target.closest('a,button[type="submit"]');
     if (link) e.preventDefault();
     if (e.target.closest('[data-menu],summary,[data-filter],.rail-bar,.round')) return;
@@ -344,6 +387,8 @@ function ready() {
     if (section && !e.target.closest('button')) openSection(+section.dataset.section);
   }, true);
   doc.addEventListener('keydown', keys);
+  tools = canvas(doc, act);
+  showStyleButtons(ui.form); markChosen();
   pick();
 }
 
@@ -362,11 +407,14 @@ function glow(i) { ui.frame.contentDocument?.querySelectorAll('[data-section]').
 function follow(spot) {
   const [file, path] = spot.split('|');
   const parts = path.split('.');
+  // A list of short lines, such as bullet points, shares one style.
+  const lines = /^\d+$/.test(parts.at(-1));
+  styling.key = styleKey(file, lines ? [...parts.slice(0, -1), '0'].join('.') : path); styling.one = false;
   for (let i = 1; i < parts.length; i++) if (/^\d+$/.test(parts[i])) unfold(file, parts.slice(0, i + 1).join('.'));
   if (file.startsWith('content/pages/')) go({ kind: 'section', index: +parts[1] }, { page: file });
   else if (file === 'content/news.json') openStory(+parts[1]);
   else if (file === 'content/partners.json') go({ kind: 'partners', group: state.work[file].groups[+parts[1]].key }, {});
-  else if (file === 'content/settings.json') go({ kind: 'settings', key: { figures: 'figures', figuresNote: 'figures', design: 'design', motion: 'motion', contact: 'contact', social: 'contact', menu: 'menu', menuButton: 'menu', footer: 'footer', forms: 'forms', logo: 'site' }[parts[0]] || 'site' }, {});
+  else if (file === 'content/settings.json') go({ kind: 'settings', key: { figures: 'figures', figuresNote: 'figures', design: 'design', motion: 'motion', header: 'menu', contact: 'contact', social: 'contact', menu: 'menu', menuButton: 'menu', footer: 'footer', forms: 'forms', logo: 'site' }[parts[0]] || 'site' }, {});
   else go({ kind: 'list', key: file.slice(8, -5) }, {});
   if (view.pane !== 'edit') pane('edit');
   requestAnimationFrame(() => {

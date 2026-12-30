@@ -21,7 +21,7 @@ const paths = {
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10 5.200A9 9 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.300 3.900M6.500 6.600A17 17 0 0 0 2 12s4 7 10 7a9 9 0 0 0 4.500-1.200"/>',
   drag: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', undo: '<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', redo: '<path d="m16 5 4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
   desktop: '<rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M8 20h8"/>', tablet: '<rect x="5" y="3" width="14" height="18" rx="2"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2"/>',
-  play: '<path d="M8 5l11 7-11 7z"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', out: '<path d="M7 17 17 7M8 7h9v9"/>', warn: '<path d="M12 4 2.500 20h19z"/><path d="M12 10v4M12 17h.01"/>', pencil: '<path d="m4 20 1-4L16 5l3 3L8 19z"/>',
+  brush: '<path d="M14 4l6 6-8.500 8.500a2 2 0 0 1-2.800 0l-3.200-3.200a2 2 0 0 1 0-2.800z"/><path d="M9 9l6 6M6 18l-3 3"/>', play: '<path d="M8 5l11 7-11 7z"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', out: '<path d="M7 17 17 7M8 7h9v9"/>', warn: '<path d="M12 4 2.500 20h19z"/><path d="M12 10v4M12 17h.01"/>', pencil: '<path d="m4 20 1-4L16 5l3 3L8 19z"/>',
 };
 export function icon(name, size = 18) {
   const span = document.createElement('span');

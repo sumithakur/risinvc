@@ -17,8 +17,8 @@ function rules(at, l) {
   px(own, 'weight', 'font-weight', 100, 900, '');
   px(own, 'leading', 'line-height', 0.7, 3, '');
   px(own, 'tracking', 'letter-spacing', -10, 30);
-  if (l.caps === true) own.push('text-transform:uppercase');
-  if (l.caps === false) own.push('text-transform:none');
+  if (l.caps === 'yes') own.push('text-transform:uppercase');
+  if (l.caps === 'no') own.push('text-transform:none');
   if (SIDE[l.align]) own.push(`text-align:${l.align}`, `align-items:${SIDE[l.align]}`, `justify-content:${SIDE[l.align]}`);
   if (isHex(l.color)) { own.push(`color:${l.color}`); inside.push(`color:${l.color}`); }
   if (isHex(l.accent)) accent.push(`color:${l.accent}`);
@@ -79,6 +79,6 @@ export function lookAt(data, path) {
 /** The name that styles every similar element in a section, or '' when there is only one of it. */
 export function groupName(path) {
   const parts = path.replace(/^sections\.\d+\.?/, '').split('.');
-  if (parts[0] === 'columns' || parts[0] === 'buttons' || !parts.some((x) => /^\d+$/.test(x))) return '';
+  if (parts[0] === 'cols' || parts[0] === 'buttons' || !parts.some((x) => /^\d+$/.test(x))) return '';
   return `all-${parts.filter((x) => !/^\d+$/.test(x)).join('-')}`;
 }

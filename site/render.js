@@ -270,7 +270,7 @@ const sections = {
     const t = DARK;
     const beside = s.layout === 'side' || s.layout === 'stack';
     const list = (s.items || []).map((x, i) => ({ ...x, i })).filter((x) => !x.hidden);
-    const cols = beside ? (s.layout === 'stack' ? 'flex flex-col' : 'grid sm:grid-cols-2') : `grid ${PER[s.columns] || PER[[2, 3, 4].includes(list.length) ? list.length : 3]}`;
+    const cols = beside ? (s.layout === 'stack' ? 'flex flex-col' : 'grid sm:grid-cols-2') : `grid ${PER[s.columns] || (list.length === 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : PER[list.length === 2 ? 2 : 3])}`;
     const cards = `<div class="${cols} gap-gutter-md items-stretch" style="--k:${CARD[s.cardSize] || 1}">${list
       .map((x) => `<article class="card compact bg-dark-surface-dim/80 border-dark-outline-variant flex flex-col"${k.ed(`${p}.items.${x.i}.@box`)}>
           ${x.label ? `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.items.${x.i}.label`)}>${esc(x.label)}</span>` : ''}
@@ -577,6 +577,58 @@ const sections = {
         <div class="lg:hidden">${details}</div>
       </div></section>`;
   },
+};
+
+// ---------------------------------------------------------------- free sections: columns filled with any elements
+
+const videoId = (u) => String(u || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,20})/)?.[1];
+const vimeoId = (u) => String(u || '').match(/vimeo\.com\/(?:video\/)?(\d{5,12})/)?.[1];
+const blocks = {
+  label: (b, k, p, t) => `<span class="eyebrow ${t.eyebrow}"${k.ed(`${p}.text`)}>${esc(b.text)}</span>`,
+  heading: (b, k, p, t) => {
+    const tag = b.level === 'small' ? 'h3' : 'h2';
+    return `<${tag} class="${{ large: 'font-display text-display-lg', small: 'font-headline text-headline-sm' }[b.level] || 'font-display text-display-md'} text-balance ${t.heading}"${k.ed(`${p}.text`)}>${k.head(b.text, t)}</${tag}>`;
+  },
+  text: (b, k, p, t) => `<div class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}"${k.ed(`${p}.text`)}>${paragraphs(b.text).map((x) => `<p>${k.text(x, t)}</p>`).join('')}</div>`,
+  button: (b, k, p, t) => `<div class="flex">${k.button(b, t, `${p}.label`)}</div>`,
+  image: (b, k, p) => {
+    if (!b.image) return k.ctx.edit ? '<div class="empty-block">Choose a picture</div>' : '';
+    const pic = k.img(b.image, b.alt || '', 'w-full h-auto rounded-md');
+    const body = b.url ? `<a ${k.attrs(b.url)}>${pic}</a>` : pic;
+    return `<figure${k.ed(`${p}.image`)}>${body}${b.caption ? `<figcaption class="card-text pt-gutter-sm opacity-80"${k.ed(`${p}.caption`)}>${esc(b.caption)}</figcaption>` : ''}</figure>`;
+  },
+  gallery: (b, k, p, t) => {
+    const list = (b.images || []).filter((x) => x.image);
+    if (!list.length) return k.ctx.edit ? '<div class="empty-block">Add pictures</div>' : '';
+    return deck(b, t, `grid ${PER[b.columns] || PER[3]} gap-gutter-sm`, list.map((x) => `<div>${k.img(x.image, x.alt || '', 'w-full aspect-[4/3] object-cover rounded-md')}</div>`).join(''), { per: b.columns || 3 });
+  },
+  video: (b, k) => {
+    const yt = videoId(b.url), vm = vimeoId(b.url), src = safeUrl(b.url);
+    if (!src) return k.ctx.edit ? '<div class="empty-block">Paste a YouTube or Vimeo address</div>' : '';
+    if (k.ctx.edit) return `<div class="empty-block aspect-video">${yt || vm || /\.(mp4|webm)$/i.test(src) ? 'The video plays here on the website' : 'This address is not a YouTube, Vimeo or MP4 video'}</div>`;
+    if (yt || vm) return `<iframe class="w-full aspect-video rounded-md" src="${yt ? `https://www.youtube-nocookie.com/embed/${yt}` : `https://player.vimeo.com/video/${vm}?dnt=1`}" title="${esc(b.title || 'Video')}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    return /\.(mp4|webm)$/i.test(src) ? `<video class="w-full rounded-md" src="${esc(src)}" controls preload="none"${b.image ? ` poster="${k.src(b.image)}"` : ''}></video>` : '';
+  },
+  points: (b, k, p, t) => `<ul class="flex flex-col gap-gutter-sm font-body text-body-md ${t.text}">${(b.points || []).map((x, i) => `<li class="flex gap-gutter-sm"${k.ed(`${p}.points.${i}`)}>${icons.check(`w-5 h-5 mt-0.5 ${t.dark ? 'text-dark-tertiary' : 'text-brand-oxblood'}`)}<span>${k.text(x, t)}</span></li>`).join('')}</ul>`,
+  number: (b, k, p, t) => `<div class="flex flex-col gap-1"><span class="font-body text-figure tabular-nums ${t.dark ? t.heading : 'text-light-primary'}" data-count${k.ed(`${p}.value`)}>${esc(fill(b.value, k.ctx.vars))}</span><span class="font-body text-body-sm ${t.text}"${k.ed(`${p}.label`)}>${esc(b.label)}</span></div>`,
+  icon: (b, k, p, t) => `<span class="w-12 h-12 inline-flex items-center justify-center rounded-md ${t.dark ? 'bg-dark-surface-container text-dark-tertiary' : 'bg-light-surface-container text-brand-oxblood'}"${k.ed(`${p}.icon`)}>${(Object.hasOwn(icons, b.icon) ? icons[b.icon] : icons.check)('w-6 h-6')}</span>`,
+  quote: (b, k, p, t) => `<figure class="flex flex-col gap-gutter-sm border-l-2 border-brand-oxblood pl-gutter-lg"><blockquote class="font-headline text-headline-sm ${t.heading}"${k.ed(`${p}.text`)}>${k.text(b.text, t)}</blockquote>${b.name ? `<figcaption class="card-text ${t.text}"${k.ed(`${p}.name`)}>${esc(b.name)}</figcaption>` : ''}</figure>`,
+  questions: (b, k, p, t) => `<div class="flex flex-col border-t ${t.line}">${(b.items || []).filter((x) => !x.hidden).map((x) => { const i = b.items.indexOf(x); return `<details class="group/q border-b ${t.line}"><summary class="flex items-center justify-between gap-gutter-md py-gutter-md font-body text-title-md ${t.heading}"><span${k.ed(`${p}.items.${i}.title`)}>${esc(x.title)}</span>${icons.down('w-5 h-5 group-open/q:rotate-180')}</summary><div class="flex flex-col gap-gutter-sm pb-gutter-md font-body text-body-md ${t.text}"${k.ed(`${p}.items.${i}.text`)}>${paragraphs(x.text).map((y) => `<p>${k.text(y, t)}</p>`).join('')}</div></details>`; }).join('')}</div>`,
+  line: (b, k, p, t) => `<hr class="w-full border-t ${t.line}">`,
+  space: (b) => `<div style="height:${Math.min(400, Math.max(0, Number(b.height) || 32))}px"></div>`,
+};
+export const blockKinds = Object.keys(blocks);
+
+sections.columns = (s, k, p, t) => {
+  const cols = (s.cols || []).map((c, i) => ({ ...c, i })).filter((c) => !c.hidden);
+  const share = cols.map((c) => `minmax(0,${Math.min(12, Math.max(1, Number(c.width) || 1))}fr)`).join(' ');
+  const body = `<div class="cols grid${s.flip ? ' flip' : ''}" style="--cols:${share};--gap-x:${{ small: '16px', large: '72px' }[s.gap] || 'clamp(24px,3vw,48px)'};align-items:${{ center: 'center', bottom: 'end', stretch: 'stretch' }[s.valign] || 'start'}">${cols.map((c) => {
+    const at = `${p}.cols.${c.i}`;
+    const inside = (c.blocks || []).map((b, j) => (b.hidden || !Object.hasOwn(blocks, b.kind) ? '' : `<div class="block min-w-0"${k.ed(`${at}.blocks.${j}.@box`)}>${blocks[b.kind](b, k, `${at}.blocks.${j}`, t)}</div>`)).join('');
+    return `<div class="col flex flex-col gap-gutter-md min-w-0"${k.ed(`${at}.@box`)}${k.ctx.edit ? ` data-drop="${esc(`${at}.blocks`)}"` : ''}>${inside || (k.ctx.edit ? '<div class="empty-block">Empty column. Add an element on the right, or drag one here.</div>' : '')}</div>`;
+  }).join('')}</div>`;
+  if (s.theme === 'image') return `<section${s._attrs} class="relative overflow-hidden bg-brand-plum text-dark-on-surface">${backdrop(s, k)}<div class="relative z-10 band">${stack(header(s, t, k, p), body)}</div></section>`;
+  return `<section${s._attrs} class="${s._band} band">${stack(header(s, t, k, p), body)}</section>`;
 };
 
 export const sectionTypes = Object.keys(sections);

@@ -1,7 +1,7 @@
 // What can be edited, in plain words. The forms are drawn from this file.
 // kinds: colour, line, rich, long, article, image, link, choice, switch, number, date, strings, list, group
 
-import { COLOURS } from '/admin/site/design.js';
+import { COLOURS, FONTS as FACES } from '/admin/site/design.js';
 
 const f = (name, label, kind = 'line', more = {}) => ({ name, label, kind, ...more });
 
@@ -19,7 +19,74 @@ const cardSize = f('cardSize', 'Card size', 'choice', { when: (s) => s.layout !=
 const perRow = (usual) => f('columns', 'Cards per row', 'choice', { when: (s) => s.layout !== 'rows', options: [['', `Automatic (${usual})`], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']] });
 const items = (item, fields, make, label = 'Items') => f('items', label, 'list', { item, title: (x) => x.title || x.name || x.label || x.value, fields, make });
 
+// ------------------------------------------------ elements for free sections
+
+const only = (...kinds) => ({ when: (b) => kinds.includes(b.kind) });
+export const BLOCKS = {
+  heading: ['Heading', () => ({ kind: 'heading', text: 'New *heading*' })],
+  text: ['Text', () => ({ kind: 'text', text: 'Write your text here.' })],
+  button: ['Button', () => ({ kind: 'button', label: 'Contact us', url: '/contact', style: 'primary' })],
+  image: ['Picture', () => ({ kind: 'image', image: '', alt: '' })],
+  gallery: ['Several pictures', () => ({ kind: 'gallery', images: [], columns: 3 })],
+  video: ['Video', () => ({ kind: 'video', url: '', title: 'Video' })],
+  points: ['Bullet points', () => ({ kind: 'points', points: ['First point', 'Second point'] })],
+  label: ['Small label', () => ({ kind: 'label', text: 'Small label' })],
+  number: ['Large number', () => ({ kind: 'number', value: '100+', label: 'What it counts' })],
+  icon: ['Icon', () => ({ kind: 'icon', icon: 'check' })],
+  quote: ['Quote', () => ({ kind: 'quote', text: 'What they said.', name: 'Name, role' })],
+  questions: ['Questions and answers', () => ({ kind: 'questions', items: [{ title: 'First question?', text: 'The answer.' }, { title: 'Second question?', text: 'The answer.' }] })],
+  line: ['Line', () => ({ kind: 'line' })],
+  space: ['Empty space', () => ({ kind: 'space', height: 32 })],
+};
+const blockFields = [
+  f('text', 'Words', 'rich', only('heading', 'label', 'quote')),
+  f('level', 'Size', 'choice', { ...only('heading'), options: [['', 'Medium'], ['large', 'Large'], ['small', 'Small']] }),
+  f('text', 'Text', 'long', only('text')),
+  f('name', 'Who said it', 'line', only('quote')),
+  f('value', 'Number', 'line', only('number')), f('label', 'What it counts', 'line', only('number')),
+  f('label', 'Words', 'line', only('button')), f('style', 'Look', 'choice', { ...only('button'), options: [['primary', 'Filled'], ['outline', 'Outline']] }),
+  f('image', 'Picture', 'image', only('image')), f('alt', 'Picture description', 'line', { ...only('image'), help: 'For visitors who use a screen reader' }), f('caption', 'Words under the picture', 'line', only('image')),
+  f('url', 'Opens', 'link', only('button', 'image')),
+  f('url', 'Video address', 'line', { ...only('video'), help: 'A YouTube or Vimeo address. Videos stay there, so the site stays fast.' }), f('title', 'Video name', 'line', only('video')),
+  f('images', 'Pictures', 'list', { ...only('gallery'), item: 'picture', title: (x) => x.alt || (x.image || '').split('/').pop(), fields: [f('image', 'Picture', 'image'), f('alt', 'Picture description')], make: () => ({ image: '', alt: '' }) }),
+  f('layout', 'Layout', 'choice', { ...only('gallery'), options: [['', 'Grid'], ['carousel', 'Carousel']] }), f('columns', 'Pictures per row', 'choice', { ...only('gallery'), options: [[2, '2'], [3, '3'], [4, '4'], [5, '5']] }),
+  f('points', 'Points', 'strings', only('points')),
+  f('icon', 'Icon', 'choice', { ...only('icon'), options: [['check', 'Tick'], ['arrow', 'Arrow'], ['mail', 'Letter'], ['phone', 'Phone'], ['pin', 'Map pin'], ['clock', 'Clock'], ['linkedin', 'LinkedIn'], ['youtube', 'YouTube'], ['instagram', 'Instagram'], ['facebook', 'Facebook']] }),
+  f('items', 'Questions', 'list', { ...only('questions'), item: 'question', title: (x) => x.title, fields: [f('title', 'Question'), f('text', 'Answer', 'long')], make: () => ({ title: 'New question?', text: 'The answer.' }) }),
+  f('height', 'Height', 'px', { ...only('space'), max: 400 }),
+];
+const make = (kind, more = {}) => ({ ...BLOCKS[kind][1](), ...more });
+const column = (...list) => ({ width: 1, blocks: list });
+/** Ready-made starting points for a free section. */
+export const LAYOUTS = [
+  ['Two columns', 'Text on one side, anything on the other', () => ({ type: 'columns', cols: [column(make('heading'), make('text'), make('button')), column(make('image'))] })],
+  ['Three columns', 'Three equal parts', () => ({ type: 'columns', heading: 'New *section*', cols: [1, 2, 3].map(() => column(make('icon'), make('heading', { text: 'Title', level: 'small' }), make('text'))) })],
+  ['One column', 'A single, empty column to fill', () => ({ type: 'columns', cols: [column()] })],
+  ['Video', 'A video with a heading above it', () => ({ type: 'columns', heading: 'Watch the *film*', cols: [column(make('video'))] })],
+  ['Questions and answers', 'Questions that open when clicked', () => ({ type: 'columns', cols: [column(make('heading', { text: 'Common *questions*' })), { ...column(make('questions')), width: 2 }] })],
+  ['Picture gallery', 'Several pictures in a grid or carousel', () => ({ type: 'columns', heading: 'New *gallery*', cols: [column(make('gallery'))] })],
+];
+
+// ------------------------------------------------ the style of one element
+
+const px = (name, label, css, more = {}) => f(name, label, 'px', { css, max: 200, ...more });
+const col = (name, label, css) => f(name, label, 'colour', { css, fallback: '' });
+const spaceAround = [px('top', 'Space above', 'marginTop', { min: -100 }), px('bottom', 'Space below', 'marginBottom', { min: -100 })];
+const SHOW = f('show', 'Show on', 'choice', { base: true, options: [['', 'Every device'], ['computer', 'Computers only'], ['mobile', 'Phones and tablets only'], ['none', 'Nowhere (hidden)']] });
+const align = f('align', 'Position', 'choice', { options: [['', 'As designed'], ['left', 'Left'], ['center', 'Centre'], ['right', 'Right']] });
+const face = f('font', 'Font', 'choice', { options: [['', 'As designed'], ...Object.entries(FACES).map(([k, [n]]) => [k, n])] });
+const weight = f('weight', 'Thickness', 'choice', { options: [['', 'As designed'], [300, 'Light'], [400, 'Normal'], [500, 'Medium'], [600, 'Half bold'], [700, 'Bold'], [800, 'Extra bold']] });
+const shadow = f('shadow', 'Shadow', 'choice', { options: [['', 'As designed'], ['none', 'None'], ['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']] });
+export const LOOKS_FOR = {
+  text: [px('size', 'Size', 'fontSize', { min: 8, max: 140 }), col('color', 'Colour', 'color'), col('accent', 'Colour of words in italics', 'color'), face, weight, align, px('leading', 'Line height', '', { min: 0.8, max: 2.5, step: 0.05, unit: '×' }), px('tracking', 'Space between letters', 'letterSpacing', { min: -4, max: 12, step: 0.1 }), f('caps', 'Capital letters', 'choice', { options: [['', 'As designed'], ['yes', 'All capitals'], ['no', 'Normal']] }), px('max', 'Widest', '', { min: 40, max: 1600 }), ...spaceAround, SHOW],
+  button: [col('bg', 'Button colour', 'backgroundColor'), col('color', 'Words', 'color'), col('border', 'Border', 'borderColor'), px('size', 'Size of words', 'fontSize', { min: 8, max: 40 }), px('radius', 'Corners', 'borderRadius', { max: 60 }), px('padX', 'Space left and right', 'paddingLeft', { max: 100 }), px('minH', 'Height', 'minHeight', { min: 32, max: 120 }), f('full', 'Full width', 'switch'), shadow, ...spaceAround, SHOW],
+  image: [px('height', 'Height', 'height', { max: 900 }), px('width', 'Width', '', { min: 5, max: 100, unit: '%' }), f('fit', 'Fit', 'choice', { options: [['', 'As designed'], ['cover', 'Fill the space'], ['contain', 'Show the whole picture']] }), px('round', 'Corners', 'borderRadius', { max: 200 }), f('grey', 'Black and white', 'choice', { options: [['', 'As designed'], ['yes', 'Yes'], ['no', 'No, in colour']] }), align, ...spaceAround, SHOW],
+  box: [col('bg', 'Background', 'backgroundColor'), col('bg2', 'Fades into', 'backgroundColor'), col('color', 'Colour of all words inside', 'color'), col('border', 'Border colour', 'borderTopColor'), px('borderW', 'Border thickness', 'borderTopWidth', { max: 12 }), px('radius', 'Corners', 'borderRadius', { max: 80 }), px('pad', 'Space inside', 'paddingLeft', { max: 160 }), shadow, px('minH', 'Smallest height', 'minHeight', { max: 900 }), align, ...spaceAround, SHOW],
+};
+LOOKS_FOR.section = [px('padT', 'Space at the top', 'paddingTop', { max: 300 }), px('padB', 'Space at the bottom', 'paddingBottom', { max: 300 }), px('inner', 'Width of the content', '', { min: 300, max: 2200 }), ...LOOKS_FOR.box.filter((x) => !['pad', 'align', 'radius', 'shadow'].includes(x.name))];
+
 export const SECTIONS = {
+  columns: { name: 'Free section', about: 'Columns you fill with any elements, in any order', free: true, fields: [eyebrow, heading, text, f('cols', 'Columns', 'list', { item: 'column', max: 6, title: (c) => (c.blocks || []).map((b) => BLOCKS[b.kind]?.[0]).slice(0, 3).join(', ') || 'Empty column', fields: [f('blocks', 'Elements', 'list', { item: 'element', title: (b) => b.text || b.label || b.title || b.caption || BLOCKS[b.kind]?.[0], sub: (b) => BLOCKS[b.kind]?.[0], fields: blockFields, kinds: BLOCKS }), f('width', 'Share of the width', 'choice', { options: [[1, '1 part'], [2, '2 parts'], [3, '3 parts'], [4, '4 parts'], [5, '5 parts']], help: 'With 2 parts and 1 part side by side, the first is twice as wide.' })], make: () => column() }), f('valign', 'Line up columns', 'choice', { options: [['', 'At the top'], ['center', 'In the middle'], ['bottom', 'At the bottom'], ['stretch', 'Same height']] }), f('gap', 'Space between columns', 'choice', { options: [['', 'Normal'], ['small', 'Small'], ['large', 'Large']] }), f('flip', 'Last column first on phones', 'switch'), f('theme', 'Background', 'choice', { options: LOOKS }), f('image', 'Picture behind the section', 'image', { when: (s) => s.theme === 'image' })], make: () => LAYOUTS[0][2]() },
   hero: { name: 'Page opening', about: 'The first thing visitors see: heading, intro and buttons', fields: [eyebrow, heading, text, buttons, f('image', 'Picture', 'image'), f('slides', 'More pictures behind, shown in turn', 'list', { when: (s) => s.image && (s.size === 'large' || s.theme === 'dark' || s.theme === 'image'), item: 'picture', title: (x) => (x.image || '').split('/').pop(), fields: [f('image', 'Picture', 'image')], make: () => ({ image: '' }) }), f('size', 'Size', 'choice', { options: [['large', 'Large, with picture behind'], ['page', 'Normal']] }), f('theme', 'Background', 'choice', { options: [['', 'White'], ['dark', 'Main colour (dark)'], ['image', 'Picture behind']] }), f('aside', 'Side box', 'group', { optional: true, fields: [f('label', 'Small label'), f('title', 'Title'), f('text', 'Text', 'rich')] }), f('facts', 'Short points on the right', 'list', { item: 'point', title: (x) => x.title, fields: [f('title', 'Title'), f('text', 'Text', 'rich')], make: () => ({ title: 'New point', text: '' }) }), f('figures', 'Key numbers under the heading', 'figures', { help: 'Edit the numbers themselves under Lists, Key numbers.' }), f('alt', 'Picture description', 'line', { help: 'For visitors who use a screen reader' })], make: () => ({ size: 'page', eyebrow: 'Small label', heading: 'New *page heading*', text: 'A short introduction.', buttons: [] }) },
   split: { name: 'Text with picture', about: 'Text on one side, a picture on the other', fields: [eyebrow, heading, text, f('points', 'Bullet points', 'strings'), buttons, f('image', 'Picture', 'image'), f('alt', 'Picture description', 'line', { help: 'For visitors who use a screen reader' }), f('flip', 'Picture on the right', 'switch'), look], make: () => ({ heading: 'New *section*', text: 'Write your text here.', points: [], image: '', alt: '' }) },
   cards: { name: 'Cards', about: 'A row of cards with text, pictures or links', fields: [eyebrow, heading, text, f('columns', 'Cards per row', 'choice', { options: [[2, '2'], [3, '3'], [4, '4']] }), f('layout', 'Layout', 'choice', { options: [['', 'Cards'], ['lines', 'Columns with a line on top'], ['rows', 'Rows, picture on the left'], ['carousel', 'Carousel']] }), auto, items('card', [...block(), f('label', 'Small label'), f('image', 'Picture', 'image'), f('points', 'Bullet points', 'strings'), f('linkLabel', 'Link words'), f('url', 'Link opens', 'link'), f('moreLabel', 'First link words'), f('moreUrl', 'First link opens', 'link')], () => ({ title: 'New card', text: 'A sentence or two.' }), 'Cards'), button('link', 'Link beside the heading'), f('theme', 'Background', 'choice', { options: LOOKS }), f('image', 'Picture behind the section', 'image', { when: (s) => s.theme === 'image' })], make: () => ({ heading: 'New *cards*', columns: 3, items: [{ title: 'First card', text: 'A sentence or two.' }, { title: 'Second card', text: 'A sentence or two.' }, { title: 'Third card', text: 'A sentence or two.' }] }) },
@@ -106,8 +173,8 @@ export const SETTINGS = {
   ] })] },
   figures: { name: 'Key numbers', page: '/', group: 'lists', note: 'These numbers appear on several pages. Change them once here. {ventures} counts the Ventures list by itself.', fields: [f('figures', 'Numbers', 'list', { item: 'number', title: (x) => `${x.value}  ${x.label}`, fields: [f('value', 'Number'), f('label', 'What it counts')], make: () => ({ key: `n${Date.now().toString(36)}`, value: '0', label: 'New number' }) }), f('figuresNote', 'Note under the numbers')] },
   contact: { name: 'Contact details', page: '/contact', fields: [f('contact', 'Contact details', 'group', { fields: [f('email', 'Email'), f('phone', 'Phone'), f('hours', 'Office hours'), f('address', 'Address'), f('mapQuery', 'Map search', 'line', { help: 'What to look up on the map' })] }), f('social', 'Social media', 'group', { fields: [f('linkedin', 'LinkedIn', 'link'), f('facebook', 'Facebook', 'link'), f('youtube', 'YouTube', 'link'), f('instagram', 'Instagram', 'link')] })] },
-  menu: { name: 'Menu', page: '/', fields: [f('menu', 'Menu', 'list', { item: 'menu item', title: (x) => x.label, fields: [...menuLink, f('children', 'Links underneath', 'list', { item: 'link', title: (x) => x.label, fields: menuLink, make: makeLink })], make: () => ({ label: 'New', url: '/', children: [] }) }), f('menuButton', 'Menu button', 'group', { fields: menuLink })] },
-  footer: { name: 'Footer', page: '/', fields: [f('footer', 'Footer', 'group', { fields: [f('about', 'About text', 'plain'), f('columns', 'Columns', 'list', { item: 'column', title: (x) => x.title, max: 2, fields: [f('title', 'Title'), f('links', 'Links', 'list', { item: 'link', title: (x) => x.label, fields: menuLink, make: makeLink })], make: () => ({ title: 'New column', links: [] }) }), f('locations', 'Cities'), f('copyright', 'Copyright')] })] },
+  menu: { name: 'Menu', page: '/', fields: [f('menu', 'Menu', 'list', { item: 'menu item', title: (x) => x.label, fields: [...menuLink, f('children', 'Links underneath', 'list', { item: 'link', title: (x) => x.label, fields: menuLink, make: makeLink })], make: () => ({ label: 'New', url: '/', children: [] }) }), f('menuButton', 'Menu button', 'group', { fields: menuLink }), f('header.@box', 'Style of the top bar', 'look')] },
+  footer: { name: 'Footer', page: '/', fields: [f('footer', 'Footer', 'group', { fields: [f('about', 'About text', 'plain'), f('columns', 'Columns', 'list', { item: 'column', title: (x) => x.title, max: 2, fields: [f('title', 'Title'), f('links', 'Links', 'list', { item: 'link', title: (x) => x.label, fields: menuLink, make: makeLink })], make: () => ({ title: 'New column', links: [] }) }), f('locations', 'Cities'), f('copyright', 'Copyright')] }), f('footer.@box', 'Style of the footer', 'look')] },
   forms: { name: 'Forms', page: '/contact', note: 'Put the address of our form service here and every form on the site sends its answers there. While it is empty, forms open the visitor’s email app instead.', fields: [f('forms', 'Forms', 'group', { fields: [f('endpoint', 'Form address', 'line', { help: 'For example https://api.example.com/forms' }), f('thanks', 'Thank-you message', 'plain')] })] },
   site: { name: 'Logo and site address', page: '/', fields: [f('logo', 'Logo', 'group', { fields: [f('light', 'Logo', 'image'), f('dark', 'Logo for dark backgrounds', 'image'), f('icon', 'Browser tab icon', 'image')] }), f('shareImage', 'Picture when a page is shared', 'image'), f('siteUrl', 'Web address of the site', 'line', { help: 'Change this when the site moves to its final address' }), f('redirects', 'Old addresses', 'list', { item: 'address', title: (x) => `${x.from} → ${x.to}`, fields: [f('from', 'Old address'), f('to', 'Now opens', 'link')], make: () => ({ from: '/old-page', to: '/' }) })] },
 };

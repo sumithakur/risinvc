@@ -75,6 +75,14 @@
 .round:hover:not(:disabled) { background: rgb(var(--highlight) / 0.14); }
 .round:disabled { opacity: 0.3; }
 
+/* Free sections */
+.cols { gap: var(--gap-x); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .cols:has(> :nth-child(3)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .cols, .cols:has(> :nth-child(3)) { grid-template-columns: var(--cols); } }
+@media (max-width: 639px) { .cols.flip > :last-child { order: -1; } }
+.block > a.btn, .block > div > a.btn { max-width: 100%; }
+.empty-block { border: 1px dashed currentColor; border-radius: var(--r-md); padding: 24px; min-height: 84px; display: flex; align-items: center; justify-content: center; text-align: center; font: 500 14px/1.4 var(--font-body); opacity: 0.6; }
+
 /* Moving strip of logos */
 .strip { overflow-x: auto; scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
