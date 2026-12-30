@@ -6,6 +6,7 @@ export const icons = {
   out: svg('<path d="M7 17 17 7M8 7h9v9"/>'),
   menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  turn: svg('<path d="M20 12a8 8 0 1 1-2.600-5.900L20 8.500M20 3.500v5h-5"/>'),
   down: svg('<path d="m6 9 6 6 6-6"/>'),
   check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   mail: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'),

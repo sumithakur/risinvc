@@ -11,7 +11,7 @@
     --font-display: "Playfair Display Variable", "Playfair Display", Georgia, serif;
     --font-body: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
     --r-sm: 2px; --r: 4px; --r-md: 6px; --r-lg: 8px; --r-btn: var(--r);
-    --space: 1; --head: 1; --slow: 1; --lift: -4px; --zoom: 1.04; --nudge: 3px; --lift-shadow: none;
+    --space: 1; --head: 1; --slow: 1; --lift: -4px; --zoom: 1.04; --nudge: 3px; --lift-shadow: none; --rise-shadow: 0 16px 36px rgb(var(--primary) / 0.14);
   }
   html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
   body { overflow-wrap: break-word; }
@@ -63,6 +63,18 @@
   .group:hover .corner { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
   .lift { transition: transform 420ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease-out, box-shadow 420ms; }
   .lift:hover { transform: translateY(var(--lift)); box-shadow: var(--lift-shadow); }
+  /* Team cards rise a little further, and those with a biography turn over. Both sides share one cell, so the card always fits the longer one. */
+  .rise:hover { transform: translateY(calc(var(--lift) * 2)); box-shadow: var(--rise-shadow); }
+  .compact > .side > .inner, .compact > .side.inner { padding: calc(18px * var(--k, 1)); gap: calc(8px * var(--k, 1)); }
+  .flip .who { flex: none; }
+  .flip [data-turn] { align-self: flex-start; margin-bottom: -8px; }
+  .side > :first-child:not(.inner):not(.who) { aspect-ratio: 3 / 2; flex: 1 0 auto; position: relative; overflow: hidden; border-radius: var(--r-md) var(--r-md) 0 0; }
+  .side > :first-child > img { position: absolute; inset: 0; }
+  .js .flip { display: grid; cursor: pointer; transform-style: preserve-3d; transition: transform 700ms cubic-bezier(0.3, 0, 0.15, 1), box-shadow 420ms; transform: perspective(1400px) rotateY(0deg); }
+  .js .flip:hover { transform: perspective(1400px) translateY(calc(var(--lift) * 2)) rotateY(0deg); }
+  .js .flip.turned { transform: perspective(1400px) rotateY(180deg); }
+  .js .flip .side { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(1px); }
+  .js .flip .side.back { transform: rotateY(180deg) translateZ(1px); }
   .zoom { transition: transform 700ms cubic-bezier(0.2, 0, 0, 1); }
   .lift:hover .zoom { transform: scale(var(--zoom)); }
   .tile { @apply flex items-center justify-center bg-white border border-light-outline-variant rounded-md; }
@@ -122,7 +134,7 @@
 
 /* Parts below the screen wait for the visitor to reach them. Only the script adds this. */
 .wait { opacity: 0; }
-@media print { .wait { opacity: 1; }   .track, .run { flex-wrap: wrap; overflow: visible; } }
+@media print { .wait { opacity: 1; } .js .flip { display: block; transform: none; } .js .flip .side, .js .flip .side.back { transform: none; }   .track, .run { flex-wrap: wrap; overflow: visible; } }
 
 /* Page opening */
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
@@ -148,6 +160,8 @@
   html { scroll-behavior: auto; }
   .lift, .lift:hover, .lift:hover .zoom, .btn svg, .more svg, [data-parallax] { transform: none !important; transition: none !important; }
   .slide { transition: none; }
+  .js .flip { transition: none; }
+  .js .flip:not(.turned):hover { transform: none; }
     .enter > * { animation: none !important; }
   .loader { display: none !important; }
 }

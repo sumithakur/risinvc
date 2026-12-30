@@ -146,11 +146,10 @@
   const PAUSE = svg('M9 5v14M15 5v14'), PLAY = svg('M8 5l11 7-11 7z');
   const round = (label, picture) => Object.assign(document.createElement('button'), { type: 'button', className: 'round', innerHTML: `<span class="sr-only">${label}</span>${picture}` });
   /** A button that stops and restarts something that moves by itself. */
-  const pauser = (what, set, still) => {
+  const pauser = (what, set) => {
     const b = round(`Pause ${what}`, PAUSE);
     let stopped = false;
     b.addEventListener('click', () => { stopped = !stopped; b.innerHTML = `<span class="sr-only">${stopped ? 'Play' : 'Pause'} ${what}</span>${stopped ? PLAY : PAUSE}`; set(stopped); });
-    if (still) b.click();
     return b;
   };
   let timers = [];
@@ -174,15 +173,14 @@
       };
       back.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
       if (box.hasAttribute('data-auto') && !calm.matches) {
-        let stopped = false, busy = false;
+        let busy = false;
         ['pointerenter', 'focusin', 'touchstart'].forEach((e) => box.addEventListener(e, () => { busy = true; }, { passive: true }));
         ['pointerleave', 'focusout'].forEach((e) => box.addEventListener(e, () => { busy = false; }));
         every(5000, () => {
           const r = box.getBoundingClientRect();
-          if (stopped || busy || document.hidden || r.bottom < 0 || r.top > window.innerHeight) return;
+          if (busy || document.hidden || r.bottom < 0 || r.top > window.innerHeight) return;
           if (track.scrollLeft > room() - 4) track.scrollTo({ left: 0, behavior: 'smooth' }); else go(1);
         });
-        bar.append(pauser('the carousel', (v) => { stopped = v; }));
       }
       bar.append(back, next);
       box.append(bar);
@@ -195,15 +193,15 @@
   }
 
   /** Rows that glide past slowly and never end. They rest under the mouse, and can be dragged. */
-  // In the editor the rows stand still until Play is pressed, and stay in place while something is changed.
+  // In the editor the rows stand still until Play is pressed there, and stay in place while something is changed.
   let places = [];
   function loops() {
     if (calm.matches) return;
-    const were = places.map((run) => run());
+    const were = places.map((x) => x.at());
     places = [];
     all('[data-loops]').forEach((group, nth) => {
       const runs = [];
-      let held = false, stopped = false;
+      let held = false, stopped = editing;
       const apply = () => runs.forEach((r) => (held || stopped ? r.move.pause() : r.move.play()));
       const hold = (v) => { held = v; apply(); };
       const build = (box) => {
@@ -236,8 +234,8 @@
       rows.forEach(build);
       if (!runs.length) return;
       if (editing) {
-        (were[nth]?.at || []).forEach((t, i) => { if (runs[i]) runs[i].move.currentTime = t; });
-        places[nth] = () => ({ at: runs.map((x) => x.move.currentTime), stopped });
+        (were[nth] || []).forEach((t, i) => { if (runs[i]) runs[i].move.currentTime = t; });
+        places[nth] = { at: () => runs.map((x) => x.move.currentTime), go: () => { stopped = false; apply(); } };
       }
       const area = group.closest('[data-hold]') || group;
       area.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(true); });
@@ -270,17 +268,36 @@
         const step = (now) => { const p = Math.min(1, (now - began) / 550), to = far * (1 - (1 - p) ** 3); shift(to - done); done = to; if (p < 1) requestAnimationFrame(step); };
         requestAnimationFrame(step);
       };
+      if (!group.hasAttribute('data-arrows')) return;
       const bar = document.createElement('div');
       bar.className = 'pill';
-      const pause = pauser(group.dataset.loops, (v) => { stopped = v; apply(); }, editing && (were[nth]?.stopped ?? true));
-      if (group.hasAttribute('data-arrows')) {
-        const back = round('Previous', svg('M15 6l-6 6 6 6')), next = round('Next', svg('M9 6l6 6-6 6'));
-        back.addEventListener('click', () => glide(-1)); next.addEventListener('click', () => glide(1));
-        bar.append(back, pause, next);
-      } else bar.append(pause);
+      const back = round('Previous', svg('M15 6l-6 6 6 6')), next = round('Next', svg('M9 6l6 6-6 6'));
+      back.addEventListener('click', () => glide(-1)); next.addEventListener('click', () => glide(1));
+      bar.append(back, next);
       group.append(bar);
     });
   }
+
+  /** Cards with a second side. The side that faces away cannot be reached by keyboard or screen reader. */
+  const turned = new Set(); // kept for the editor, which redraws the page after each change
+  function turn(card, on) {
+    card.classList.toggle('turned', on);
+    const [front, back] = all('.side', card);
+    front.inert = on; back.inert = !on;
+    turned[on ? 'add' : 'delete'](card.dataset.flip);
+  }
+  const flips = () => all('[data-flip]').forEach((c) => turn(c, editing && turned.has(c.dataset.flip)));
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('[data-flip]'), button = e.target.closest('[data-turn]');
+    if (!card || (!button && (editing || e.target.closest('a,button') || String(getSelection())))) return;
+    const on = !card.classList.contains('turned');
+    turn(card, on);
+    if (button) all('[data-turn]', card)[on ? 1 : 0].focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', (e) => {
+    const card = e.key === 'Escape' && e.target.closest?.('.turned');
+    if (card) { turn(card, false); card.querySelector('[data-turn]').focus({ preventScroll: true }); }
+  });
 
   function slides() {
     if (calm.matches) return;
@@ -400,7 +417,7 @@
     set();
   }
 
-  const start = () => { timers.forEach(clearInterval); timers = []; menu(); tabs(); filters(); forms(); carousels(); loops(); slides(); };
+  const start = () => { timers.forEach(clearInterval); timers = []; menu(); tabs(); filters(); forms(); flips(); carousels(); loops(); slides(); };
   start();
   parallax();
   stickyShadow();
@@ -408,6 +425,7 @@
   // Used by the editor preview.
   window.refreshSite = start;
   window.playMotion = (withLoader) => {
+    places.forEach((x) => x.go());
     const root = document.documentElement;
     root.classList.remove('js', 'loading');
     void root.offsetWidth;

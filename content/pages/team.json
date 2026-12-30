@@ -27,6 +27,7 @@
       "heading": "*Leadership*",
       "text": "**Founders choose partners, not firms.** Meet the operators leading studio origination and ecosystem architecture.",
       "detail": true,
+      "flip": true,
       "theme": "dim"
     },
     {

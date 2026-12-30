@@ -53,7 +53,7 @@ export function designCss(settings = {}) {
   if (SPACING[d.spacing]) vars.push(line('space', SPACING[d.spacing]));
   if (HEADINGS[d.headings]) vars.push(line('head', HEADINGS[d.headings]));
   if (SPEED[m.speed]) vars.push(line('slow', SPEED[m.speed]));
-  if (m.hover === 'none') vars.push('--lift:0px', '--zoom:1', '--nudge:0px');
+  if (m.hover === 'none') vars.push('--lift:0px', '--zoom:1', '--nudge:0px', '--rise-shadow:none');
   if (m.hover === 'strong') vars.push('--lift:-8px', '--zoom:1.07', '--lift-shadow:0 18px 40px rgb(var(--primary) / .16)');
   // Browsers without this feature simply open the next page as usual.
   const fade = m.pages === 'none' ? '' : '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}';
